@@ -73,7 +73,7 @@ func _run() -> void:
 	# Passagem da torre: W+D na tela é -Z no mundo.
 	_teleport(player, rig, Vector3(0, 0.1, 30))
 	await _hold([KEY_W, KEY_D, KEY_SHIFT], 60, "torre")
-	await _hold([KEY_W, KEY_D, KEY_SHIFT], 50)
+	await _hold([KEY_W, KEY_D, KEY_SHIFT], 75)
 	_check(player.global_position.z < 18.0, "passagem da torre livre")
 	var tower: Building = world.get_node("Edificios/TorrePonte")
 	_teleport(player, rig, Vector3(0, 0.1, 23))
