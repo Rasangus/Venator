@@ -14,6 +14,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Fonte Tiny5 | Google Fonts | OFL 1.1 (`art/fonts/tiny5-OFL.txt`) |
 | 01/01/2027 | Modelos de machado, claymore, flintlock, bacamarte e revólver; sons de tiro e recarga (`tools/gerar_sons.py`) | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase da Ponte Carlos: carruagem, barricadas, corpos, fogueira, portão, neblina e sons de rio, fogo e portão | Feitos para o jogo | Própria |
+| 01/01/2027 | Fase da cidade: hospital, torre do relógio, mercado, cemitério, grades, tábuas e sons de vento com sino e de madeira | Feitos para o jogo | Própria |
 | 01/01/2027 | Músicas de menu, exploração, lobisomem e vampiro (`tools/gerar_musicas.py`) | Compostas para o jogo | Própria |
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
 
@@ -29,3 +30,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fase da Ponte Carlos: desenho do percurso, cenário, código, dicas, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas, escritas nota a nota em código, sem gerador de música por IA; código que as toca no jogo |
 | 01/01/2027 | Claude (Claude Code) | Modelos 3D dos corpos caídos: seis moradores de Praga |
+| 01/01/2027 | Claude (Claude Code) | Fase da cidade: desenho do mapa, cenário, código, sons e testes |

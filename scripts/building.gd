@@ -13,11 +13,19 @@ var _open := 0.0
 
 
 func _ready() -> void:
+	var solid := AABB()
 	for child in get_children():
+		if child is CollisionShape3D:
+			var part: AABB = child.transform * child.shape.get_debug_mesh().get_aabb()
+			solid = solid.merge(part) if solid.size else part
 		if child is MeshInstance3D:
 			var box: AABB = child.transform * child.get_aabb()
 			_bounds = box if _meshes.is_empty() else _bounds.merge(box)
 			_meshes.append(child)
+	# A planta é a das paredes: degraus e beirais não contam, senão o prédio se abre para quem está na porta.
+	if solid.size:
+		_bounds.position = Vector3(solid.position.x, _bounds.position.y, solid.position.z)
+		_bounds.size = Vector3(solid.size.x, _bounds.size.y, solid.size.z)
 
 
 func _process(delta: float) -> void:
@@ -37,7 +45,9 @@ func _process(delta: float) -> void:
 func _hides(point: Vector3, camera_axes: Basis) -> bool:
 	var zone := _bounds.grow(1.0)
 	var to_camera := global_basis.inverse() * camera_axes.z
-	if zone.intersects_ray(to_local(point), to_camera) != null:
+	var center := to_local(point)
+	# A folga vale para quem passa atrás; quem está encostado na fachada vê o prédio inteiro.
+	if (_bounds if zone.has_point(center) else zone).intersects_ray(center, to_camera) != null:
 		return true
 	for step in [-1.0, -0.5, 0.5, 1.0]:
 		var from := to_local(point + camera_axes.x * side_reach * step)

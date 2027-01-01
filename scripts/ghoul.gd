@@ -56,6 +56,8 @@ var _flinch_memory := 0.0
 var _posture_wait := 0.0
 var _held := false
 var _detour := 0.0
+var _path := PackedVector3Array()
+var _path_age := INF
 
 
 func _ready() -> void:
@@ -146,7 +148,7 @@ func _process_chase(delta: float) -> void:
 
 	var wanted := Vector3.ZERO
 	if may_attack or distance > circle_distance + 1.5:
-		wanted = _around_walls(toward) * run_speed
+		wanted = _around_walls(_way_to_target(toward, delta)) * run_speed
 	else:
 		# Espera a vez rondando o alvo.
 		if randf() < 0.4 * delta:
@@ -375,6 +377,23 @@ func _separation() -> Vector3:
 		if other != self and offset.length() < 2.2:
 			result -= offset.normalized() * (2.2 - offset.length())
 	return result
+
+
+## Com parede no meio, segue o caminho pelas ruas (ver Stage._bake_paths); à vista, vai direto.
+func _way_to_target(toward: Vector3, delta: float) -> Vector3:
+	_path_age += delta
+	if not wall_between(target.global_position):
+		_path.clear()
+		_path_age = INF
+		return toward
+	if _path_age > 0.4:
+		_path_age = 0.0
+		var map := get_world_3d().navigation_map
+		if NavigationServer3D.map_get_iteration_id(map) > 0:
+			_path = NavigationServer3D.map_get_path(map, global_position, target.global_position, true)
+	while not _path.is_empty() and flat_to(_path[0]).length() < 0.5:
+		_path.remove_at(0)
+	return toward if _path.is_empty() else flat_to(_path[0]).normalized()
 
 
 ## Desvia de colunas e postes: testa a frente e, se houver parede, abre o ângulo.

@@ -312,6 +312,14 @@ func _start_attack(attack_name: String) -> void:
 	_enter(State.ATTACK, attack_name)
 
 
+## Golpe pesado dado pela fase, como ao quebrar tábuas: sai mesmo sem fôlego.
+func strike(direction: Vector3) -> void:
+	stamina = maxf(stamina, 1.0)
+	face(direction)
+	cursor = global_position + direction
+	_start_attack(weapon.heavy)
+
+
 func _process_attack(delta: float) -> void:
 	# Até o corte sair, o golpe ainda acompanha o alvo.
 	if state_time < _attack.hit[0]:

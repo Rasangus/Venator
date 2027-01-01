@@ -36,8 +36,24 @@ const ICONS := {
 		"............", "............", ".......d....", "lssssssdd...", "lssssssssd..", "..bbbbbbbb..",
 		"......d.bbb.", "......ddbbb.", ".........bbb", ".........bbb", "..........ll", "............",
 	],
+	"machado": [
+		"............", ".......ss...", "......sssl..", ".....bssssl.", "....bbbsssl.", "...bb..sssl.",
+		"..bb....sl..", ".bb.........", "bb..........", "b...........", "............", "............",
+	],
+	"bacamarte": [
+		"............", "............", "............", "ss......d...", "sssssssddd..", "sssssssssdd.",
+		"ssbbbbbbbbb.", "s....d..bbb.", ".....ddd.bbb", "..........bb", "............", "............",
+	],
+	"chave": [
+		"............", "...lll......", "..l...l.....", "..l...l.....", "...lll......", "....l.......",
+		"....l.......", "....l.......", "....lll.....", "....l.......", "....lll.....", "............",
+	],
+	"frasco": [
+		"............", "....bbb.....", "....bbb.....", "....sss.....", "....s.s.....", "...s...s....",
+		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
+	],
 }
-const ICON_COLORS := {"b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font

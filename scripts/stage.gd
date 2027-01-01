@@ -41,7 +41,27 @@ func _ready() -> void:
 	wind.volume_db = -12.0
 	add_child(wind)
 	wind.play()
+	_bake_paths()
 	start.call_deferred()
+
+
+## Mapa dos caminhos livres, para os ghouls contornarem prédios. Portões ficam de fora, porque abrem.
+func _bake_paths() -> void:
+	var mesh := NavigationMesh.new()
+	mesh.agent_radius = 0.5
+	mesh.agent_height = 2.0
+	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	var solids := NavigationMeshSourceGeometryData3D.new()
+	for child in get_children():
+		if child is Gate or child is Fighter or child is Encounter:
+			continue
+		var part := NavigationMeshSourceGeometryData3D.new()
+		NavigationServer3D.parse_source_geometry_data(mesh, part, child)
+		solids.merge(part)
+	NavigationServer3D.bake_from_source_geometry_data(mesh, solids)
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = mesh
+	add_child(region)
 
 
 func start() -> void:

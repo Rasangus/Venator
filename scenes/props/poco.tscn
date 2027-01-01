@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="1_pedra"]
+[ext_resource type="Material" path="res://art/materials/cartola.tres" id="2_cartola"]
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="3_madeira"]
+[ext_resource type="Material" path="res://art/materials/telha_escura.tres" id="4_telha_escura"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.95
+bottom_radius = 1.05
+height = 0.9
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.72
+bottom_radius = 0.72
+height = 0.06
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.14, 2.3, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(2, 0.14, 0.14)
+
+[sub_resource type="PrismMesh" id="PrismMesh_5"]
+size = Vector3(1.7, 0.8, 2.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(1.9, 1.6, 1.9)
+
+[node name="Poco" type="StaticBody3D"]
+
+[node name="Anel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("1_pedra")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Agua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = ExtResource("2_cartola")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Poste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.15, 0)
+material_override = ExtResource("3_madeira")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Poste2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.15, 0)
+material_override = ExtResource("3_madeira")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Eixo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+material_override = ExtResource("3_madeira")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Cobertura" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 2.65, 0)
+material_override = ExtResource("4_telha_escura")
+mesh = SubResource("PrismMesh_5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_6")

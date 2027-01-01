@@ -48,6 +48,14 @@ func _update_resolution() -> void:
 	hud.size = (window_size / pixel_scale).floor()
 
 
+## Atalhos de teste: F2 abre a ponte e F3, a cidade.
+func _unhandled_key_input(event: InputEvent) -> void:
+	for phase: Array in [["phase_bridge", Progress.BRIDGE], ["phase_city", Progress.CITY]]:
+		if event.is_action_pressed(phase[0]):
+			Progress.clear()
+			get_tree().change_scene_to_file(phase[1])
+
+
 func _process(_delta: float) -> void:
 	# A câmera anda de pixel em pixel; a tela desliza a fração que falta.
 	var offset := camera_rig.pixel_offset * Vector2(-1, 1) + camera_rig.shake_offset

@@ -129,6 +129,21 @@ def main():
     save("portao", voice(2.2, 62, 48, 0.1, [(300, 120, 1), (760, 160, .5)]) * bump(2.2, 1.0, 0.7)
          + 2 * np.concatenate([np.sin(sweep(0.4, 95, 38)) * decay(0.4, 12), np.zeros(len(t(2.2)) - len(t(0.4)))]), 0.7)
 
+    # Cidade: vento pelas ruas e um sino distante.
+    gust = 1 + 0.5 * np.sin(2 * np.pi * t(16) / 16) + 0.3 * np.sin(2 * np.pi * t(16) * 3 / 16 + 1)
+    wind = noise(16, 140, 520) * gust
+    bell = sum(a * np.sin(2 * np.pi * f * t(6)) * decay(6, k, 0.01) for f, a, k in ((196, 1, .7), (233, .5, 1), (392, .5, 1.3), (587, .25, 2)))
+    for at in (4, 7.2):
+        i = int(at * SR)
+        wind[i:i + len(bell)] += 0.28 * bell
+    save("cidade_noite", wind, 0.5, loop=True)
+    crack = np.zeros(len(t(0.7)))
+    for at, size in ((0, 1), (0.06, .8), (0.13, .9), (0.27, .4)):
+        snap = noise(0.3, 250, 3200) * decay(0.3, 24) + np.sin(sweep(0.3, 210, 60)) * decay(0.3, 20)
+        i = int(at * SR)
+        crack[i:i + len(snap)] += size * snap
+    save("madeira_quebra", crack, 0.85)
+
 
 
 def chime_low():

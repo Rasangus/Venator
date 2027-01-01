@@ -7,6 +7,10 @@ signal cleared
 const GHOUL := preload("res://scenes/ghoul.tscn")
 
 @export var wake_distance := 8.0
+## Só desperta se houver linha de visão: em ruas estreitas, a distância atravessa as casas.
+@export var needs_sight := false
+## Não desperta pela distância; espera a fase chamar wake().
+@export var ambush := false
 ## Até despertar, ficam ajoelhados sobre a presa.
 @export var feeding := true
 
@@ -14,18 +18,31 @@ var player: Player
 var ghouls: Array[Ghoul] = []
 var awake := false
 
+## Longe assim de Matteo por alguns segundos, os ghouls desistem e voltam ao lugar.
+const GIVE_UP_DISTANCE := 24.0
+const GIVE_UP_TIME := 3.0
+
+var _homes := {}
+var _far_time := 0.0
+
 
 ## Põe os ghouls de volta nos lugares, dormentes.
 func reset() -> void:
+	_clear()
+	for marker in get_children():
+		if marker is Marker3D:
+			_spawn(marker)
+
+
+func _clear() -> void:
 	for ghoul in ghouls:
 		if is_instance_valid(ghoul):
 			ghoul.remove_from_group("ghouls")
 			ghoul.queue_free()
 	ghouls.clear()
+	_homes.clear()
+	_far_time = 0.0
 	awake = false
-	for marker in get_children():
-		if marker is Marker3D:
-			_spawn(marker)
 
 
 func _spawn(marker: Marker3D) -> void:
@@ -39,20 +56,44 @@ func _spawn(marker: Marker3D) -> void:
 	if feeding:
 		ghoul.model.play(GhoulMoves.CLIPS["broken"], true)
 	ghouls.append(ghoul)
+	_homes[ghoul] = marker
 
 
-func _physics_process(_delta: float) -> void:
-	if awake or player == null or player.state == Player.State.DEAD:
+func _physics_process(delta: float) -> void:
+	if player == null or player.state == Player.State.DEAD:
+		return
+	if awake:
+		_watch_distance(delta)
 		return
 	for ghoul in ghouls:
 		var hurt := ghoul.health < ghoul.max_health
-		if hurt or ghoul.flat_to(player.global_position).length() < wake_distance:
-			_wake()
+		var near := not ambush and ghoul.flat_to(player.global_position).length() < wake_distance \
+				and not (needs_sight and ghoul.wall_between(player.global_position))
+		if hurt or near:
+			wake()
 			return
 
 
-func _wake() -> void:
+## Os que sobraram voltam aos lugares, dormentes. Só fora da vista: nem eles nem os lugares podem estar perto.
+func _watch_distance(delta: float) -> void:
+	_far_time += delta
+	for ghoul in ghouls:
+		if ghoul.flat_to(player.global_position).length() < GIVE_UP_DISTANCE \
+				or player.flat_to(_homes[ghoul].global_position).length() < GIVE_UP_DISTANCE:
+			_far_time = 0.0
+	if _far_time < GIVE_UP_TIME:
+		return
+	var left := ghouls.map(func(ghoul: Ghoul) -> Marker3D: return _homes[ghoul])
+	_clear()
+	for marker: Marker3D in left:
+		_spawn(marker)
+
+
+func wake() -> void:
+	if awake or ghouls.is_empty():
+		return
 	awake = true
+	ambush = false
 	for ghoul in ghouls:
 		ghoul.ai_enabled = true
 		if ghoul.state == Ghoul.State.CHASE:
@@ -62,6 +103,7 @@ func _wake() -> void:
 
 func _on_destroyed(ghoul: Ghoul) -> void:
 	ghouls.erase(ghoul)
+	_homes.erase(ghoul)
 	if ghouls.is_empty():
 		awake = false
 		cleared.emit()
