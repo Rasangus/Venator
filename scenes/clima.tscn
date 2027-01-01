@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_jftq3"]
+background_mode = 1
+background_color = Color(0.02745098, 0.03137255, 0.05882353, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3647059, 0.42352942, 0.61960787, 1)
+ambient_light_energy = 0.6
+
+[node name="Clima" type="Node3D" unique_id=271597926]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1306237967]
+environment = SubResource("Environment_jftq3")
+
+[node name="Lua" type="DirectionalLight3D" parent="." unique_id=805904309]
+transform = Transform3D(0.9396926, -0.2695155, 0.21056862, 0, 0.6156615, 0.7880107, -0.34202012, -0.7404879, 0.5785326, 0, 0, 0)
+light_color = Color(0.6156863, 0.7058824, 0.9019608, 1)
+light_energy = 0.75
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 120.0

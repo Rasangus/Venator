@@ -15,6 +15,8 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 - `scenes/player.tscn`: velocidades no nó `Player`.
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
 - `scenes/camera_rig.tscn`: `texel` aproxima ou afasta a câmera; o contorno fica no material de `Outline`.
+- `scenes/clima.tscn`: luz da lua e luz ambiente. Instancie em cada mapa para manter o mesmo clima.
+- Parâmetro global `character_fill`: luz própria dos personagens, para aparecerem no escuro.
 - Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
 - `art/palette.png`: as cores permitidas na imagem, um pixel por cor.
 
