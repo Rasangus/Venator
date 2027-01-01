@@ -110,7 +110,7 @@ func _test_progress() -> void:
 	player.health = 30.0
 	player.heals = 0
 	await _press("stake")
-	await _wait(90)
+	await _wait(175)
 	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == 9 and not stage.busy,
 		"descansar cura e traz os ghouls de volta")
 
@@ -131,8 +131,10 @@ func _test_progress() -> void:
 	player._invulnerable = 0.0
 	player.health = 1.0
 	player.take_hit(target.ghouls[0], GhoulMoves.ATTACKS.swipe)
-	_check(player.state == Player.State.DEAD and main.hud.death_text != "", "Matteo cai")
-	await _wait(260)
+	_check(player.state == Player.State.DEAD and main.hud.death_text == "", "Matteo cai, e o texto espera")
+	await _wait(135)
+	_check(main.hud.death_text != "", "texto da morte depois da queda")
+	await _wait(230)
 	_check(main.hud.death_text == "", "texto da morte some")
 	_check(player.state == Player.State.MOVE and player.global_position.distance_to(stage.get_node("Fogueira").global_position) < 2.5,
 		"volta na fogueira")

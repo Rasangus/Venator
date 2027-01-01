@@ -115,6 +115,22 @@ func _run() -> void:
 	await _wait(60)
 	_check(player.health < 100.0, "aparar cedo demais falha")
 
+	# Apertar sem parar: o aparar cobre só uma parte pequena do tempo.
+	await _reset(8.0)
+	var covered := 0
+	for i in 240:
+		if i % 6 == 0:
+			await _press("parry")
+		else:
+			await _wait(1)
+		if player.state == Player.State.PARRY:
+			covered += 1
+	_check(covered > 10 and covered < 40, "aparar repetido não protege (%d de 240 quadros)" % covered)
+	await _wait(70)
+	await _press("parry")
+	await _wait(2)
+	_check(player.state == Player.State.PARRY, "passada a pausa, apara de novo")
+
 	await _reset(5.0)
 	ghoul.start_attack("leap")
 	await _wait(50)
@@ -132,7 +148,7 @@ func _run() -> void:
 	var broken := ghoul
 	await _press("stake")
 	await _wait(150)
-	_check(not is_instance_valid(broken) and player.state == Player.State.MOVE, "estaca destrói o ghoul ajoelhado")
+	_check(_is_corpse(broken) and player.state == Player.State.MOVE, "estaca mata o ghoul ajoelhado e o corpo fica")
 
 	await _reset(1.6)
 	ghoul.health = 10.0
@@ -149,7 +165,10 @@ func _run() -> void:
 	var fallen := ghoul
 	await _press("stake")
 	await _wait(150)
-	_check(not is_instance_valid(fallen), "estaca destrói o ghoul caído")
+	_check(_is_corpse(fallen), "estaca mata o ghoul caído e o corpo fica")
+	await _reset(1.8)
+	await _wait(2)
+	_check(not is_instance_valid(fallen), "recomeçar a luta limpa os corpos")
 
 	await _reset(8.0)
 	player.health = 30.0
@@ -166,7 +185,13 @@ func _run() -> void:
 	ghoul.start_attack("swipe")
 	await _wait(60)
 	_check(player.state == Player.State.DEAD, "Matteo morre sem vida")
-	await _wait(260)
+	_check(player.health == 0.0 and player._melee_mount.visible, "cai de joelhos ainda com a arma")
+	await _wait(70)
+	_check(not player._melee_mount.visible and is_instance_valid(player._dropped_weapon), "a arma cai da mão")
+	for i in 360:
+		if player.state == Player.State.MOVE:
+			break
+		await _wait(1)
 	_check(player.state == Player.State.MOVE and player.health == 100.0, "a luta recomeça")
 
 	player.armor = 0
@@ -174,6 +199,11 @@ func _run() -> void:
 		await _bot_fight(count)
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
 	quit(1 if failures else 0)
+
+
+func _is_corpse(body: Ghoul) -> bool:
+	return is_instance_valid(body) and body.visible and body.is_gone() and not body.is_in_group("ghouls") \
+			and body.model.scale.x > 0.99 and body.collision_layer == 0
 
 
 ## Um jogador razoável: trava, apara ou esquiva quando vê o ataque e revida.

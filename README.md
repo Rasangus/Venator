@@ -36,6 +36,9 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `scenes/weapons/`: modelo de cada arma, com a empunhadura na origem. `melee_found` e `guns_found`, no nó `Player`, dizem quais Matteo já achou.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
+- `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora.
+- Para matar Matteo por código, use `player.die()`; com `die("fall")`, ele se debate na queda e a câmera para.
+- Ghouls mortos com a estaca ficam no chão até Matteo descansar ou renascer (`Encounter.reset`).
 - `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
 - `scripts/music.gd`: música. `Music.play("lobisomem")` troca a faixa com fusão; o volume de cada uma fica em `TRACKS`. Cada fase escolhe a sua em `music`, no nó raiz.
 - `tools/gerar_musicas.py`: recria as faixas de `music/`. O que instalar está no começo do arquivo.

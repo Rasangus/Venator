@@ -162,7 +162,10 @@ func _test_state() -> void:
 	player._enter(Player.State.MOVE)
 	player.take_hit(chaser, GhoulMoves.ATTACKS.swipe)
 	_check(player.state == Player.State.DEAD, "Matteo cai")
-	await _wait(300)
+	for i in 420:
+		await _wait(1)
+		if player.state == Player.State.MOVE:
+			break
 	_check(player.state == Player.State.MOVE and player.flat_to(bonfire.global_position).length() < 2.5, "volta na fogueira da praça")
 
 
