@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/character_model.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/characters/ghoul_domestico.glb" id="2"]
+[ext_resource type="PackedScene" path="res://art/characters/castical.glb" id="3"]
+
+[node name="GhoulDomestico" type="Node3D"]
+script = ExtResource("1")
+walk_speed = 1.02
+run_speed = 3.66
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="MaoDireita" type="BoneAttachment3D" parent="Modelo/GhoulDomestico/Skeleton3D" index="1"]
+bone_name = "RightHand"
+bone_idx = 23
+
+[node name="Castical" parent="Modelo/GhoulDomestico/Skeleton3D/MaoDireita" instance=ExtResource("3")]
+transform = Transform3D(-1.6606155e-07, -1, 2.2351747e-08, 1.4448182e-07, 2.2351722e-08, 1, -1, 1.6606155e-07, 1.4448182e-07, -7.450581e-09, 0.102, -0.034999847)
+
+[editable path="Modelo"]
