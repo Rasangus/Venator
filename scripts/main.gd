@@ -53,10 +53,10 @@ func _update_resolution() -> void:
 	hud.size = (window_size / pixel_scale).floor()
 
 
-## Atalhos de teste: F2 abre a ponte; F3, a cidade; F4, o hospital.
+## Atalhos de teste: F2 abre a ponte; F3, a cidade; F4, o hospital; F5, a mansão.
 func _unhandled_key_input(event: InputEvent) -> void:
 	for phase: Array in [["phase_bridge", Progress.BRIDGE], ["phase_city", Progress.CITY],
-			["phase_hospital", Progress.HOSPITAL]]:
+			["phase_hospital", Progress.HOSPITAL], ["phase_mansion", Progress.MANSION]]:
 		if event.is_action_pressed(phase[0]):
 			Progress.clear()
 			get_tree().change_scene_to_file(phase[1])

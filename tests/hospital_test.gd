@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	seed(5)
+	Progress.save_path = "user://teste_hospital.save"
 	main = load("res://scenes/hospital.tscn").instantiate()
 	root.add_child(main)
 	await physics_frame
@@ -86,9 +87,11 @@ func _test_route() -> void:
 	await _wait(160)
 	await _walk_all([Vector3(3, 0, -50), Vector3(3, 0, -60), Vector3(0, 0, -64), Vector3(0, 0, -72.5)], "pátio ao portão da mansão")
 	_steer(Vector3.FORWARD)
-	await _wait(60)
+	await _wait(25)
 	_steer(Vector3.ZERO)
-	_check(stage.finished and main.hud.current_notice().begins_with("Fim do hospital"), "passar do portão encerra a fase")
+	_check(stage.finished, "passar do portão encerra a fase")
+	await _wait(60)
+	_check(current_scene != null and current_scene.scene_file_path == Progress.MANSION, "e abre a mansão")
 
 
 func _kill_boss() -> void:

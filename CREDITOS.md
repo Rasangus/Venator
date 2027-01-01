@@ -16,6 +16,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Fase da Ponte Carlos: carruagem, barricadas, corpos, fogueira, portão, neblina e sons de rio, fogo e portão | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase da cidade: hospital, torre do relógio, mercado, cemitério, grades, tábuas e sons de vento com sino e de madeira | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase do hospital: cômodos, leitos, armários, mesas, castiçais, névoa do chefe e sons do lobisomem e do ambiente | Feitos para o jogo | Própria |
+| 01/01/2027 | Fase da mansão e tela final: cômodos, móveis, jardim, brasão, sons do vampiro e do ambiente (gravações já listadas abaixo) | Feitos para o jogo | Própria |
 | 01/01/2027 | Menu principal, cenário do menu e pausa | Feitos para o jogo | Própria |
 | 01/01/2027 | Músicas de menu, exploração, lobisomem e vampiro (`tools/gerar_musicas.py`) | Compostas para o jogo | Própria |
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
@@ -40,4 +41,5 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Sistema de melhorias com amostras: código, painel, ícone, frascos no chão e testes (regras e números de Ramon) |
 | 01/01/2027 | Claude (Claude Code) | Menu principal, opções, pausa e jogo salvo |
 | 01/01/2027 | Claude (Claude Code) | Efeitos sonoros refeitos: escolha, mistura e tratamento das gravações em código; sons de amostras, melhoria e menu |
+| 01/01/2027 | Claude (Claude Code) | Fase da mansão: desenho do mapa, cenário, código, comportamento do ghoul doméstico e do vampiro, sons, tela final e testes |
 | 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |

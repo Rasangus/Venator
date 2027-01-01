@@ -5,12 +5,18 @@ class_name Progress
 const BRIDGE := "res://scenes/ponte.tscn"
 const CITY := "res://scenes/cidade.tscn"
 const HOSPITAL := "res://scenes/hospital.tscn"
+const MANSION := "res://scenes/mansao.tscn"
+const ENDING := "res://scenes/final.tscn"
 
 ## Fases em que se pode continuar.
-const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital"}
+const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital", MANSION: "Mansão"}
 
 ## Os testes trocam, para não apagar o progresso de quem joga.
 static var save_path := "user://progresso.save"
+
+## Tempo jogado, em segundos, e mortes desde o começo do jogo. A tela final mostra os dois.
+static var played := 0.0
+static var deaths := 0
 
 static var _kept := {}
 static var _saved := {}
@@ -26,11 +32,15 @@ static func keep(player: Player) -> void:
 		"heals": player.max_heals,
 		"samples": player.samples,
 		"skills": player.skills.duplicate(),
+		"played": played,
+		"deaths": deaths,
 	}
 
 
 static func clear() -> void:
 	_kept = {}
+	played = 0.0
+	deaths = 0
 
 
 ## Devolve false se nada foi guardado: a fase foi aberta direto e vale o que está na cena.
@@ -49,6 +59,8 @@ static func restore(player: Player) -> bool:
 	player.samples = _kept.get("samples", 0)
 	player.skills.merge(_kept.get("skills", {}), true)
 	player.apply_skills()
+	played = _kept.get("played", 0.0)
+	deaths = _kept.get("deaths", 0)
 	return true
 
 
@@ -68,6 +80,11 @@ static func advance(player: Player, phase: String) -> void:
 	else:
 		push_warning("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
 	_change_to(phase)
+
+
+## Vampiro vencido: mostra o final. O jogo salvo continua no início da mansão.
+static func finish() -> void:
+	_change_to(ENDING)
 
 
 ## Lê o jogo salvo; false se não há nenhum que sirva.

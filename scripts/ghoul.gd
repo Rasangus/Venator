@@ -180,11 +180,9 @@ func _process_chase(delta: float) -> void:
 
 	var may_attack := _wait <= 0.0 and _attackers() < max_attackers and not target.state == Player.State.STAKE
 	if may_attack and not wall_between(target.global_position):
-		if distance < 2.3:
-			start_attack("double" if randf() < 0.4 else "swipe")
-			return
-		if distance > 4.0 and distance < 6.5 and randf() < 2.5 * delta:
-			start_attack("leap")
+		var choice := _choose(distance, delta)
+		if choice:
+			start_attack(choice)
 			return
 
 	var wanted := Vector3.ZERO
@@ -197,6 +195,15 @@ func _process_chase(delta: float) -> void:
 		var side := toward.cross(Vector3.UP) * _circle_side
 		wanted = side * circle_speed + toward * clampf(distance - circle_distance, -1.0, 1.0) * circle_speed * 1.3
 	_move_body(wanted + _separation(), 22.0, delta)
+
+
+## O golpe para esta distância. Vazio = continuar se aproximando.
+func _choose(distance: float, delta: float) -> String:
+	if distance < 2.3:
+		return "double" if randf() < 0.4 else "swipe"
+	if distance > 4.0 and distance < 6.5 and randf() < 2.5 * delta:
+		return "leap"
+	return ""
 
 
 func start_attack(new_attack: String) -> void:

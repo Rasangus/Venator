@@ -466,6 +466,46 @@ def lobisomem_uivo(_):
     return room(mix((howl, 1.0), (chest, 0.45), (rec("roar-3", 0.3, 2.3, semi=-5, hi=900, fade=1.2), 0.3)), 0.5, 2.4, 2400)
 
 
+# Vampiro.
+
+@sound(-9.0, 3)
+def vampiro_grito(i):
+    name, end, semi = (("zombie-3", None, 5), ("zombie-5", None, 6), ("roar-3", 1.3, 7))[i]
+    shriek = growl(rec(name, 0, end, semi, lo=250, fade=0.2), 90, 0.25)
+    return room(drive(mix((shriek, 1.0), (rec("roar-1", 0, 1.3, semi=-7, hi=1100, fade=0.6), 0.7),
+                          (rec(f"hiss-{i + 1}", 0, 0.8, semi=-3, lo=900, fade=0.3), 0.4)), 2.2), 0.34, 1.8, 3000)
+
+
+@sound(-13.0, 3)
+def vampiro_sopro(i):
+    """Respiração rouca, sem voz: arma os golpes de sangue e a transformação."""
+    breath = rec(pick(("breath-2", "breath-1", "breath-2"), i), semi=-9 - i, hi=3000, fade=0.15)
+    return room(drive(mix((breath, 1.0), (growl(rec("zombie-4", 0, 0.78, semi=-9, hi=1200, fade=0.3), 30, 0.6), 0.9),
+                          (rec("hiss-3", 0, 0.8, semi=-10, fade=0.4), 0.4)), 1.8), 0.3, 1.5, 2400)
+
+
+@sound(-11.5, 3)
+def vampiro_ferido(i):
+    name, start, end, semi = (("zombie-5", 0.05, 0.45, 4), ("zombie-3", 0.02, 0.4, 3), ("roar-4", 0.02, 0.5, 5))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, fade=0.2), 75, 0.3), 1.0),
+                          (rec("hiss-2", 0, 0.4, semi=-4, lo=700, fade=0.2), 0.4)), 1.8), 0.24, 1.2)
+
+
+@sound(-15.0, 2)
+def vampiro_nevoa(i):
+    """Some em névoa: o pano da capa estala e o ar é sugado."""
+    pull = rec("whoosh-1", 0, 1.0, semi=-6 - i, hi=4000)[::-1][-int(0.5 * SR):].copy()
+    pull[:4410] *= np.linspace(0, 1, 4410)
+    return room(mix((pull, 0.9), (rec("cloth4", 0.02, 0.4, semi=-3), 0.9), (air(0.7, 0.34, 0.16, 200, 900), 0.8),
+                    (rec("leaves-2", 0, 0.9, semi=-6, hi=5000, fade=0.5), 0.3, 0.1)), 0.3, 1.2, 2600)
+
+
+@sound(-14.0, 2)
+def vampiro_sangue(i):
+    return room(mix((rec(pick(("squish-3", "squish-5"), i), 0, 0.13, semi=-5), 1.0), (air(0.5, 0.1, 0.09, 240, 1300), 0.9),
+                    (rec("splash-1", 0.03, 0.4, semi=-9, hi=3500), 0.5), (thump(0.3, 150, 60, 14), 0.7)), 0.22, 1.0)
+
+
 # Itens, amostras e menu.
 
 @sound(-20.0)
@@ -573,13 +613,20 @@ def hospital_noite(d):
     return wind(d, 45, 150) * drift(d, 0.6, 5) + 0.45 * wind(d, 180, 420) * drift(d, 0.05, 4) ** 2 + 0.04 * wind(d, 900, 2600)
 
 
+def mansao_noite(d):
+    # Salões vazios: vento na chaminé e a madeira da casa, longe.
+    return (wind(d, 60, 200) * drift(d, 0.5, 5) + 0.5 * wind(d, 240, 620) * drift(d, 0.02, 3) ** 2
+            + 0.05 * stretch("campfire-1", d, -8, 200, 2500))
+
+
 def fogueira(d):
     return (stretch("campfire-1", d, 0, 70, 6000) + 0.8 * stretch("campfire-2", d, 1, 200, 9000)
             + 0.5 * stretch("campfire-3", d, 2, 400, 9000))
 
 
 LOOPS = {"rio_noite": (-18.0, 24, rio_noite), "cidade_noite": (-18.0, 32, cidade_noite),
-         "hospital_noite": (-21.0, 32, hospital_noite), "fogueira": (-23.0, 20, fogueira)}
+         "hospital_noite": (-21.0, 32, hospital_noite),
+         "mansao_noite": (-21.0, 32, mansao_noite), "fogueira": (-23.0, 20, fogueira)}
 
 
 def write_loop(name):

@@ -221,11 +221,16 @@ def hospital():
     return s, free
 
 
-def walls(s, free):
-    """Cada parede é um prédio próprio, de até 7 m, para só abrir o trecho que tampa a vista."""
+def hospital_height(rooms, z):
+    return HEIGHT + (.6 if "patio" in rooms or "saguao" in rooms else 0)
+
+
+def walls(s, free, areas=OPEN, mats=WALL, height=hospital_height, trim="madeira_predio", also=lambda rooms, z: []):
+    """Cada parede é um prédio próprio, de até 7 m, para só abrir o trecho que tampa a vista.
+    `also` dá outros cômodos, não vizinhos, em que ela também se abre."""
     built = []
     left = {(x + dx, z + dz) for x, z in free for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - free
-    side = [(name, cells(x0 - 1, x1 + 1, z0 - 1, z1 + 1)) for name, (x0, x1, z0, z1) in OPEN.items()]
+    side = [(name, cells(x0 - 1, x1 + 1, z0 - 1, z1 + 1)) for name, (x0, x1, z0, z1) in areas.items()]
     while left:
         x, z = min(left, key=lambda c: (c[1], c[0]))
         x1 = x + 1
@@ -237,54 +242,58 @@ def walls(s, free):
         body = cells(x, x1, z, z1)
         left -= body
         rooms = [name for name, around in side if around & body]
-        mat = next((WALL[r] for r in rooms if r in WALL), "pedra_escura")
+        mat = next((mats[r] for r in rooms if r in mats), "pedra_escura")
         w, d = x1 - x, z1 - z
         # Paredes ao sul e ao leste de um cômodo ficam entre ele e a câmera.
-        near = [f"Rect2({OPEN[r][0]}, {OPEN[r][2]}, {OPEN[r][1] - OPEN[r][0]}, {OPEN[r][3] - OPEN[r][2]})"
-                for r in rooms if z >= OPEN[r][3] or x >= OPEN[r][1]]
-        h = HEIGHT + (.6 if "patio" in rooms or "saguao" in rooms else 0)
+        near = [f"Rect2({areas[r][0]}, {areas[r][2]}, {areas[r][1] - areas[r][0]}, {areas[r][3] - areas[r][2]})"
+                for r in [*rooms, *also(rooms, z)] if z >= areas[r][3] or x >= areas[r][1]]
+        h = height(rooms, z)
         name = s.node("Parede", "StaticBody3D", "Edificios", transform=xf(((x + x1) / 2, 0, (z + z1) / 2)),
                       script=s.res("Script", "res://scripts/building.gd"),
                       opens_for=f"Array[Rect2]([{', '.join(near)}])")
         s.mesh("Parede", (w, h, d), mat + "_predio", (0, h / 2, 0), parent=name)
-        s.mesh("Lambri", (w + .06, 1.15, d + .06), "pedra_fuligem_predio", (0, .575, 0), parent=name)
-        s.mesh("Friso", (w + .12, .1, d + .12), "madeira_predio", (0, 1.2, 0), parent=name)
+        if h > 1.5:
+            s.mesh("Lambri", (w + .06, 1.15, d + .06), "pedra_fuligem_predio", (0, .575, 0), parent=name)
+            s.mesh("Friso", (w + .12, .1, d + .12), trim, (0, 1.2, 0), parent=name)
         s.mesh("Topo", (w, .2, d), "cartola_predio", (0, h + .1, 0), parent=name)
         s.solid((w, h, d), (0, h / 2, 0), parent=name)
         built.append((name, x, x1, z, z1))
     return built
 
 
+def frame(s, x, z, width, depth, turned=False):
+    """Batente de madeira em uma passagem."""
+    name = s.node("Batente", "Node3D", "Edificios", transform=xf((x, 0, z), (0, 90 if turned else 0, 0)))
+    s.nodes[-1] = s.nodes[-1].replace('type="Node3D"', 'type="StaticBody3D"') + f'\nscript = {s.res("Script", "res://scripts/building.gd")}'
+    s.mesh("Verga", (width, 1, depth), "madeira_predio", (0, 3.55, 0), parent=name)
+    for side in (-1, 1):
+        s.mesh("Ombreira", (.16, 3.1, depth + .16), "madeira_predio", (side * (width / 2 - .02), 1.55, 0), parent=name)
+
+
 def lintels(s):
-    """Batente de madeira nas passagens."""
-    def frame(x, z, width, depth, turned=False):
-        name = s.node("Batente", "Node3D", "Edificios", transform=xf((x, 0, z), (0, 90 if turned else 0, 0)))
-        s.nodes[-1] = s.nodes[-1].replace('type="Node3D"', 'type="StaticBody3D"') + f'\nscript = {s.res("Script", "res://scripts/building.gd")}'
-        s.mesh("Verga", (width, 1, depth), "madeira_predio", (0, 3.55, 0), parent=name)
-        for side in (-1, 1):
-            s.mesh("Ombreira", (.16, 3.1, depth + .16), "madeira_predio", (side * (width / 2 - .02), 1.55, 0), parent=name)
-    frame(-9.5, -6.5, 3, 3.1, True)
-    frame(-18.5, -29.5, 3, 3.1)
-    frame(3.5, -21.5, 3, 3.1, True)
-    frame(21.5, -33.5, 3, 3.1, True)
-    frame(30.5, -43.5, 3, 3.1)
+    frame(s, -9.5, -6.5, 3, 3.1, True)
+    frame(s, -18.5, -29.5, 3, 3.1)
+    frame(s, 3.5, -21.5, 3, 3.1, True)
+    frame(s, 21.5, -33.5, 3, 3.1, True)
+    frame(s, 30.5, -43.5, 3, 3.1)
+
+
+def mount(s, built, x, z, west, pieces):
+    """Peças em uma parede virada para a câmera: do norte (Z+) ou do oeste (X+). Somem junto com ela."""
+    name, x0, x1, z0, z1 = next(b for b in built if b[1] <= x - .01 * west <= b[2] and b[3] <= z - .01 * (not west) <= b[4])
+    x, z = x - (x0 + x1) / 2, z - (z0 + z1) / 2
+    for label, size, mat, y in pieces:
+        s.mesh(label, size, mat, (x + .05 * west, y, z + .05 * (not west)), (0, 90 if west else 0, 0), parent=name)
 
 
 def windows(s, built):
-    """Peças nas paredes viradas para a câmera: as do norte (Z+) e as do oeste (X+). Somem junto com a parede."""
-    def mount(x, z, west, pieces):
-        name, x0, x1, z0, z1 = next(b for b in built if b[1] <= x - .01 * west <= b[2] and b[3] <= z - .01 * (not west) <= b[4])
-        x, z = x - (x0 + x1) / 2, z - (z0 + z1) / 2
-        for label, size, mat, y in pieces:
-            s.mesh(label, size, mat, (x + .05 * west, y, z + .05 * (not west)), (0, 90 if west else 0, 0), parent=name)
-
     def window(x, z, west, lit=False):
-        mount(x, z, west, (("Moldura", (1.3, 2, .16), "moldura_predio", 2.5),
+        mount(s, built, x, z, west, (("Moldura", (1.3, 2, .16), "moldura_predio", 2.5),
                            ("Vidro", (1, 1.7, .22), "janela_acesa_predio" if lit else "rio_predio", 2.5),
                            ("Montante", (.08, 1.7, .26), "moldura_predio", 2.5), ("Montante", (1, .08, .26), "moldura_predio", 2.7)))
 
     def cross(x, z, west):
-        mount(x, z, west, (("Cruz", (.16, 1.3, .16), "latao_predio", 2.6), ("Cruz", (.8, .16, .16), "latao_predio", 2.9)))
+        mount(s, built, x, z, west, (("Cruz", (.16, 1.3, .16), "latao_predio", 2.6), ("Cruz", (.8, .16, .16), "latao_predio", 2.9)))
 
     for z in (-5, -10, -15, -20, -25):
         window(-25, z, True)
@@ -304,6 +313,22 @@ def windows(s, built):
     cross(-15.2, -28, False)
     cross(-8, -2.5, True)
     cross(27, -59, False)
+
+
+def passage(s, name, prop, pos, ry, label, **extra):
+    """Portão filho direto da fase e, em Passagens, o que se usa para abri-lo. O lado de abrir é o +Z local da passagem."""
+    gate = s.inst("Fecho" + name, f"props/{prop}", pos, ry)
+    n = s.unique("Passagens", name)
+    s.put(f'[node name="{n}" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]',
+          {"transform": xf(pos, (0, ry, 0)), "script": s.res("Script", "res://scripts/barrier.gd"),
+           "blocker": f'NodePath("../../{gate}")', "label": f'"{label}"', "radius": 2.8, **extra})
+
+
+def group(s, name, wake, spots, feeding=True, **extra):
+    g = s.node(name, "Node3D", "Encontros", script=s.res("Script", "res://scripts/encounter.gd"), wake_distance=wake,
+               feeding=str(feeding).lower(), needs_sight="true", **extra)
+    for x, z, a in spots:
+        s.node("Ghoul", "Marker3D", g, transform=xf((x, 0, z), (0, a, 0)))
 
 
 def furnish(s):
@@ -377,15 +402,8 @@ def furnish(s):
     # Portões são filhos diretos da fase: ficam fora do mapa de caminhos.
     s.node("Passagens", "Node3D")
 
-    def passage(name, prop, pos, ry, label, **extra):
-        """O lado de abrir é o +Z local da passagem."""
-        gate = s.inst("Fecho" + name, f"props/{prop}", pos, ry)
-        n = s.unique("Passagens", name)
-        s.put(f'[node name="{n}" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]',
-              {"transform": xf(pos, (0, ry, 0)), "script": s.res("Script", "res://scripts/barrier.gd"),
-               "blocker": f'NodePath("../../{gate}")', "label": f'"{label}"', "radius": 2.8, **extra})
-    passage("Atalho", "grade", (0, 0, -14), 180, "Abrir o portão", one_way="true")
-    passage("PortaoPatio", "grade", (0, 0, -37), 0, "Examinar o portão")
+    passage(s, "Atalho", "grade", (0, 0, -14), 180, "Abrir o portão", one_way="true")
+    passage(s, "PortaoPatio", "grade", (0, 0, -37), 0, "Examinar o portão")
     s.inst("PortaoMansao", "props/portao", (0, 0, -67.5))
     s.inst("Nevoa", "props/nevoa", (0, 0, -42.4))
 
@@ -396,21 +414,15 @@ def furnish(s):
 
     s.node("Encontros", "Node3D")
 
-    def group(name, wake, spots, feeding=True, **extra):
-        g = s.node(name, "Node3D", "Encontros", script=s.res("Script", "res://scripts/encounter.gd"), wake_distance=wake,
-                   feeding=str(feeding).lower(), needs_sight="true", **extra)
-        for x, z, a in spots:
-            s.node("Ghoul", "Marker3D", g, transform=xf((x, 0, z), (0, a, 0)))
-
-    group("Entrada", 7, ((-18.4, -9, 40),))
-    group("Enfermaria", 8, ((-17.2, -21.2, 30), (-18.5, -24.5, 180)))
-    group("CorredorOeste", 7.5, ((-16, -33.2, 20), (-5, -33.5, -90)))
-    group("CorredorLeste", 7.5, ((6.2, -32.4, 200), (16.5, -33.5, 90)))
-    group("Botica", 6.5, ((8.5, -23.4, 180),), feeding=False)
-    group("Cirurgia", 7.5, ((31.2, -36.7, 180),))
-    group("Emboscada", 8, ((25, -36.5, -90), (36.5, -28.2, 90), (29.5, -27.3, 180)), feeding=False, ambush="true")
-    group("Necroterio", 7.5, ((30.5, -51, 180), (28.9, -55.3, 20), (36.6, -54.4, 90)), feeding=False)
-    group("Lobisomem", 11, ((0, -55.5, 180),), boss="true", creature=s.res("PackedScene", "res://scenes/lobisomem.tscn"))
+    group(s, "Entrada", 7, ((-18.4, -9, 40),))
+    group(s, "Enfermaria", 8, ((-17.2, -21.2, 30), (-18.5, -24.5, 180)))
+    group(s, "CorredorOeste", 7.5, ((-16, -33.2, 20), (-5, -33.5, -90)))
+    group(s, "CorredorLeste", 7.5, ((6.2, -32.4, 200), (16.5, -33.5, 90)))
+    group(s, "Botica", 6.5, ((8.5, -23.4, 180),), feeding=False)
+    group(s, "Cirurgia", 7.5, ((31.2, -36.7, 180),))
+    group(s, "Emboscada", 8, ((25, -36.5, -90), (36.5, -28.2, 90), (29.5, -27.3, 180)), feeding=False, ambush="true")
+    group(s, "Necroterio", 7.5, ((30.5, -51, 180), (28.9, -55.3, 20), (36.6, -54.4, 90)), feeding=False)
+    group(s, "Lobisomem", 11, ((0, -55.5, 180),), boss="true", creature=s.res("PackedScene", "res://scenes/lobisomem.tscn"))
 
     s.inst("Player", "player", (0, .1, -2), camera_rig='NodePath("../CameraRig")',
            melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte"])')

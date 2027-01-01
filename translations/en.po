@@ -426,9 +426,6 @@ msgstr "Matteo takes 40% less damage"
 msgid "O portão da mansão se abriu"
 msgstr "The mansion gate has opened"
 
-msgid "Fim do hospital por enquanto"
-msgstr "End of the hospital for now"
-
 msgid "E recomeça"
 msgstr "E to restart"
 
@@ -438,3 +435,73 @@ msgstr "Prague breathes"
 
 msgid "1, 2 ou 3 escolhem quantos ghouls vêm agora"
 msgstr "1, 2 or 3 choose how many ghouls come next"
+
+# Mansão e final
+msgid "Lenta, com o maior dano e alcance"
+msgstr "Slow, with the highest damage and reach"
+
+msgid "Pegar claymore"
+msgstr "Take the claymore"
+
+msgid "Mansão"
+msgstr "Mansion"
+
+msgid "O anfitrião o aguarda"
+msgstr "The host awaits you"
+
+msgid "A porta da mansão se abriu"
+msgstr "The mansion door has opened"
+
+msgid "Pegar a metade do brasão"
+msgstr "Take the crest half"
+
+msgid "Metade do brasão"
+msgstr "Crest half"
+
+msgid "A outra está na ala oposta"
+msgstr "The other is in the opposite wing"
+
+msgid "Brasão completo"
+msgstr "Crest complete"
+
+msgid "Abre a porta no fundo da galeria"
+msgstr "Opens the door at the end of the gallery"
+
+msgid "Encaixar o brasão"
+msgstr "Fit the crest"
+
+msgid "Examinar a porta"
+msgstr "Examine the door"
+
+msgid "Falta o brasão inteiro"
+msgstr "The whole crest is missing"
+
+msgid "Falta uma metade do brasão"
+msgstr "Half of the crest is missing"
+
+msgid "Vampiro"
+msgstr "Vampire"
+
+msgid "Amanhece"
+msgstr "Dawn breaks"
+
+msgid "O terraço se abriu"
+msgstr "The terrace has opened"
+
+msgid "O vampiro está morto."
+msgstr "The vampire is dead."
+
+msgid "Amanhece em Praga."
+msgstr "Dawn breaks over Prague."
+
+msgid "Fim"
+msgstr "The End"
+
+msgid "Tempo de jogo: %s"
+msgstr "Play time: %s"
+
+msgid "Mortes: %d"
+msgstr "Deaths: %d"
+
+msgid "Aperte qualquer tecla"
+msgstr "Press any key"
