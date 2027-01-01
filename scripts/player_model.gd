@@ -1,5 +1,5 @@
 extends PoseAnimator
-## Matteo: sabre na mão direita, estaca e frasco na esquerda, e o sobretudo que segue as pernas.
+## Matteo: arma na mão direita, estaca, frasco ou arma de fogo na esquerda, e o sobretudo que segue as pernas.
 
 const COAT_FOLLOW := 0.8
 
@@ -10,6 +10,7 @@ var _speed := 0.0
 @onready var sword: Node3D = $Sword
 @onready var stake: Node3D = $Estaca
 @onready var flask: Node3D = $Frasco
+@onready var gun: Node3D = $Gun
 
 
 func _ready() -> void:
@@ -59,4 +60,6 @@ func _place_props() -> void:
 	_set_turn("RightHand", down.inverse() * Basis(Quaternion.IDENTITY.slerp(wrist, 0.5)) * down)
 	var left := hand_transform("l")
 	stake.transform = Transform3D(left.basis, left.origin)
-	flask.transform = Transform3D(left.basis, left.origin)
+	flask.transform = stake.transform
+	# O cano (Y+) segue o antebraço, que aponta para Y-.
+	gun.transform = Transform3D(left.basis * Basis(Vector3.BACK, PI), left.origin)

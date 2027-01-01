@@ -63,7 +63,8 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.05)
 material_override = ExtResource("7")
 mesh = SubResource("Frasco")
 
-[node name="Trail" type="MeshInstance3D" parent="." unique_id=243202351 node_paths=PackedStringArray("blade")]
+[node name="Gun" type="Node3D" parent="Model"]
+
+[node name="Trail" type="MeshInstance3D" parent="." unique_id=243202351]
 script = ExtResource("5")
-blade = NodePath("../Model/Sword")
 tip_point = Vector3(0, 1.09, 0.07)

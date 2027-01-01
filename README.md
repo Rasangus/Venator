@@ -43,7 +43,7 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 ## Teste e build
 ```
 godot --path . --fixed-fps 60 -s tests/smoke_test.gd
-godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
+godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```

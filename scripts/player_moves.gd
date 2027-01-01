@@ -39,10 +39,10 @@ const CLIPS := {
 		[0.09, "out", {"torso": Vector3(-4, -42, 0), "arm_r": Vector3(98, -72, 0), "elbow_r": Vector3(45, 0, 0),
 			"sword": Vector3(-125, 80, 0), "arm_l": Vector3(25, 0, -25), "elbow_l": Vector3(50, 0, 0),
 			"leg_l": Vector3(18, 0, 0), "knee_l": Vector3(-22, 0, 0), "leg_r": Vector3(-16, 0, 0), "knee_r": Vector3(-14, 0, 0)}],
-		[0.19, "io", {"torso": Vector3(-14, 46, 0), "arm_r": Vector3(68, 62, 0), "elbow_r": Vector3(8, 0, 0),
+		[0.19, "io", {"torso": Vector3(-14, 46, 0), "arm_r": Vector3(68, 50, 0), "elbow_r": Vector3(8, 0, 0),
 			"sword": Vector3(-172, 80, 0), "arm_l": Vector3(-35, 0, -30), "pos": Vector3(0, -0.07, 0),
 			"leg_l": Vector3(-24, 0, 0), "knee_l": Vector3(-16, 0, 0), "leg_r": Vector3(34, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
-		[0.38, "out", {"torso": Vector3(-12, 52, 0), "arm_r": Vector3(62, 70, 0)}],
+		[0.38, "out", {"torso": Vector3(-12, 52, 0), "arm_r": Vector3(62, 56, 0)}],
 	],
 	# Revés da esquerda para a direita.
 	"light2": [
@@ -99,7 +99,7 @@ const CLIPS := {
 		[0.46, "io", {"torso": Vector3(0, -6, 0), "arm_r": Vector3(40, -14, 0), "sword": Vector3(-72, 0, 20)}],
 	],
 	"heal": [
-		[0.3, "io", {"arm_l": Vector3(112, -28, 0), "elbow_l": Vector3(108, 0, 0), "torso": Vector3(4, -8, 0), "sword": Vector3(-20, 0, 0)}],
+		[0.3, "io", {"arm_l": Vector3(112, -28, 0), "elbow_l": Vector3(108, 0, 0), "torso": Vector3(4, -8, 0), "sword": Vector3(-95, 0, 20)}],
 		[0.75, "io", {"torso": Vector3(16, -8, 0), "arm_l": Vector3(126, -28, 0)}],
 		[1.1, "io", {"torso": Vector3(0, 0, 0), "arm_l": Vector3(20, 0, -8), "elbow_l": Vector3(20, 0, 0)}],
 	],

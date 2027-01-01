@@ -12,13 +12,15 @@ const TORSO_SHARE := {"Hips": 0.25, "Spine": 0.35, "Chest": 0.4}
 const GROUND := {"Foot": 0.1, "Toes": 0.03, "LowerLeg": 0.08}
 const SIDES := {"l": "Left", "r": "Right"}
 
+## Poses que substituem as dos ciclos quando a arma pede outra postura.
+var carry := {}
+
 var _pose := {}
 var _from := {}
 var _clip: Array = []
 var _time := 0.0
 var _hold := false
 var _flash := 0.0
-var _meshes: Array[GeometryInstance3D] = []
 var _bones := {}
 ## 1 enquanto um clipe toca: pés nivelados e cabeça voltada para a frente.
 var _acting := 0.0
@@ -38,8 +40,6 @@ func _ready() -> void:
 	body.player.play(&"idle")
 	body.player.advance(0.0)
 	_pose = _read_cycle()
-	for node in find_children("*", "GeometryInstance3D", true, false):
-		_meshes.append(node)
 	_apply(0.0)
 
 
@@ -62,6 +62,7 @@ func advance(delta: float, motion: Vector3) -> void:
 	_time += delta
 	_walk(delta, motion)
 	var target := _read_cycle()
+	target.merge(carry, true)
 	var blend := 1.0 - exp(-BLEND_SPEED * delta)
 	var animated := _sample()
 	for joint: String in _pose:
@@ -74,22 +75,16 @@ func advance(delta: float, motion: Vector3) -> void:
 	_apply(delta)
 
 
-func flash(material: Material, time := 0.07) -> void:
+func flash(color: Color, time := 0.07) -> void:
 	_flash = time
-	_set_overlay(material)
+	body.flash(1.0, color)
 
 
 func clear_flash(delta: float) -> void:
 	if _flash > 0.0:
 		_flash -= delta
 		if _flash <= 0.0:
-			_set_overlay(null)
-
-
-func _set_overlay(material: Material) -> void:
-	for mesh in _meshes:
-		if is_instance_valid(mesh):
-			mesh.material_overlay = material
+			body.flash(0.0)
 
 
 # --- Andar ---

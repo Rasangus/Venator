@@ -5,6 +5,7 @@ extends CharacterBody3D
 enum HitResult { EVADED, PARRIED, HIT }
 
 const WALLS := 1
+const HIT_FLASH := Color("d8dcd2")
 
 @export var max_health := 100.0
 
@@ -12,7 +13,6 @@ var health := 0.0
 var state_time := 0.0
 var _freeze := 0.0
 var _knockback := Vector3.ZERO
-var _hit_flash := Fx.flat(Color("d8dcd2"))
 
 @onready var model: PoseAnimator = $Model
 

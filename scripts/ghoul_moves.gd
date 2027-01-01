@@ -1,5 +1,5 @@
 class_name GhoulMoves
-## Golpes e animações do ghoul. Tempos em segundos.
+## Golpes e animações do ghoul comum. Tempos em segundos.
 ## hits = lista de [início, fim]; track = até quando ele ainda gira para o alvo;
 ## moves = lista de [início, fim, velocidade] para a frente.
 

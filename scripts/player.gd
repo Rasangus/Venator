@@ -80,6 +80,7 @@ var _step_phase := 0.0
 
 func _ready() -> void:
 	super()
+	trail.blade = model.sword
 	stamina = max_stamina
 	heals = max_heals
 
@@ -362,7 +363,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	freeze(0.08)
 	camera_rig.shake(0.55)
 	push(-toward.normalized() * attack.push)
-	model.flash(_hit_flash)
+	model.flash(HIT_FLASH)
 	Sfx.play(self, "matteo_ferido")
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD, 12, 3.5, -toward.normalized() + Vector3.UP)
 	if health <= 0.0:
