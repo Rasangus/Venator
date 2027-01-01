@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/pedra_fuligem.tres" id="1_pedra_fuligem"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="2_pedra"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="3_moldura"]
+[ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="4_lampiao_luz"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 1.5
+bottom_radius = 1.6
+height = 0.3
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 1.1
+bottom_radius = 1.2
+height = 0.3
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.4, 3.2, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(1.7, 0.4, 0.36)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.05
+bottom_radius = 0.06
+height = 0.2
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.07, 0.12, 0.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(2.2, 3, 2.2)
+
+[node name="Cruzeiro" type="StaticBody3D"]
+
+[node name="Degrau" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = ExtResource("1_pedra_fuligem")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Degrau2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("1_pedra_fuligem")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Haste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+material_override = ExtResource("2_pedra")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Bracos" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+material_override = ExtResource("2_pedra")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Vela" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.7, 0.7)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Chama" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.86, 0.7)
+material_override = ExtResource("4_lampiao_luz")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Vela2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.7, 0.7)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Chama2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.86, 0.7)
+material_override = ExtResource("4_lampiao_luz")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Vela3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.7, 0.7)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Chama3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.86, 0.7)
+material_override = ExtResource("4_lampiao_luz")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.1)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 1.5
+omni_range = 5
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_7")

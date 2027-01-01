@@ -1,17 +1,20 @@
 class_name Hospital
 extends Stage
-## Hospital: saguão com a fogueira, enfermaria, sala de cirurgia com o revólver e necrotério com a chave.
-## Ela abre o pátio, onde o lobisomem espera. O portão do saguão, aberto por dentro, encurta o caminho até ele.
+## Hospital: saguão com a fogueira, enfermaria, corredor e sala de cirurgia com o revólver.
+## O portão do pátio, onde o lobisomem espera, tem duas trancas. A oeste, isolamento e claustro levam à chave do
+## diretor; a leste, o necrotério leva à capela, com a outra. Cada ramo volta por um atalho que só abre por dentro.
 
 ## Passando deste ponto, depois do pátio, a fase acaba.
 const EXIT_Z := -73.0
 
-var has_key := false
+## Trancas do portão do pátio: capela e diretor.
+var keys := {}
 var finished := false
 
 @onready var _court_gate: Barrier = $Passagens/PortaoPatio
-@onready var _shortcut: Barrier = $Passagens/Atalho
 @onready var _ambush: Encounter = $Encontros/Emboscada
+@onready var _chapel: Encounter = $Encontros/Capela
+@onready var _office: Encounter = $Encontros/Diretor
 @onready var _boss: Encounter = $Encontros/Lobisomem
 @onready var _fog: FogWall = $Nevoa
 @onready var _exit: Gate = $PortaoMansao
@@ -22,10 +25,12 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 1
 	$Revolver.used.connect(_on_revolver)
-	$Chave.used.connect(_on_key)
+	$Chave.used.connect(_on_key.bind("capela"))
+	$ChaveDiretor.used.connect(_on_key.bind("diretor"))
 	$Frasco.used.connect(_on_vial)
 	_court_gate.used.connect(_on_court_gate)
-	_shortcut.used.connect(_on_shortcut)
+	for shortcut: Barrier in [$Passagens/Atalho, $Passagens/AtalhoDiretor, $Passagens/AtalhoLavanderia]:
+		shortcut.used.connect(_on_shortcut.bind(shortcut))
 	_boss.woken.connect(_on_boss_woken)
 	_boss.cleared.connect(_on_boss_defeated)
 
@@ -52,11 +57,16 @@ func _on_revolver() -> void:
 	_ambush.wake()
 
 
-func _on_key() -> void:
-	has_key = true
-	_court_gate.label = "Abrir com a chave"
+func _on_key(from: String) -> void:
+	keys[from] = true
 	Sfx.play(player, "item")
-	notice("Chave do pátio", "Abre o portão do corredor", "chave")
+	var title := "Chave do pátio" if from == "capela" else "Chave do diretor"
+	if keys.size() == 2:
+		_court_gate.label = "Abrir com as chaves"
+		notice(title, "As duas trancas do pátio já podem ser abertas", "chave")
+	else:
+		notice(title, "O portão do pátio tem outra tranca", "chave")
+	(_chapel if from == "capela" else _office).wake()
 
 
 func _on_vial() -> void:
@@ -67,17 +77,12 @@ func _on_vial() -> void:
 
 
 func _on_court_gate() -> void:
-	if has_key:
+	if keys.size() == 2:
 		_court_gate.clear()
+	elif keys.is_empty():
+		_refuse("Duas trancas. Algo respira do outro lado")
 	else:
-		_refuse("Trancado. Algo respira do outro lado")
-
-
-func _on_shortcut() -> void:
-	if _shortcut.on_opening_side(player.global_position):
-		_shortcut.clear()
-	else:
-		_refuse("Não abre deste lado")
+		_refuse("Falta a chave do diretor" if keys.has("capela") else "Falta a chave da capela")
 
 
 # --- Chefe ---

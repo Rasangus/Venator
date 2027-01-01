@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="2_moldura"]
+[ext_resource type="Material" path="res://art/materials/tapete.tres" id="3_tapete"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="4_pedra"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="5_couro"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(2.4, 0.4, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(2.2, 0.3, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(2.3, 0.1, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.8, 0.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(2.4, 1.6, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.14, 2.7, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(0.1, 1.7, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.1, 0.3, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+size = Vector3(2.4, 0.3, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(2.5, 1.8, 3.1)
+
+[node name="CamaDossel" type="StaticBody3D"]
+
+[node name="Estrado" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Colchao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+material_override = ExtResource("2_moldura")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Colcha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.45)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Travesseiro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.84, -1)
+material_override = ExtResource("4_pedra")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Travesseiro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.84, -1)
+material_override = ExtResource("4_pedra")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Cabeceira" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.5)
+material_override = ExtResource("5_couro")
+mesh = SubResource("BoxMesh_5")
+
+[node name="Coluna" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.35, -1.45)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Coluna2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.35, 1.45)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Cortina" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 1.8, -1.05)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_7")
+
+[node name="Friso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 2.6, 0)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_8")
+
+[node name="Coluna3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.35, -1.45)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Coluna4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.35, 1.45)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Cortina2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.8, -1.05)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_7")
+
+[node name="Friso2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 2.6, 0)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_8")
+
+[node name="Friso3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.45)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_9")
+
+[node name="Friso4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1.45)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("BoxMesh_9")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_10")

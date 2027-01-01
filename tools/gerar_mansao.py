@@ -2,8 +2,8 @@
 Sobrescreve o que foi editado à mão nesses arquivos."""
 import random
 
-from gerar_cidade import ROOT, WARM, Scene, cells, xf
-from gerar_hospital import CANDLE, frame, group, mount, passage, walls
+from gerar_cidade import ROOT, WARM, Scene, cells, group, places, xf
+from gerar_hospital import CANDLE, frame, mount, passage, walls
 
 rnd = random.Random(23)
 GOLD = "1, 0.8, 0.45"
@@ -216,7 +216,7 @@ OPEN = {
     "porta_biblioteca": (10, 13, -37, -34),
     "biblioteca": (13, 31, -44, -27),
     "porta_cripta": (22, 25, -47, -44),
-    "cripta": (13, 31, -62, -47),
+    "cripta": (13, 31, -60, -47),
     "atalho_cripta": (10, 13, -56, -52),
     "atalho_saguao": (-2, 2, -46, -43),
     "galeria": (-10, 10, -60, -46),
@@ -224,11 +224,45 @@ OPEN = {
     "salao": (-16, 16, -91, -65),
     "porta_terraco": (-2, 2, -94, -91),
     "terraco": (-9, 9, -104, -94),
+    # Ao lado do jardim.
+    "porta_estufa": (-17, -14, -13, -10),
+    "estufa": (-38, -17, -22, 0),
+    "porta_cocheira": (14, 17, -13, -10),
+    "cocheira": (17, 38, -22, 0),
+    # Ala oeste: quartos dos criados, adega e aposentos do conde.
+    "porta_criados": (-34, -31, -37, -34),
+    "criados": (-56, -34, -42, -27),
+    "porta_adega": (-34, -31, -55, -52),
+    "adega": (-58, -34, -63, -46),
+    "porta_aposentos": (-48, -45, -66, -63),
+    "aposentos": (-50, -20, -84, -66),
+    "volta_aposentos": (-24, -20, -66, -61),
+    "corredor_oeste": (-20, -5, -64, -61),
+    "volta_oeste": (-9, -5, -61, -60),
+    # Ala leste: observatório, laboratório e capela profana.
+    "porta_observatorio": (31, 34, -37, -34),
+    "observatorio": (34, 54, -43, -27),
+    "porta_laboratorio": (31, 34, -57, -54),
+    "laboratorio": (34, 58, -63, -47),
+    "porta_profana": (44, 47, -66, -63),
+    "profana": (20, 50, -84, -66),
+    "volta_profana": (20, 24, -66, -61),
+    "corredor_leste": (5, 20, -64, -61),
+    "volta_leste": (5, 9, -61, -60),
 }
 FLOOR = {"jardim": "calcamento", "cozinha": "laje", "porta_cozinha": "laje", "cripta": "laje", "porta_cripta": "laje",
-         "atalho_cripta": "laje", "jantar": "assoalho", "biblioteca": "assoalho", "salao": "marmore_frio", "terraco": "calcamento"}
+         "atalho_cripta": "laje", "jantar": "assoalho", "biblioteca": "assoalho", "salao": "marmore_frio", "terraco": "calcamento",
+         "estufa": "terra", "porta_estufa": "calcamento", "cocheira": "calcamento", "porta_cocheira": "calcamento", "criados": "assoalho",
+         "adega": "laje", "porta_adega": "laje", "aposentos": "assoalho", "observatorio": "assoalho", "laboratorio": "laje",
+         "porta_laboratorio": "laje", "profana": "marmore_frio", "porta_profana": "laje"}
 WALL = {"jardim": "pedra_escura", "terraco": "pedra", "saguao": "papel_vinho", "jantar": "papel_vinho", "biblioteca": "papel_verde",
-        "galeria": "papel_azul", "salao": "papel_vinho", "cozinha": "pedra", "cripta": "pedra_escura"}
+        "galeria": "papel_azul", "salao": "papel_vinho", "cozinha": "pedra", "cripta": "pedra_escura", "estufa": "pedra", "cocheira": "madeira",
+        "criados": "reboco_ocre", "adega": "pedra_escura", "aposentos": "papel_vinho", "observatorio": "papel_azul", "laboratorio": "pedra",
+        "profana": "pedra_escura"}
+NAMES = {"jardim": "Jardim", "saguao": "Saguão", "jantar": "Sala de jantar", "cozinha": "Cozinha", "biblioteca": "Biblioteca", "cripta": "Cripta",
+         "galeria": "Galeria", "salao": "Salão de baile", "terraco": "Terraço", "estufa": "Estufa", "cocheira": "Cocheira", "criados": "Criadagem",
+         "adega": "Adega", "aposentos": "Aposentos do conde", "observatorio": "Observatório", "laboratorio": "Laboratório", "profana": "Capela profana"}
+ZONES = ("adega", "aposentos", "laboratorio", "profana")
 FACADE = 8.5
 
 
@@ -239,10 +273,11 @@ def is_facade(rooms, z):
 def height(rooms, z):
     if is_facade(rooms, z):
         return FACADE
+    # Estufa: paredes baixas, de canteiro alto, para ver o jardim por cima.
     inside = [r for r in rooms if r not in ("jardim", "terraco")]
     if not inside:
         return 1.1 if "terraco" in rooms else 3
-    return 4.8 if {"saguao", "salao", "galeria"} & set(rooms) else 4
+    return 4.8 if {"saguao", "salao", "galeria", "profana"} & set(rooms) else 4
 
 
 def mansion():
@@ -280,6 +315,9 @@ def mansion():
     frame(s, -23.5, -45.5, 3, 3.1)
     frame(s, 23.5, -45.5, 3, 3.1)
     frame(s, -11.5, -53.5, 3, 3.1, True)
+    for x, z, turned in ((-15.5, -11.5, True), (15.5, -11.5, True), (-32.5, -35.5, True), (-32.5, -53.5, True), (-46.5, -64.5, False),
+                         (32.5, -35.5, True), (32.5, -55.5, True), (45.5, -64.5, False)):
+        frame(s, x, z, 3, 3.1, turned)
     decorate(s, built)
     furnish(s)
     return s, free
@@ -325,24 +363,52 @@ def decorate(s, built):
         portrait(x, -43, False, rnd.choice(("faixa_predio", "batina_predio", "reboco_verde_predio")))
     for z in (-30, -40):
         curtained(-10, z, True)
-    for z in (-30.5, -35.5, -40.5):
+    for z in (-30.5, -40.5):
         curtained(-31, z, True)
     for x in (-28.5, -16.5):
         portrait(x, -44, False, "faixa_predio")
-    for z in (-50, -57):
+    for z in (-49.5, -58):
         window(-31, z, True)
     window(-16, -60, False)
     for z in (-30, -41):
         curtained(13, z, True)
     # Galeria: os antepassados; o último quadro não tem rosto.
-    for i, x in enumerate((-8, -5.4, 5.4, 8)):
-        portrait(x, -60, False, ("batina_predio", "faixa_predio", "reboco_verde_predio", "batina_predio")[i],
-                 "cartola_predio" if i == 3 else "pele_predio")
+    for x, face in ((-4.2, "pele_predio"), (4.2, "cartola_predio")):
+        portrait(x, -60, False, "batina_predio", face)
     for z in (-49.5, -57.5):
         portrait(-10, z, True, "faixa_predio")
-    for x in (-3.4, 3.4):
+    for x in (-3, 3):
         sconce(x, -60, False)
+    for x in (-3.4, 3.4):
         sconce(x, -43, False)
+    # Estufa: vidraças em todas as paredes.
+    for x in (-35.5, -32.5, -29.5, -26.5, -23.5, -20.5):
+        window(x, -22, False, lit=x == -26.5)
+    for z in (-19, -15, -11, -7, -3):
+        window(-38, z, True)
+    for z in (-18, -4):
+        window(17, z, True)
+    for z in (-39, -30.5):
+        window(-56, z, True)
+    for x in (-52, -40):
+        window(x, -42, False)
+    for x in (-42, -36, -30, -24):
+        curtained(x, -84, False)
+    for z in (-79, -71):
+        curtained(-50, z, True)
+    portrait(-33, -84, False, "faixa_predio", "cartola_predio")
+    for x in (38, 44, 50):
+        window(x, -43, False, lit=x == 44)
+    for z in (-40, -30.5):
+        window(34, z, True)
+    for x in (38, 54):
+        window(x, -63, False)
+    for x in (24, 30, 40, 46):
+        window(x, -84, False, lit=x in (30, 40))
+    for z in (-79, -71):
+        window(20, z, True)
+    for x in (-14, 14):
+        sconce(x, -64, False)
     for x in (-12.5, -8, 8, 12.5):
         curtained(x, -91, False)
     for z in (-69.5, -75, -81, -86.5):
@@ -399,16 +465,77 @@ def furnish(s):
     put("Castical", "castical_de_pe", (30.2, -28), (14, -28.2), (30.2, -43), (15.4, -38.6))
 
     # Cripta.
-    put("Caixao", "caixao", (16, -49.6, 90), (28.4, -51, 0), (28.4, -56, 0))
-    put("Caixao", "caixao_aberto", (17.4, -58.8, 90), (25.4, -58.6, -90))
+    put("Caixao", "caixao", (16, -49.6, 90), (28.4, -51, 0))
+    put("Caixao", "caixao_aberto", (16.6, -58.4, 90), (26.2, -58.4, -90))
     put("Pilar", "pilar", (18.6, -53.6), (25, -53.6))
-    put("Castical", "castical_de_pe", (20, -61.2), (23, -61.2), (30.3, -48), (14, -61))
+    put("Castical", "castical_de_pe", (20, -59.4), (23, -59.4), (30.3, -48), (13.8, -56.8))
 
     # Galeria.
     put("Armadura", "armadura", (-4, -47, 0), (4, -47, 0), (-9.2, -50.6, 90), (9.2, -49, -90))
     put("Pilar", "pilar", (-5.6, -53.4), (5.6, -53.4))
-    put("Castical", "castical_de_pe", (-8.8, -58.9), (8.8, -58.9), (8.9, -47))
+    put("Castical", "castical_de_pe", (-9.4, -59.3), (9.4, -59.3), (8.9, -47))
 
+    # Estufa.
+    put("Canteiro", "canteiro", (-34, -18.5), (-29, -18.5), (-24, -18.5), (-34, -14), (-24, -14), (-34, -7), (-29, -7), (-24, -7), (-34, -2.5), (-28, -2.5), (-20, -2.4))
+    put("Arvore", "arvore", (-29, -13.6, 60), (-19, -19.5, 200))
+    put("Fonte", "poco", (-20.5, -6.5, 10))
+    put("Lampiao", "lampiao", (-18, -14), (-36.8, -10.5), (-26.5, -10.6), (-37, -20.8))
+    # Cocheira.
+    for x in (22.5, 27.5, 32.5):
+        put("Baia", "baia", (x, -18.5, 90), (x, -3.2, 90))
+    put("Feno", "feno", (20, -20.5), (25, -20.6, 8), (35.5, -20.4, -12), (30, -1.4, 5), (36.6, -9, 90))
+    put("Carruagem", "carruagem", (29.5, -11.3, 72))
+    put("Barris", "barris", (36.6, -14.5, -90), (19, -1.4))
+    put("Lampiao", "lampiao", (18, -14), (24, -7.6), (36.8, -1.2), (30, -16.6))
+    # Quartos dos criados.
+    for x in (-54, -50, -46, -42):
+        put("Leito", "leito_arrumado", (x, -40.6, 0))
+    for x in (-52, -44):
+        put("Biombo", "biombo", (x, -39.6, 90))
+    put("Leito", "leito", (-54, -28.6, 180), (-47, -28.6, 180))
+    put("MesaCozinha", "mesa_leitura", (-42, -31.5, 8))
+    put("Cadeira", "cadeira", (-42.4, -30.2, 170), (-40.3, -32, -80))
+    put("Armario", "armario_frascos", (-37, -41.5))
+    put("Castical", "castical_de_pe", (-55.2, -35), (-35, -28), (-48, -41), (-35, -41))
+    # Adega.
+    put("Tonel", "tonel", (-55.8, -61.5), (-52.8, -61.5), (-41, -61.5), (-38, -61.5), (-56.4, -50, 90), (-56.4, -53.5, 90))
+    for x in (-50, -44):
+        put("Garrafeira", "garrafeira", (x, -51.5, 90), (x, -56, 90))
+    put("Garrafeira", "garrafeira", (-52, -46.7), (-46, -46.7), (-38, -46.7))
+    put("Barris", "barris", (-35.4, -61.6), (-35.3, -48), (-56.6, -57.5, 90))
+    put("Castical", "castical_de_pe", (-47, -50), (-49, -62.2), (-44, -62.2), (-34.8, -56.5))
+    # Aposentos do conde.
+    put("CamaDossel", "cama_dossel", (-36.5, -81.6))
+    put("Lareira", "lareira", (-27, -83.4))
+    put("Estante", "estante", (-48.6, -75, 90), (-21, -75, -90), (-21, -72.2, -90))
+    put("MesaLeitura", "mesa_leitura", (-44.5, -79.5, 20))
+    put("Cadeira", "cadeira", (-44.2, -78, 190), (-28.5, -80.2, 170), (-25.4, -80, 200))
+    put("Pilar", "pilar", (-41, -72), (-31, -72))
+    put("Armadura", "armadura", (-41, -67, 0), (-31, -67, 0))
+    put("Castical", "castical_de_pe", (-33, -83), (-40.2, -83), (-49, -67.2), (-20.8, -80), (-15, -61.6), (-20.6, -65))
+    # Observatório.
+    put("Telescopio", "telescopio", (44, -35, 30))
+    put("Globo", "globo", (37, -40.5), (51, -29.5))
+    put("Estante", "estante", (53.4, -38, -90), (53.4, -34, -90), (41, -42.5), (47.2, -42.5))
+    put("MesaLeitura", "mesa_leitura", (38.5, -30, 30), (49, -40.2, -10))
+    put("Cadeira", "cadeira", (39.2, -31.4, 20))
+    put("Castical", "castical_de_pe", (35, -28.1), (53, -42), (43.5, -28.1))
+    # Laboratório.
+    put("Alambique", "alambique", (39, -50.5), (47.5, -50.5, 180), (54.5, -58, 90))
+    put("Jaula", "jaula", (56.2, -49), (52.8, -49), (36, -61), (39.4, -61))
+    put("Laje", "laje_morto", (44.6, -56.6, 90))
+    put("Laje", "laje_vazia", (50.2, -56.2, 80))
+    put("Armario", "armario_frascos", (42.2, -47.6), (51, -62.4))
+    put("Castical", "castical_de_pe", (35, -48), (57, -62), (42.3, -62.2), (48.8, -62.2))
+    # Capela profana.
+    put("Altar", "altar_profano", (35, -81.6))
+    for z in (-76, -72.6):
+        put("Banco", "banco_igreja", (30.6, z, 180), (39.4, z, 180))
+    put("Pilar", "pilar", (26, -79), (26, -72), (44, -79), (44, -72))
+    put("Caixao", "caixao_aberto", (22.2, -80.5))
+    put("Caixao", "caixao", (48, -80, 0), (48, -75, 0))
+    put("Estatua", "estatua", (29.8, -82.4), (40.2, -82.4))
+    put("Castical", "castical_de_pe", (21, -83), (49, -67.2), (34, -66.9), (21, -71), (49, -83), (14, -61.6), (23.4, -62))
     # Salão de baile: o centro fica livre para a luta.
     put("Pilar", "pilar", (-12.4, -69.5), (12.4, -69.5), (-12.4, -78), (12.4, -78), (-12.4, -86.5), (12.4, -86.5))
     put("Trono", "trono", (-6.4, -89.3))
@@ -421,13 +548,17 @@ def furnish(s):
 
     for kind, x, z, a in (("guarda", -6.4, -11.2, -90), ("cavalheiro", 5.2, -18.6, 30), ("criada", -6.8, -41, 200), ("dama", -16, -33, 100),
                           ("cavalheiro", -28.2, -38, 250), ("criada", -18, -50.3, 70), ("operario", -24.6, -56.6, 160), ("velho", 15.6, -33.5, 20),
-                          ("dama", 23.6, -42, 290), ("dama", 7, -56, 120), ("operario", 21.5, -50.4, 30), ("dama", -9.6, -71.6, 40),
+                          ("dama", 23.6, -42, 290), ("dama", 7, -56, 120), ("operario", 21.5, -50.4, 30), ("operario", -27, -11, 60), ("velho", 24.4, -11.5, 200), ("criada", -49.2, -34.5, 80),
+                          ("criada", -39.5, -56, 150), ("dama", -34, -77.5, 120), ("cavalheiro", -47, -69.5, 30), ("cavalheiro", 47, -32, 260), ("operario", 42, -59, 90),
+                          ("dama", 35, -78.4, 90), ("velho", 41.5, -69, 300), ("criada", 31, -68.6, 20),
+                          ("dama", -9.6, -71.6, 40),
                           ("cavalheiro", 9.4, -84.2, 220), ("dama", 9.8, -72.8, 130), ("cavalheiro", -9.2, -84, 310)):
         s.inst("Corpo", f"props/corpos/{kind}", (x, 0, z), a, "Objetos")
 
     s.node("Neblina", "Node3D")
     mist = s.subres("ShaderMaterial", f'render_priority = 1\nshader = {s.res("Shader", "res://shaders/mist.gdshader")}\nshader_parameter/amount = 0.45\nshader_parameter/strength = 0.3')
-    for name, size, pos in (("Jardim", (28, 27), (0, .5, -10.5)), ("Cripta", (18, 15), (22, .4, -54.5))):
+    for name, size, pos in (("Jardim", (28, 27), (0, .5, -10.5)), ("Cripta", (18, 13), (22, .4, -53.5)), ("Estufa", (21, 22), (-27.5, .5, -11)),
+                            ("Adega", (24, 17), (-46, .4, -54.5)), ("Profana", (30, 18), (35, .4, -75))):
         m = s.subres("PlaneMesh", f"size = Vector2({size[0]}, {size[1]})")
         s.node(name, "MeshInstance3D", "Neblina", transform=xf(pos), material_override=mist, cast_shadow=0, mesh=m)
 
@@ -435,6 +566,8 @@ def furnish(s):
     s.node("Passagens", "Node3D")
     passage(s, "AtalhoSaguao", "grade", (0, 0, -44.5), 180, "Abrir o portão", one_way="true")
     passage(s, "AtalhoCripta", "grade", (12.2, 0, -54), 90, "Abrir o portão", one_way="true")
+    passage(s, "AtalhoAposentos", "grade", (-7, 0, -60.8), 180, "Abrir o portão", one_way="true")
+    passage(s, "AtalhoCapela", "grade", (7, 0, -60.8), 180, "Abrir o portão", one_way="true")
     passage(s, "PortaSalao", "portao", (0, 0, -61.6), 0, "Examinar a porta")
     s.inst("PortaEntrada", "props/portao", (0, 0, -24.6))
     s.inst("PortaTerraco", "props/portao", (0, 0, -91.6))
@@ -442,27 +575,51 @@ def furnish(s):
 
     s.inst("Fogueira", "props/fogueira", (-4.4, 0, -31.4))
     s.inst("Claymore", "props/claymore_no_jardim", (0, 0, -10.5))
-    s.inst("BrasaoCozinha", "props/brasao", (-22, 0, -57.6))
-    s.inst("BrasaoCripta", "props/brasao", (21.5, 0, -60))
+    s.inst("FogueiraAdega", "props/fogueira", (-37.5, 0, -50.5))
+    s.inst("FogueiraLaboratorio", "props/fogueira", (36.8, 0, -53.6))
+    s.inst("BrasaoAposentos", "props/brasao", (-31.2, 0, -80.5))
+    s.inst("BrasaoCapela", "props/brasao", (35, 0, -79.8))
+    for x, z, a in ((-36, -16.2, 90), (35, -4, -90), (-54.5, -31.5, 90), (51.5, -36, -90)):
+        s.inst("Maleta", "props/maleta", (x, 0, z), a)
     s.inst("Frasco", "props/frasco_extra", (29.4, 0, -41), 60)
 
     s.node("Encontros", "Node3D")
-    servant = {"creature": s.res("PackedScene", "res://scenes/ghoul_domestico.tscn")}
+    servant = {"foe": "d"}
     group(s, "JardimOeste", 6.5, ((-10.6, -5.6, 30),))
     group(s, "JardimLeste", 6.5, ((10.4, -13, 200),))
     group(s, "Recepcao", 5.5, ((-2.6, -21.6, 180), (2.6, -21.6, 180)), feeding=False, **servant)
     group(s, "Saguao", 7, ((3.2, -39.6, 180),), feeding=False, **servant)
-    group(s, "Jantar", 7.5, ((-28.6, -35.5, -90), (-22.5, -39.6, 180)), feeding=False, **servant)
+    group(s, "Jantar", 7.5, ((-28.6, -35.5, -90, "b"), (-22.5, -39.6, 180, "a")), feeding=False, **servant)
     group(s, "JantarFome", 6, ((-27.4, -30.3, 130),))
-    group(s, "Cozinheiro", 8, ((-22, -55.8, 180),), feeding=False, **servant)
-    group(s, "Cozinha", 7, ((-27, -51.6, 40), (-17.2, -56.4, 20)))
-    group(s, "Galeria", 7.5, ((-3.6, -56.6, 180), (3.6, -56.6, 180)), feeding=False, **servant)
+    group(s, "Cozinheiro", 8, ((-22, -55.8, 180, "k"),), feeding=False, **servant)
+    group(s, "Cozinha", 7, ((-27, -51.6, 40), (-17.2, -56.4, 20, "c")))
+    group(s, "Galeria", 7.5, ((-3.6, -56.6, 180), (3.6, -56.6, 180, "m")), feeding=False, **servant)
     group(s, "GaleriaFome", 6, ((6.6, -56.4, 120),))
-    group(s, "Biblioteca", 7.5, ((23.6, -36.6, 90), (17, -41.4, 180)), feeding=False, **servant)
+    group(s, "Biblioteca", 7.5, ((23.6, -36.6, 90), (17, -41.4, 180, "a")), feeding=False, **servant)
     group(s, "BibliotecaFundo", 6.5, ((28.6, -37.6, 200),))
     group(s, "CriptaGuarda", 7, ((23.4, -51.2, 180),), feeding=False, **servant)
-    group(s, "Cripta", 8, ((17.4, -56.8, 180), (25.4, -56.6, 180), (28.6, -60.2, 90)), feeding=False, ambush="true")
-    group(s, "Vampiro", 11, ((0, -81, 180),), feeding=False, boss="true", creature=s.res("PackedScene", "res://scenes/vampiro.tscn"))
+    group(s, "Cripta", 8, ((17.4, -56.8, 180), (25.4, -56.6, 180), (28.8, -55.5, 90, "s")), feeding=False)
+    group(s, "Vampiro", 11, ((0, -81, 180),), feeding=False, foe="vampiro", boss="true")
+
+    group(s, "Estufa", 8, ((-22, -10.8, 90), (-31.5, -11, -90, "c")))
+    group(s, "EstufaFundo", 8, ((-31.5, -16.3, 30, "v"), (-36, -12, 90, "c"), (-26.5, -4.8, 120)))
+    group(s, "Cocheira", 8, ((25, -13.8, 90, "M"), (24.5, -5.5, 60)), feeding=False)
+    group(s, "CocheiraFundo", 8, ((34.5, -7, 90, "c"), (35, -17, 120, "c"), (34.8, -11, 90)))
+    group(s, "Criados", 8, ((-39.5, -35.6, -90, "a"), (-44, -35, -90, "a")), feeding=False, **servant)
+    group(s, "CriadosFundo", 8, ((-51, -35.5, -90, "m"), (-51, -32, -90, "b")), feeding=False, **servant)
+    group(s, "Adega", 8, ((-41.5, -54, -90), (-40, -58.5, -60, "a")), feeding=False, **servant)
+    group(s, "AdegaFundo", 7.5, ((-47, -55.5, 180, "k"), (-53.2, -57.5, -90, "c")), feeding=False, **servant)
+    group(s, "Aposentos", 8, ((-44.5, -73, 180, "m"), (-39.5, -75.5, 180, "a")), feeding=False, **servant)
+    group(s, "AposentosEmboscada", 8, ((-27, -69.5, 180, "k"), (-46.5, -71, -90, "b"), (-23, -77.5, 90, "a")), feeding=False, ambush="true", **servant)
+    group(s, "CorredorOeste", 7, ((-13, -62.5, 90, "a"),), feeding=False, **servant)
+    group(s, "Observatorio", 8, ((40.5, -35.5, 90, "m"), (47, -37, 90, "a"), (51, -32, 90, "b")), feeding=False, **servant)
+    group(s, "Laboratorio", 8, ((41.5, -54.5, 90), (47, -53.5, 90, "M"), (44, -59, 120)), feeding=False)
+    group(s, "LaboratorioFundo", 8, ((54.5, -53, 90, "s"), (53.5, -61, 120, "c"), (50.5, -59.5, 90, "c")), feeding=False)
+    group(s, "Profana", 8, ((45.5, -70, 180, "b"), (40, -70, -90, "m")), feeding=False, **servant)
+    group(s, "ProfanaEmboscada", 8, ((28, -69, 180, "k"), (23.5, -76.5, -90, "a"), (46.5, -77.5, 90)), feeding=False, ambush="true", **servant)
+    group(s, "CorredorLeste", 7, ((13, -62.5, -90),), feeding=False, **servant)
+
+    places(s, OPEN, NAMES, ZONES)
 
     s.inst("Player", "player", (0, .1, 0), camera_rig='NodePath("../CameraRig")',
            melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte", "revolver"])')
@@ -476,4 +633,4 @@ if __name__ == "__main__":
     s.save("mansao_world")
     (ROOT / "scenes/mansao.tscn").write_text((ROOT / "scenes/cidade.tscn").read_text().replace("cidade_world", "mansao_world").replace('"Cidade"', '"Mansao"'))
     for z in range(-106, 5, 2):
-        print(f"{z:5}", "".join("." if (x, z) in free else " " for x in range(-34, 34)))
+        print(f"{z:5}", "".join("." if (x, z) in free else " " for x in range(-60, 60)))

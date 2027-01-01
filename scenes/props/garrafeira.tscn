@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/tapete.tres" id="3_tapete"]
+[ext_resource type="Material" path="res://art/materials/folhagem.tres" id="4_folhagem"]
+[ext_resource type="Material" path="res://art/materials/cartola.tres" id="5_cartola"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.1, 2.3, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(2.9, 0.07, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.08
+bottom_radius = 0.1
+height = 0.5
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(3, 2.3, 0.6)
+
+[node name="Garrafeira" type="StaticBody3D"]
+
+[node name="Montante" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.15, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Montante2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Montante3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.15, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Prateleira" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Garrafa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.2, 0.25, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.86, 0.25, 0.03)
+material_override = ExtResource("4_folhagem")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.52, 0.25, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.18, 0.25, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 0.25, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.84, 0.25, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.18, 0.25, 0.03)
+material_override = ExtResource("4_folhagem")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Prateleira2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Garrafa8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.2, 0.8, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.86, 0.8, 0.03)
+material_override = ExtResource("4_folhagem")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.18, 0.8, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 0.8, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Prateleira3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Garrafa12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.52, 1.35, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.18, 1.35, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.16, 1.35, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa15" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.84, 1.35, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa16" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.18, 1.35, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Prateleira4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.76, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Garrafa17" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.2, 1.9, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa18" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.52, 1.9, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa19" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.18, 1.9, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa20" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.16, 1.9, 0.03)
+material_override = ExtResource("5_cartola")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa21" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 1.9, 0.03)
+material_override = ExtResource("3_tapete")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Garrafa22" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.84, 1.9, 0.03)
+material_override = ExtResource("4_folhagem")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_4")

@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sample_case.gd" id="1_sample_case"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/faixa.tres" id="3_faixa"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="4_moldura"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.9, 0.3, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.8, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.9, 0.5, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.05
+bottom_radius = 0.07
+height = 0.26
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.07
+radial_segments = 6
+rings = 0
+
+[node name="Maleta" type="Node3D"]
+script = ExtResource("1_sample_case")
+label = "Abrir a maleta"
+radius = 2.4
+
+[node name="Fundo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Forro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("3_faixa")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Tampa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9613, 0.2756, 0, -0.2756, 0.9613, 0, 0.5, -0.3)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Item" type="Node3D" parent="."]
+
+[node name="Frasco" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.44, 0)
+material_override = ExtResource("3_faixa")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Rolha" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.6, 0)
+material_override = ExtResource("4_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Frasco2" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+material_override = ExtResource("3_faixa")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Rolha2" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = ExtResource("4_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Frasco3" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.44, 0)
+material_override = ExtResource("3_faixa")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Rolha3" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.6, 0)
+material_override = ExtResource("4_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Brilho" type="OmniLight3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.3)
+light_color = Color(1, 0.55, 0.45, 1)
+light_energy = 1.8
+omni_range = 2.6

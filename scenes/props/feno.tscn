@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/reboco_ocre.tres" id="1_reboco_ocre"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1.1, 0.65, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.06, 0.68, 0.94)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(2.4, 1.3, 1.1)
+
+[node name="Feno" type="StaticBody3D"]
+
+[node name="Feno" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, -0.5, 0.35, 0)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Cinta" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, -0.5, 0.35, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Feno2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 0.65, 0.35, 0.1)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Cinta2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9903, 0, -0.1392, 0, 1, 0, 0.1392, 0, 0.9903, 0.65, 0.35, 0.1)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Feno3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0.05, 0.95, 0)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Cinta3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 0.05, 0.95, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_3")

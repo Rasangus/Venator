@@ -24,6 +24,9 @@ var nearby: Interactable
 ## Amostras deixadas onde Matteo morreu. Só existe um monte por vez.
 var lost_samples: SampleDrop
 
+## Áreas com nome grande na primeira visita: nome e retângulo (X e Z) de cada uma.
+var _zones := {}
+
 var _sample_taught := false
 var _hint_time := 0.0
 var _hint_done := 0.0
@@ -42,6 +45,10 @@ func _ready() -> void:
 			interactables.append(node)
 			if node is Bonfire:
 				node.used.connect(_on_bonfire_used.bind(node))
+			elif node is SampleCase:
+				node.used.connect(_on_sample_case.bind(node))
+		elif node.get_meta("zone", false):
+			_zones[node.get_meta("label")] = node.get_meta("rect")
 	var wind := AudioStreamPlayer.new()
 	wind.stream = Sfx.looped(ambience)
 	wind.bus = Sfx.BUS
@@ -82,9 +89,21 @@ func start() -> void:
 func _physics_process(delta: float) -> void:
 	Progress.played += delta
 	_update_hint(delta)
+	_watch_zones()
 	nearby = null if busy else _find_nearby()
 	if nearby and Input.is_action_just_pressed("stake"):
 		nearby.use()
+
+
+func _watch_zones() -> void:
+	if busy or player.state == Player.State.DEAD:
+		return
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	for zone: String in _zones:
+		if _zones[zone].has_point(at):
+			_zones.erase(zone)
+			enter_zone(zone)
+			return
 
 
 func in_combat() -> bool:
@@ -168,7 +187,23 @@ func _fade(to: float) -> void:
 	await tween.finished
 
 
+# --- Passagens ---
+
+func _on_shortcut(shortcut: Barrier) -> void:
+	if shortcut.on_opening_side(player.global_position):
+		shortcut.clear()
+	else:
+		_refuse("Não abre deste lado")
+
+
 # --- Amostras ---
+
+func _on_sample_case(found: SampleCase) -> void:
+	player.samples += found.amount
+	Sfx.play(player, "amostras_recuperadas")
+	notice("Maleta de amostras", tr("%d amostras a mais") % found.amount, "amostra")
+
+
 
 func _on_samples_gained() -> void:
 	if not _sample_taught and player.samples == 1 and player.skills.values().max() == 0:

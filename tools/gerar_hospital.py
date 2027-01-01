@@ -2,7 +2,7 @@
 Sobrescreve o que foi editado à mão nesses arquivos."""
 import random
 
-from gerar_cidade import ROOT, WARM, Scene, cells, xf
+from gerar_cidade import ROOT, WARM, Scene, cells, group, places, xf
 
 rnd = random.Random(11)
 CANDLE = "1, 0.72, 0.4"
@@ -190,10 +190,34 @@ OPEN = {
     "porta_patio": (-2, 2, -42, -36),
     "patio": (-14, 14, -66, -42),
     "saida": (-2, 2, -76, -66),
+    # Oeste: isolamento, claustro e gabinete do diretor.
+    "porta_isolamento": (-28, -25, -35, -32),
+    "isolamento": (-52, -28, -40, -22),
+    "porta_claustro": (-42, -38, -46, -40),
+    "claustro": (-60, -32, -72, -46),
+    "porta_refeitorio": (-50, -47, -75, -72),
+    "refeitorio": (-58, -38, -90, -75),
+    "porta_diretor": (-32, -29, -62, -59),
+    "diretor": (-29, -17, -70, -52),
+    "volta_diretor": (-24, -20, -52, -36),
+    # Leste: capela, passagem de serviço e lavanderia.
+    "porta_capela": (38, 41, -54, -51),
+    "capela": (41, 59, -66, -44),
+    "servico": (43, 47, -44, -21),
+    "lavanderia": (19, 47, -21, -4),
+    "volta_lavanderia": (15, 19, -21, -17),
+    "porta_caldeira": (47, 50, -13, -10),
+    "caldeira": (50, 62, -20, -4),
 }
 FLOOR = {"enfermaria": "assoalho", "botica": "assoalho", "patio": "calcamento", "porta_patio": "laje", "saida": "calcamento",
-         "necroterio": "laje", "porta_necroterio": "laje"}
-WALL = {"enfermaria": "reboco_verde", "cirurgia": "reboco_verde", "patio": "pedra", "necroterio": "pedra_escura"}
+         "necroterio": "laje", "porta_necroterio": "laje", "claustro": "calcamento", "diretor": "assoalho", "refeitorio": "assoalho",
+         "porta_capela": "laje", "capela": "marmore", "servico": "laje", "caldeira": "laje", "porta_caldeira": "laje", "lavanderia": "laje"}
+WALL = {"enfermaria": "reboco_verde", "cirurgia": "reboco_verde", "patio": "pedra", "necroterio": "pedra_escura",
+        "isolamento": "reboco_verde", "claustro": "pedra", "refeitorio": "reboco_ocre", "diretor": "papel_verde", "capela": "pedra", "caldeira": "pedra_escura"}
+NAMES = {"saguao": "Saguão", "enfermaria": "Enfermaria", "botica": "Botica", "cirurgia": "Cirurgia", "necroterio": "Necrotério", "patio": "Pátio",
+         "isolamento": "Isolamento", "claustro": "Claustro", "refeitorio": "Refeitório", "diretor": "Gabinete", "capela": "Capela",
+         "lavanderia": "Lavanderia", "caldeira": "Caldeiras"}
+ZONES = ("isolamento", "claustro", "capela")
 
 
 def hospital():
@@ -222,7 +246,7 @@ def hospital():
 
 
 def hospital_height(rooms, z):
-    return HEIGHT + (.6 if "patio" in rooms or "saguao" in rooms else 0)
+    return HEIGHT + (.6 if {"patio", "saguao", "claustro", "capela"} & set(rooms) else 0)
 
 
 def walls(s, free, areas=OPEN, mats=WALL, height=hospital_height, trim="madeira_predio", also=lambda rooms, z: []):
@@ -276,6 +300,11 @@ def lintels(s):
     frame(s, 3.5, -21.5, 3, 3.1, True)
     frame(s, 21.5, -33.5, 3, 3.1, True)
     frame(s, 30.5, -43.5, 3, 3.1)
+    frame(s, -26.5, -33.5, 3, 3.1, True)
+    frame(s, -48.5, -73.5, 3, 3.1)
+    frame(s, -30.5, -60.5, 3, 3.1, True)
+    frame(s, 39.5, -52.5, 3, 3.1, True)
+    frame(s, 48.5, -11.5, 3, 3.1, True)
 
 
 def mount(s, built, x, z, west, pieces):
@@ -301,7 +330,7 @@ def windows(s, built):
         window(x, -28, False)
     for x in (-5.5, 5.5):
         window(x, -12, False)
-    for x in (-22, -12, -6, 6, 12, 17):
+    for x in (-12, -6, 6, 12, 17):
         window(x, -36, False)
     for x in (26, 36):
         window(x, -42, False)
@@ -310,6 +339,25 @@ def windows(s, built):
     for z in (-62, -50, -46):
         window(-14, z, True, lit=z == -50)
     window(23, -52, True)
+    for z in (-37, -31, -25):
+        window(-52, z, True)
+    for z in (-68, -61, -54, -49):
+        window(-60, z, True, lit=z == -54)
+    for x in (-57, -53, -43, -36):
+        window(x, -72, False)
+    for x in (-54, -48, -42):
+        window(x, -90, False)
+    for z in (-67, -56):
+        window(-29, z, True)
+    window(-23, -70, False, lit=True)
+    for x in (44, 56):
+        window(x, -66, False, lit=True)
+    for z in (-62, -47):
+        window(41, z, True)
+    for x in (24, 30, 36):
+        window(x, -21, False)
+    window(19, -10, True)
+    window(56, -20, False)
     cross(-15.2, -28, False)
     cross(-8, -2.5, True)
     cross(27, -59, False)
@@ -322,13 +370,6 @@ def passage(s, name, prop, pos, ry, label, **extra):
     s.put(f'[node name="{n}" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]',
           {"transform": xf(pos, (0, ry, 0)), "script": s.res("Script", "res://scripts/barrier.gd"),
            "blocker": f'NodePath("../../{gate}")', "label": f'"{label}"', "radius": 2.8, **extra})
-
-
-def group(s, name, wake, spots, feeding=True, **extra):
-    g = s.node(name, "Node3D", "Encontros", script=s.res("Script", "res://scripts/encounter.gd"), wake_distance=wake,
-               feeding=str(feeding).lower(), needs_sight="true", **extra)
-    for x, z, a in spots:
-        s.node("Ghoul", "Marker3D", g, transform=xf((x, 0, z), (0, a, 0)))
 
 
 def furnish(s):
@@ -378,6 +419,60 @@ def furnish(s):
         put("Laje", kind, (x, z, 90 if x < 30 else -90))
     put("Castical", "castical_de_pe", (23.7, -46), (37.2, -58.2), (23.8, -58.2))
     put("Barris", "barris", (36.8, -46.2))
+    # Isolamento: duas fileiras de celas arrombadas.
+    for x in (-49, -44.6, -40.2, -35.8, -31.4):
+        put("Cela", "cela", (x, -26.6))
+        put("Biombo", "biombo", (x + 2.2, -24.3, 90))
+        put("Leito", ("leito", "leito_tombado")[int(x) % 2], (x - .9, -23.8, rnd.uniform(-6, 6)))
+    put("Castical", "castical_de_pe", (-51.2, -39), (-36, -39.3), (-28.8, -28), (-43.5, -39.3))
+    put("LeitoTombado", "leito_tombado", (-33, -35.5, 40))
+    put("Cadeira", "cadeira", (-47, -33, 120), (-37.5, -30, 30))
+    put("Armario", "armario_frascos", (-31.5, -39.5))
+    # Claustro: galeria de pilares em volta do jardim.
+    for x in (-54.5, -50, -42, -37.5):
+        put("Pilar", "pilar", (x, -51.5), (x, -66.5))
+    for z in (-56.5, -61.5):
+        put("Pilar", "pilar", (-54.5, z), (-37.5, z))
+    put("Fonte", "fonte", (-46, -59))
+    put("Arvore", "arvore", (-51.5, -63.8, 30), (-40.5, -54.5, 170))
+    put("Lapide", "lapide_cruz", (-51.5, -55, 70), (-41, -63.8, -80))
+    put("Lapide", "lapide", (-49.5, -64.2, 10))
+    put("Banco", "banco_igreja", (-57, -71, 180), (-33.2, -51, 90), (-33.2, -69, 90))
+    put("Lampiao", "lampiao", (-58.8, -47.2), (-33.2, -47.2), (-58.8, -70.8), (-34, -63.5))
+    # Refeitório.
+    put("MesaBanquete", "mesa_banquete", (-49, -83.5))
+    for x in (-52.5, -49.5, -46):
+        put("Cadeira", "cadeira", (x, -85.2, rnd.uniform(-20, 20)), (x, -81.8, 180 + rnd.uniform(-20, 20)))
+    put("Lareira", "lareira", (-54, -89.3))
+    put("Balcao", "balcao", (-42, -88.8))
+    put("Armario", "armario_frascos", (-46, -89.5))
+    put("Castical", "castical_de_pe", (-57.2, -76), (-38.8, -76.2), (-38.8, -87))
+    # Gabinete do diretor.
+    put("Estante", "estante", (-27.2, -69.5), (-18.7, -69.5), (-28.5, -65, 90))
+    put("Cadeira", "cadeira", (-22.6, -68.4), (-23.8, -63.6, 170))
+    put("Globo", "globo", (-18.5, -58))
+    put("Castical", "castical_de_pe", (-27.6, -53), (-18, -66), (-20.7, -38.2))
+    put("LeitoTombado", "leito_tombado", (-27, -56.3, 10))
+    # Capela.
+    put("Altar", "altar", (50, -63.6))
+    for z in (-58.4, -55.2, -48.6):
+        put("Banco", "banco_igreja", (46.6, z, 180 + rnd.uniform(-5, 5)), (53.4, z, 180 + rnd.uniform(-5, 5)))
+    put("Banco", "banco_igreja", (54, -51.6, 130))
+    put("Castical", "castical_de_pe", (42, -64.8), (58, -64.8), (58, -45.2), (42, -45.5))
+    put("Estatua", "estatua", (43.2, -61), (56.8, -61))
+    # Passagem de serviço e lavanderia.
+    put("Barris", "barris", (46, -34))
+    put("Sacas", "sacas", (43.9, -27.5, 90))
+    put("Castical", "castical_de_pe", (46.5, -39), (43.5, -24))
+    put("Tina", "tina_agua", (40, -17.5), (40, -8), (35.5, -18))
+    put("Tina", "tina_cal", (30.5, -6.3), (26, -6.3))
+    put("Varal", "varal_lencois", (24, -16.5, 12), (30, -15, -8), (26.5, -11.5, 6), (34.2, -11, 90))
+    put("Caixotes", "caixotes", (21, -5.6, 20), (45.6, -5.4))
+    put("Castical", "castical_de_pe", (19.8, -14), (32.8, -20), (38, -4.9), (46.2, -18.5))
+    # Caldeiras.
+    put("Caldeira", "caldeira", (53.4, -18.2), (58.8, -18.2))
+    put("Sacas", "sacas", (60.5, -6, 60), (51.5, -5.4))
+    put("Barris", "barris", (60.8, -12.5, 90))
     # Pátio: o centro fica livre para a luta.
     put("Coluna", "coluna", (-11, -46), (-11, -62))
     put("Arvore", "arvore", (-12, -54, 40), (12.3, -53, 200))
@@ -390,12 +485,15 @@ def furnish(s):
 
     for kind, x, z, a in (("criada", 1.8, -9.3, 20), ("velho", -19.6, -9.8, 130), ("dama", -16.5, -22.4, 60), ("operario", 7, -33, 80),
                           ("criada", -17, -33.8, 200), ("guarda", -1.95, -28.3, -90), ("cavalheiro", 30.9, -35.6, 120),
-                          ("guarda", 22.6 + .45, -49.8, -90), ("operario", 0, -54.3, 75), ("dama", -5.4, -61, 20), ("velho", 6.3, -48.6, 250)):
+                          ("guarda", 22.6 + .45, -49.8, -90), ("operario", 0, -54.3, 75), ("velho", -45.5, -36.6, 50), ("criada", -38.6, -24.4, 10),
+                          ("dama", -44.5, -49, 80), ("operario", -56.6, -58, 180), ("criada", -41.5, -79, 220), ("cavalheiro", -50, -78.2, 90), ("velho", -24.5, -58.5, 300),
+                          ("dama", 49.6, -52, 10), ("velho", 56.4, -56.8, 80), ("criada", 37.6, -14, 140), ("operario", 29.4, -18.7, 60), ("operario", 56.5, -9.5, 200),
+                          ("dama", -5.4, -61, 20), ("velho", 6.3, -48.6, 250)):
         s.inst("Corpo", f"props/corpos/{kind}", (x, 0, z), a, "Objetos")
 
     s.node("Neblina", "Node3D")
     mist = s.subres("ShaderMaterial", f'render_priority = 1\nshader = {s.res("Shader", "res://shaders/mist.gdshader")}\nshader_parameter/amount = 0.45\nshader_parameter/strength = 0.3')
-    for name, size, pos in (("Patio", (28, 24), (0, .5, -54)), ("Necroterio", (15, 14), (30.5, .4, -52))):
+    for name, size, pos in (("Patio", (28, 24), (0, .5, -54)), ("Claustro", (28, 26), (-46, .5, -59)), ("Necroterio", (15, 14), (30.5, .4, -52))):
         m = s.subres("PlaneMesh", f"size = Vector2({size[0]}, {size[1]})")
         s.node(name, "MeshInstance3D", "Neblina", transform=xf(pos), material_override=mist, cast_shadow=0, mesh=m)
 
@@ -405,24 +503,49 @@ def furnish(s):
     passage(s, "Atalho", "grade", (0, 0, -14), 180, "Abrir o portão", one_way="true")
     passage(s, "PortaoPatio", "grade", (0, 0, -37), 0, "Examinar o portão")
     s.inst("PortaoMansao", "props/portao", (0, 0, -67.5))
+    passage(s, "AtalhoDiretor", "grade", (-22, 0, -41), 180, "Abrir o portão", one_way="true")
+    passage(s, "AtalhoLavanderia", "grade", (17, 0, -19), 90, "Abrir o portão", one_way="true")
     s.inst("Nevoa", "props/nevoa", (0, 0, -42.4))
 
     s.inst("Fogueira", "props/fogueira", (-3.6, 0, -5.6))
     s.inst("Revolver", "props/mesa_cirurgia", (31, 0, -33.6), 0)
-    s.inst("Chave", "props/corpo_chave", (30.4, 0, -57.3), 160)
+    s.inst("FogueiraClaustro", "props/fogueira", (-36.5, 0, -48.6))
+    s.inst("FogueiraCapela", "props/fogueira", (43.5, 0, -49.5))
+    s.inst("Chave", "props/corpo_chave", (51.6, 0, -60.3), 160)
+    s.inst("ChaveDiretor", "props/mesa_diretor", (-22.6, 0, -66.6))
+    for x, z, a in ((30.4, -57.3, 180), (-40, -83, -90), (56.5, -6, 180)):
+        s.inst("Maleta", "props/maleta", (x, 0, z), a)
+    if (ROOT / "scenes/props/cruz.tscn").exists():
+        s.inst("Cruz", "props/cruz", (47.2, 0, -62.2))
     s.inst("Frasco", "props/frasco_extra", (12.6, 0, -22), 200)
 
     s.node("Encontros", "Node3D")
 
     group(s, "Entrada", 7, ((-18.4, -9, 40),))
-    group(s, "Enfermaria", 8, ((-17.2, -21.2, 30), (-18.5, -24.5, 180)))
+    group(s, "Enfermaria", 8, ((-17.2, -21.2, 30), (-18.5, -24.5, 180, "c")))
     group(s, "CorredorOeste", 7.5, ((-16, -33.2, 20), (-5, -33.5, -90)))
     group(s, "CorredorLeste", 7.5, ((6.2, -32.4, 200), (16.5, -33.5, 90)))
     group(s, "Botica", 6.5, ((8.5, -23.4, 180),), feeding=False)
     group(s, "Cirurgia", 7.5, ((31.2, -36.7, 180),))
-    group(s, "Emboscada", 8, ((25, -36.5, -90), (36.5, -28.2, 90), (29.5, -27.3, 180)), feeding=False, ambush="true")
-    group(s, "Necroterio", 7.5, ((30.5, -51, 180), (28.9, -55.3, 20), (36.6, -54.4, 90)), feeding=False)
-    group(s, "Lobisomem", 11, ((0, -55.5, 180),), boss="true", creature=s.res("PackedScene", "res://scenes/lobisomem.tscn"))
+    group(s, "Emboscada", 8, ((25, -36.5, -90), (36.5, -28.2, 90, "c"), (29.5, -27.3, 180)), feeding=False, ambush="true")
+    group(s, "Necroterio", 7.5, ((30.5, -51, 180), (28.9, -55.3, 20), (36.6, -54.4, 90, "s")), feeding=False)
+    group(s, "Lobisomem", 11, ((0, -55.5, 180),), foe="lobisomem", boss="true")
+
+    group(s, "Isolamento", 8, ((-41, -34, -90), (-45, -31.5, -60)))
+    group(s, "IsolamentoCelas", 7, ((-48.6, -29, 180, "c"), (-50.5, -35, -90, "c"), (-40, -29.3, 90, "s")), feeding=False)
+    group(s, "Claustro", 8.5, ((-46.4, -53.6, 180), (-50.5, -59, -90), (-42, -61, 90, "v")))
+    group(s, "ClaustroFundo", 8, ((-46, -69.3, 180, "M"), (-52, -69, 90)), feeding=False)
+    group(s, "Refeitorio", 8, ((-44.5, -79, 180), (-55.5, -80, -60), (-42.5, -85.5, 90, "c")))
+    group(s, "Diretor", 8, ((-18.7, -54.5, -30), (-27.3, -60, -90), (-19, -62, 90, "c")), feeding=False, ambush="true")
+    group(s, "VoltaDiretor", 7, ((-22.6, -46.5, 180, "c"), (-21.3, -48, 180, "c")), feeding=False)
+    group(s, "CapelaBancos", 8, ((50, -50, -60), (50, -56, 180), (56.4, -54, 90, "v")))
+    group(s, "Capela", 8, ((56, -47, 120, "M"), (46, -46.3, 180), (57, -59.5, 90)), feeding=False, ambush="true")
+    group(s, "Servico", 7, ((45.6, -31, 180, "c"), (44.4, -33, 180, "c")), feeding=False)
+    group(s, "Lavanderia", 8, ((36, -14, 90), (32, -18, 60), (28, -8.6, 90, "s")))
+    group(s, "LavanderiaFundo", 7.5, ((22.5, -11, -90, "M"),), feeding=False)
+    group(s, "Caldeira", 7, ((55.8, -13.5, 90), (57, -10.2, 90, "s")))
+
+    places(s, OPEN, NAMES, ZONES)
 
     s.inst("Player", "player", (0, .1, -2), camera_rig='NodePath("../CameraRig")',
            melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte"])')
@@ -435,5 +558,5 @@ if __name__ == "__main__":
     s, free = hospital()
     s.save("hospital_world")
     (ROOT / "scenes/hospital.tscn").write_text((ROOT / "scenes/cidade.tscn").read_text().replace("cidade_world", "hospital_world").replace('"Cidade"', '"Hospital"'))
-    for z in range(-78, 3, 2):
-        print(f"{z:5}", "".join("." if (x, z) in free else " " for x in range(-28, 42)))
+    for z in range(-92, 3, 2):
+        print(f"{z:5}", "".join("." if (x, z) in free else " " for x in range(-62, 64)))

@@ -1,7 +1,8 @@
 class_name Mansion
 extends Stage
-## Mansão do vampiro: jardim com a claymore, saguão com a fogueira e duas alas. Cada ala guarda uma metade
-## do brasão e volta para a galeria; as duas abrem o salão de baile, onde o vampiro espera.
+## Mansão do vampiro: jardim com a claymore, saguão com a fogueira e duas alas. A oeste: jantar, cozinha, adega
+## e aposentos do conde. A leste: biblioteca, cripta, laboratório e capela profana. Cada ala guarda uma metade
+## do brasão no fundo e volta para a galeria; as duas abrem o salão de baile, onde o vampiro espera.
 ## Vencê-lo traz o amanhecer e abre o terraço, que encerra o jogo.
 
 ## Passando deste ponto, no terraço, o jogo acaba.
@@ -17,7 +18,6 @@ var halves := 0
 var finished := false
 
 @onready var _reception: Encounter = $Encontros/Recepcao
-@onready var _crypt: Encounter = $Encontros/Cripta
 @onready var _boss: Encounter = $Encontros/Vampiro
 @onready var _front_door: Gate = $PortaEntrada
 @onready var _ballroom: Barrier = $Passagens/PortaSalao
@@ -30,13 +30,13 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 2
 	$Claymore.used.connect(_on_claymore)
-	$BrasaoCozinha.used.connect(_on_half)
-	$BrasaoCripta.used.connect(_on_half)
-	$BrasaoCripta.used.connect(_crypt.wake)
+	$BrasaoAposentos.used.connect(_on_half.bind($Encontros/AposentosEmboscada))
+	$BrasaoCapela.used.connect(_on_half.bind($Encontros/ProfanaEmboscada))
 	$Frasco.used.connect(_on_vial)
 	_reception.cleared.connect(_on_reception_cleared)
 	_ballroom.used.connect(_on_ballroom)
-	for shortcut: Barrier in [$Passagens/AtalhoSaguao, $Passagens/AtalhoCripta]:
+	for shortcut: Barrier in [$Passagens/AtalhoSaguao, $Passagens/AtalhoCripta,
+			$Passagens/AtalhoAposentos, $Passagens/AtalhoCapela]:
 		shortcut.used.connect(_on_shortcut.bind(shortcut))
 	_boss.woken.connect(_on_boss_woken)
 	_boss.cleared.connect(_on_boss_defeated)
@@ -71,8 +71,9 @@ func _on_reception_cleared() -> void:
 		notice("A porta da mansão se abriu")
 
 
-func _on_half() -> void:
+func _on_half(ambush: Encounter) -> void:
 	halves += 1
+	ambush.wake()
 	Sfx.play(player, "item")
 	if halves < HALVES:
 		notice("Metade do brasão", "A outra está na ala oposta", "brasao")
@@ -93,13 +94,6 @@ func _on_ballroom() -> void:
 		_ballroom.clear()
 	else:
 		_refuse("Falta o brasão inteiro" if halves == 0 else "Falta uma metade do brasão")
-
-
-func _on_shortcut(shortcut: Barrier) -> void:
-	if shortcut.on_opening_side(player.global_position):
-		shortcut.clear()
-	else:
-		_refuse("Não abre deste lado")
 
 
 # --- Chefe ---

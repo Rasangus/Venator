@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="2_ferro"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="3_moldura"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="4_couro"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 1.1
+bottom_radius = 0.95
+height = 0.9
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 1.14
+bottom_radius = 1.12
+height = 0.1
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 1.04
+bottom_radius = 1.02
+height = 0.1
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.96
+bottom_radius = 0.96
+height = 0.04
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(0.08, 1.6, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(2, 1.2, 2)
+
+[node name="Tina" type="StaticBody3D"]
+
+[node name="Corpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Aro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Aro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Liquido" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Pa" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9135, 0.4067, 0, -0.3822, 0.8585, -0.342, -0.1391, 0.3125, 0.9397, 0.3, 1.2, 0.1)
+material_override = ExtResource("4_couro")
+mesh = SubResource("BoxMesh_5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_6")

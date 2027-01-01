@@ -29,6 +29,13 @@
 [ext_resource type="Script" path="res://scripts/encounter.gd" id="23_encounter"]
 [ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="24_camera_rig"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="25_player"]
+[ext_resource type="PackedScene" path="res://scenes/ponte_ilha.tscn" id="30_ilha"]
+[ext_resource type="PackedScene" path="res://scenes/ponte_areas.tscn" id="31_areas"]
+[ext_resource type="PackedScene" path="res://scenes/props/grade.tscn" id="32_grade"]
+[ext_resource type="Script" path="res://scripts/barrier.gd" id="33_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpo_chave_barqueiro.tscn" id="34_chave"]
+[ext_resource type="PackedScene" path="res://scenes/props/maleta.tscn" id="35_maleta"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="36_pedra"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(11, 1.5, 114)
@@ -179,6 +186,15 @@ size = Vector3(0.669807, 0.570814, 1.66855)
 
 [sub_resource type="BoxShape3D" id="FormaBeira16"]
 size = Vector3(1.26942, 0.735113, 1.48065)
+
+[sub_resource type="BoxMesh" id="Flanco"]
+size = Vector3(2.7, 2.6, 0.9)
+
+[sub_resource type="BoxMesh" id="FlancoTopo"]
+size = Vector3(2.8, 0.25, 1.1)
+
+[sub_resource type="BoxShape3D" id="FlancoForma"]
+size = Vector3(2.7, 3, 0.9)
 
 [node name="PonteCarlos" type="Node3D"]
 script = ExtResource("1_bridge")
@@ -657,9 +673,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -47.5)
 [node name="Parapeito32" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -47.5)
 
-[node name="Parapeito33" parent="Objetos" instance=ExtResource("13_parapeito")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -52.5)
-
 [node name="Parapeito34" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -52.5)
 
@@ -674,9 +687,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -62.5)
 
 [node name="Parapeito38" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -62.5)
-
-[node name="Parapeito39" parent="Objetos" instance=ExtResource("13_parapeito")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -67.5)
 
 [node name="Parapeito40" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -67.5)
@@ -725,9 +735,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -107.5)
 
 [node name="Parapeito55" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -112.5)
-
-[node name="Parapeito56" parent="Objetos" instance=ExtResource("13_parapeito")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -112.5)
 
 [node name="Parapeito57" parent="Objetos" instance=ExtResource("13_parapeito")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -117.5)
@@ -783,9 +790,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -40)
 [node name="Estatua10" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -40)
 
-[node name="Estatua11" parent="Objetos" instance=ExtResource("14_estatua")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -50)
-
 [node name="Estatua12" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -50)
 
@@ -794,9 +798,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -60)
 
 [node name="Estatua14" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -60)
-
-[node name="Estatua15" parent="Objetos" instance=ExtResource("14_estatua")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -70)
 
 [node name="Estatua16" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -70)
@@ -815,9 +816,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -100)
 
 [node name="Estatua21" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -110)
-
-[node name="Estatua22" parent="Objetos" instance=ExtResource("14_estatua")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -110)
 
 [node name="Estatua23" parent="Objetos" instance=ExtResource("14_estatua")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, -120)
@@ -855,9 +853,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -95)
 [node name="LampiaoApagado5" parent="Objetos" instance=ExtResource("16_lampiao_apagado")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -105)
 
-[node name="Lampiao6" parent="Objetos" instance=ExtResource("15_lampiao")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -113)
-
 [node name="Lampiao7" parent="Objetos" instance=ExtResource("15_lampiao")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -126)
 
@@ -866,12 +861,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -126)
 
 [node name="Carruagem" parent="Objetos" instance=ExtResource("17_carruagem")]
 transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 2.3, 0, -28)
-
-[node name="Caixotes" parent="Objetos" instance=ExtResource("18_caixotes")]
-transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.6, 0, -51)
-
-[node name="Barricada" parent="Objetos" instance=ExtResource("19_barricada")]
-transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3, 0, -66)
 
 [node name="Barricada2" parent="Objetos" instance=ExtResource("19_barricada")]
 transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 2.9, 0, -72)
@@ -905,6 +894,72 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -46)
 
 [node name="Flintlock" parent="." instance=ExtResource("22_corpo_flintlock")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, -58.4)
+
+[node name="Ilha" parent="." instance=ExtResource("30_ilha")]
+
+[node name="Areas" parent="." instance=ExtResource("31_areas")]
+
+[node name="Flancos" type="StaticBody3D" parent="."]
+
+[node name="Muro" type="MeshInstance3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.3, -63)
+material_override = ExtResource("6_pedra_escura")
+mesh = SubResource("Flanco")
+
+[node name="Topo" type="MeshInstance3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 2.7, -63)
+material_override = ExtResource("36_pedra")
+mesh = SubResource("FlancoTopo")
+
+[node name="Collision" type="CollisionShape3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.5, -63)
+shape = SubResource("FlancoForma")
+
+[node name="Muro2" type="MeshInstance3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.3, -63)
+material_override = ExtResource("6_pedra_escura")
+mesh = SubResource("Flanco")
+
+[node name="Topo2" type="MeshInstance3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 2.7, -63)
+material_override = ExtResource("36_pedra")
+mesh = SubResource("FlancoTopo")
+
+[node name="Collision2" type="CollisionShape3D" parent="Flancos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 1.5, -63)
+shape = SubResource("FlancoForma")
+
+[node name="FechoPonte" parent="." instance=ExtResource("32_grade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -63)
+
+[node name="FechoIlha" parent="." instance=ExtResource("32_grade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -73)
+
+[node name="Passagens" type="Node3D" parent="."]
+
+[node name="AtalhoPonte" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -63)
+script = ExtResource("33_barrier")
+one_way = true
+blocker = NodePath("../../FechoPonte")
+label = "Abrir o portão"
+radius = 2.8
+
+[node name="PortaoIlha" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -73)
+script = ExtResource("33_barrier")
+blocker = NodePath("../../FechoIlha")
+label = "Examinar o portão"
+radius = 2.8
+
+[node name="Chave" parent="." instance=ExtResource("34_chave")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -24, 0, -26.5)
+
+[node name="Maleta" parent="." instance=ExtResource("35_maleta")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -44, 0, -6.4)
+
+[node name="Maleta2" parent="." instance=ExtResource("35_maleta")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.6, 0, -117)
 
 [node name="Encontros" type="Node3D" parent="."]
 

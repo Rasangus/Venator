@@ -1,7 +1,8 @@
 class_name Bridge
 extends Stage
-## Ponte Carlos: fase curta e linear que ensina os controles. Os primeiros ghouls dão o sobretudo,
-## um corpo guarda a flintlock, e vencer o último grupo abre o portão da cidade.
+## Ponte Carlos: a primeira metade ensina os controles. Os primeiros ghouls dão o sobretudo e um corpo guarda
+## a flintlock. Uma grade que só abre pelo norte obriga o desvio pela Ilha Kampa, onde a chave do barqueiro abre
+## o caminho de volta. Vencer o último grupo abre o portão da cidade.
 
 ## Passando deste ponto, debaixo da torre, a fase acaba.
 const EXIT_Z := -135.0
@@ -9,6 +10,7 @@ const EXIT_Z := -135.0
 const FALL_Y := -0.8
 const WATER_Y := -4.9
 
+var has_key := false
 var finished := false
 
 var _taught := {}
@@ -19,6 +21,8 @@ var _splash_at := Vector3.ZERO
 @onready var _first: Encounter = $Encontros/Primeiro
 @onready var _carriage: Encounter = $Encontros/Carruagem
 @onready var _guards: Encounter = $Encontros/Portao
+@onready var _shortcut: Barrier = $Passagens/AtalhoPonte
+@onready var _island_gate: Barrier = $Passagens/PortaoIlha
 @onready var _gate: Gate = $PortaoCidade
 @onready var _river: ShaderMaterial = $Rio.material_override
 
@@ -29,6 +33,9 @@ func _ready() -> void:
 		encounter.cleared.connect(_on_first_ghouls.bind(encounter))
 	_guards.cleared.connect(_on_guards_cleared)
 	$Flintlock.used.connect(_on_flintlock)
+	$Chave.used.connect(_on_key)
+	_shortcut.used.connect(_on_shortcut.bind(_shortcut))
+	_island_gate.used.connect(_on_island_gate)
 
 
 func start() -> void:
@@ -137,6 +144,21 @@ func _on_flintlock() -> void:
 	Sfx.play(player, "item")
 	notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
 	_teach("shoot", [["F", "atirar na direção do cursor", _doing(Player.State.SHOOT)]], 40.0)
+
+
+func _on_key() -> void:
+	has_key = true
+	_island_gate.label = "Abrir com a chave"
+	Sfx.play(player, "item")
+	$Ilha/Encontros/Emboscada.wake()
+	notice("Chave do barqueiro", "Abre o portão ao lado do moinho", "chave")
+
+
+func _on_island_gate() -> void:
+	if has_key:
+		_island_gate.clear()
+	else:
+		_refuse("Trancado. O barqueiro devia ter a chave")
 
 
 func _on_guards_cleared() -> void:

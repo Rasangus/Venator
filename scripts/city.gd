@@ -1,8 +1,9 @@
 class_name City
 extends Stage
 ## Cidade de Praga: uma praça central com dois ramos que voltam a ela por atalhos.
-## Oeste: becos e cemitério, com o machado. Ele quebra as tábuas do leste.
-## Leste: mercado, com o bacamarte e a chave. Ela abre o portão da rua do hospital.
+## Oeste: becos, curtumes e cemitério, com o machado. Ele quebra as tábuas do leste.
+## Leste: mercado, com o bacamarte, e alfândega, com a chave no armazém. Ela abre o portão da rua do hospital.
+## Fora do caminho: pátio dos livreiros, beco dos fardos e capela.
 
 var has_key := false
 var finished := false
@@ -10,6 +11,7 @@ var finished := false
 @onready var _planks: Barrier = $Passagens/Tabuas
 @onready var _hospital_gate: Barrier = $Passagens/PortaoHospital
 @onready var _ambush: Encounter = $Encontros/Emboscada
+@onready var _warehouse: Encounter = $Encontros/Armazem
 @onready var _guards: Encounter = $Encontros/Hospital
 
 
@@ -24,7 +26,8 @@ func _ready() -> void:
 	$EntradaHospital.used.connect(_finish)
 	_planks.used.connect(_on_planks)
 	_hospital_gate.used.connect(_on_hospital_gate)
-	for shortcut: Barrier in [$Passagens/AtalhoCemiterio, $Passagens/AtalhoMercado]:
+	for shortcut: Barrier in [$Passagens/AtalhoCemiterio, $Passagens/AtalhoMercado,
+			$Passagens/AtalhoLivreiros, $Passagens/AtalhoArmazem]:
 		shortcut.used.connect(_on_shortcut.bind(shortcut))
 
 
@@ -49,6 +52,7 @@ func _on_blunderbuss() -> void:
 	player.equip_gun("bacamarte")
 	Sfx.play(player, "item")
 	notice("Bacamarte", "Devastador de perto, fraco de longe", "bacamarte")
+	_ambush.wake()
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT],
 		["X", "trocar de arma de fogo", func() -> bool: return player.gun.id != "bacamarte"]], 25.0)
 
@@ -58,7 +62,7 @@ func _on_key() -> void:
 	_hospital_gate.label = "Abrir com a chave"
 	Sfx.play(player, "item")
 	notice("Chave do hospital", "Abre o portão ao norte da praça", "chave")
-	_ambush.wake()
+	_warehouse.wake()
 
 
 func _on_vial() -> void:
@@ -84,14 +88,7 @@ func _on_hospital_gate() -> void:
 	if has_key:
 		_hospital_gate.clear()
 	else:
-		_refuse("Trancado. A chave deve estar na cidade")
-
-
-func _on_shortcut(shortcut: Barrier) -> void:
-	if shortcut.on_opening_side(player.global_position):
-		shortcut.clear()
-	else:
-		_refuse("Não abre deste lado")
+		_refuse("Trancado. A chave deve estar na alfândega")
 
 
 func _finish() -> void:

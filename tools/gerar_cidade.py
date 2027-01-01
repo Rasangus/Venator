@@ -99,6 +99,33 @@ class Scene:
 
 WARM = "1, 0.85, 0.55"
 
+# Inimigos por letra, para os grupos.
+FOES = {"g": "ghoul", "c": "ghoul_cacador", "v": "ghoul_gargula", "s": "ghoul_sombrio", "M": "ghoul_mega",
+        "d": "ghoul_domestico", "m": "ghoul_mordomo", "k": "ghoul_cozinheiro", "a": "ghoul_criada", "b": "ghoul_besteiro",
+        "lobisomem": "lobisomem", "vampiro": "vampiro"}
+
+
+def group(s, name, wake, spots, feeding=True, foe="g", sight=True, **extra):
+    """Grupo de inimigos. Cada lugar é (x, z, ângulo) ou (x, z, ângulo, letra de FOES); sem letra, vale `foe`."""
+    found = lambda k: k if (ROOT / f"scenes/{FOES[k]}.tscn").exists() else "g"
+    path = lambda k: s.res("PackedScene", f"res://scenes/{FOES[found(k)]}.tscn")
+    if foe != "g":
+        extra["creature"] = path(foe)
+    g = s.node(name, "Node3D", "Encontros", script=s.res("Script", "res://scripts/encounter.gd"), wake_distance=wake,
+               feeding=str(feeding).lower(), **({"needs_sight": "true"} if sight else {}), **extra)
+    for x, z, a, *k in spots:
+        other = {"metadata/creature": path(k[0])} if k and k[0] != foe else {}
+        s.node("Ghoul", "Marker3D", g, transform=xf((x, 0, z), (0, a, 0)), **other)
+
+
+def places(s, areas, names, zones=()):
+    """Nó Areas: um filho por área livre. O mapa do jogo lê `rect` (X e Z) e `label`; Stage mostra o nome grande nas de `zone`."""
+    s.node("Areas", "Node3D")
+    for area, (x0, x1, z0, z1) in areas.items():
+        s.node(area.capitalize(), "Node3D", "Areas", transform=xf(((x0 + x1) / 2, 0, (z0 + z1) / 2)),
+               **{"metadata/rect": f"Rect2({f(x0)}, {f(z0)}, {f(x1 - x0)}, {f(z1 - z0)})",
+                  "metadata/label": f'"{names.get(area, "")}"', "metadata/zone": str(area in zones).lower()})
+
 
 # --- Peças ---
 
@@ -201,25 +228,7 @@ def prop_small():
     s.solid((4.3, 3, .5), (0, 1.5, 0))
     s.save("props/tabuas")
 
-    s = Scene("Grade", "StaticBody3D", "gate")
-    for side, x in (("Esquerda", -2.15), ("Direita", 2.15)):
-        k = 1 if x < 0 else -1
-        s.node(side, "Node3D", transform=xf((x, 0, 0)), physics_interpolation_mode=2)
-        for y in (.25, 1.5, 2.7):
-            s.mesh("Travessa", (2.1, .12, .1), "aco", (k * 1.05, y, 0), parent=side)
-        for i in range(6):
-            s.mesh("Barra", (.09, 3.1, .09), "aco", (k * (.15 + i * .38), 1.55, 0), parent=side)
-            s.mesh("Lanca", (0, .1, .28, 4), "latao", (k * (.15 + i * .38), 3.2, 0), kind="cyl", parent=side)
-    for x in (-2.45, 2.45):
-        s.mesh("Pilar", (.7, 3.4, .7), "pedra", (x, 1.7, 0))
-        s.mesh("Topo", (.9, .25, .9), "moldura", (x, 3.5, 0))
-        s.solid((.7, 3.4, .7), (x, 1.7, 0))
-    shape = s.subres("BoxShape3D", "size = Vector3(4.3, 4, 0.4)")
-    # A colisão que o portão desliga precisa se chamar Collision; as dos pilares ficam com outro nome.
-    s.nodes = [n.replace('name="Collision2"', 'name="ColisaoPilar2"').replace('name="Collision"', 'name="ColisaoPilar"') for n in s.nodes]
-    s.put('[node name="Collision" type="CollisionShape3D" parent="."]', {"transform": xf((0, 2, 0)), "shape": shape})
-    s.save("props/grade")
-
+    # A grade (props/grade) foi ajustada à mão e não sai daqui.
     for name, kind in (("lapide", 0), ("lapide_cruz", 1), ("lapide_torta", 2)):
         s = Scene("Lapide", "StaticBody3D")
         s.mesh("Base", (1, .2, .5), "pedra_escura", (0, .1, 0))
@@ -308,19 +317,42 @@ OPEN = {
     "karlova": (-3, 3, -30, -8),
     "karlova_leste": (-3, 15, -36, -30),
     "karlova_norte": (9, 15, -52, -36),
+    "livreiros_entrada": (-18, -3, -24, -20),
+    "livreiros": (-36, -18, -34, -12),
+    "livreiros_beco": (-30, -26, -62, -34),
     "praca": (-16, 24, -82, -52),
     "beco": (-34, -16, -66, -62),
-    "beco_norte": (-38, -34, -98, -62),
+    "beco_norte": (-38, -34, -76, -62),
+    "curtumes_entrada": (-46, -38, -74, -70),
+    "curtumes": (-66, -46, -80, -62),
+    "curtumes_rua": (-64, -59, -88, -80),
+    "secadouro": (-66, -46, -106, -88),
+    "curtumes_volta": (-46, -38, -94, -90),
+    "beco_alto": (-38, -34, -98, -80),
     "beco_fim": (-34, -25, -84, -80),
     "cemiterio": (-42, -10, -124, -98),
     "atalho_cemiterio": (-15, -11, -98, -82),
     "viela": (24, 36, -78, -74),
     "mercado": (36, 58, -86, -58),
     "atalho_mercado": (24, 36, -64, -60),
+    "alfandega_rua": (58, 70, -74, -70),
+    "alfandega": (70, 96, -88, -60),
+    "fardos_beco": (82, 86, -60, -54),
+    "fardos": (76, 94, -54, -42),
+    "armazem_porta": (80, 85, -92, -88),
+    "armazem": (74, 94, -110, -92),
+    "armazem_volta": (48, 74, -102, -98),
+    "armazem_beco": (48, 53, -98, -86),
     "rua_portao": (15, 19, -86, -82),
     "rua_hospital": (14, 20, -112, -86),
+    "capela_entrada": (10, 14, -108, -104),
+    "capela": (-8, 10, -110, -101),
     "patio": (2, 32, -134, -112),
 }
+NAMES = {"largo": "Largo da Ponte", "livreiros": "Pátio dos Livreiros", "praca": "Praça da Cidade Velha", "curtumes": "Curtumes",
+         "secadouro": "Secadouro", "cemiterio": "Cemitério", "mercado": "Mercado", "alfandega": "Alfândega", "fardos": "Beco dos Fardos",
+         "armazem": "Armazém", "capela": "Capela", "patio": "Pátio do Hospital"}
+ZONES = ("curtumes", "cemiterio", "alfandega")
 
 
 def cells(x0, x1, z0, z1):
@@ -333,8 +365,8 @@ def city():
     s.nodes[-1] = s.nodes[-1].split("\ntransform")[0]
 
     s.node("Chao", "StaticBody3D")
-    s.mesh("Calcamento", (150, 1, 190), "calcamento", (8, -.5, -62), parent="Chao")
-    s.solid((150, 1, 190), (8, -.5, -62), parent="Chao")
+    s.mesh("Calcamento", (200, 1, 190), "calcamento", (15, -.5, -62), parent="Chao")
+    s.solid((200, 1, 190), (15, -.5, -62), parent="Chao")
     s.mesh("Terra", (32, .06, 26), "terra", (-26, .03, -111), parent="Chao")
     s.mesh("Trilha", (3, .1, 24), "calcamento", (-13, .03, -110), parent="Chao")
     s.mesh("Trilha", (24, .1, 3), "calcamento", (-25, .03, -101), parent="Chao")
@@ -459,10 +491,10 @@ def furnish(s):
             s.inst(name, f"props/{prop}", (x, 0, z), r[0] if r else 0, "Objetos")
 
     put("Lampiao", "lampiao", (-7.8, -6.8), (5.5, -2.5), (-6.5, 3.8), (-2.3, -20), (13.8, -31), (9.8, -45), (-14.8, -53.2), (22.6, -66), (7, -80.8),
-        (-10, -71), (-24, -62.6), (-37.4, -81), (-11.6, -99.5), (-32.5, -122.5), (-26, -103.5), (28.5, -77.6), (37, -79.5), (56.8, -68), (45, -72.5),
+        (-10, -71), (-24, -62.6), (-37.4, -83), (-11.6, -99.5), (-32.5, -122.5), (-26, -103.5), (28.5, -77.6), (37, -79.5), (56.8, -68), (45, -72.5),
         (14.6, -98), (3.5, -113.5), (10.5, -131.5), (23.5, -131.5), (23, -81), (-1, -63.8), (7, -70.2))
     put("LampiaoApagado", "lampiao_apagado", (7.8, 3.5), (2.3, -12.5), (-2.3, -35), (14.2, -50), (22.6, -53.5), (-14.5, -68.5),
-        (-34.6, -93), (-15, -121), (30, -63.4), (56.5, -84.5), (19.4, -106), (30.5, -113.5))
+        (-34.6, -95), (-15, -121), (30, -63.4), (56.5, -84.5), (19.4, -106), (30.5, -113.5))
     put("Coluna", "coluna", (3, -67))
     put("Carruagem", "carruagem", (1.4, -25, 15), (16, -60.5, 65), (28.5, -116, -30))
     put("Barricada", "barricada", (5.2, -35, 8), (-7, -57, 75), (10.5, -121, -10), (23.5, -121.5, 12), (17.5, -100, 5))
@@ -471,6 +503,36 @@ def furnish(s):
     put("Barraca", "barraca", (10.5, -75.5, -15), (-8.5, -79.5, 10), (42, -66, 0), (48.5, -66, 0), (42, -78.5, 180), (55, -78, -90))
     put("Poco", "poco", (44.5, -72.3, 90))
     put("Arvore", "arvore", (-39.5, -119.5), (-18.5, -121, 80), (-38.5, -101.5, 200), (-24.5, -112, 130), (18, -54.5, 40))
+    # Pátio dos livreiros.
+    put("Barraca", "barraca", (-31, -31, 0), (-23, -31, 0), (-34, -20, 90))
+    put("Estante", "estante", (-27, -33.4), (-20.2, -33.4), (-35.4, -26, 90))
+    put("MesaLeitura", "mesa_leitura", (-29, -19, 20))
+    put("Caixotes", "caixotes", (-20, -14, 15), (-34, -13.4))
+    put("Poco", "poco", (-24, -24))
+    put("Lampiao", "lampiao", (-18.8, -19), (-35.2, -33), (-26.6, -44), (-29.4, -56))
+    put("LampiaoApagado", "lampiao_apagado", (-35, -12.8), (-10, -23.4))
+    # Curtumes e secadouro.
+    put("Tina", "tina_curtume", (-61, -66), (-57, -67.5), (-62, -76.5))
+    put("Tina", "tina_cal", (-53, -65), (-58, -76), (-50, -77.5))
+    put("Varal", "varal_couros", (-62, -71, 90), (-51, -68.6, 12), (-61, -93, 0), (-55, -93, 0), (-61, -97.5, 0), (-55, -97.5, 0), (-50, -102, 90), (-60, -102.5, 8))
+    put("Lampiao", "lampiao", (-46.8, -75.4), (-65.2, -63), (-63.3, -84), (-65, -100), (-47, -95.5), (-54, -105))
+    put("LampiaoApagado", "lampiao_apagado", (-47, -63), (-65, -79), (-65, -89), (-42, -90.6))
+    put("Barris", "barris", (-47.4, -79), (-65, -105, 90), (-43.8, -73.3))
+    put("Carruagem", "carruagem", (-50, -90.5, 80))
+    # Alfândega, armazém e beco dos fardos.
+    put("Guindaste", "guindaste", (88, -66, 200), (77, -101, 20))
+    put("Fardos", "fardos", (73, -85, 90), (80, -79, 15), (93, -72, 80), (78, -44.5), (88, -50, 30), (92, -44, 90), (90, -95), (92, -104, 90), (76, -108, 10))
+    put("Caixotes", "caixotes", (85, -86, 10), (94, -82, 90), (72, -72 + 10, 0), (82, -108.4), (62, -101.3), (86, -70, 40), (82, -46, 60))
+    put("Barris", "barris", (94.4, -62), (74, -77, 40), (92.6, -99, -90), (52, -96, -90), (77.4, -52.5))
+    put("Carruagem", "carruagem", (79, -68.5, 60))
+    put("Lampiao", "lampiao", (64, -70.6), (71, -69), (95, -87), (82, -74), (83.5, -60.8), (77, -47), (93, -53), (79, -92.8), (93.2, -109.2), (58, -98.6), (48.6, -101.4), (84, -101))
+    put("LampiaoApagado", "lampiao_apagado", (95, -61), (71, -87), (75, -93), (69, -101.4), (93, -43))
+    # Capela da rua do hospital.
+    put("Cruzeiro", "cruzeiro", (-3, -106.5, 20))
+    put("Banco", "banco_igreja", (2, -104, 180), (2, -107.5, 180), (6, -104, 180))
+    put("Lapide", "lapide_cruz", (-6.8, -102.4, 20))
+    put("Lapide", "lapide", (-6.6, -109, 90))
+    put("Lampiao", "lampiao", (9.3, -109.2), (-7.2, -105))
     graves = []
     for i, z in enumerate((-119.5, -114.5, -109.5, -105.5)):
         for j in range(6):
@@ -483,13 +545,16 @@ def furnish(s):
     for kind, x, z, a in (("operario", -5, -3, 30), ("dama", .2, -29.3, 100), ("cavalheiro", 12.5, -41.5, 200), ("dama", 1, -59.5, 60),
                           ("criada", -9.5, -74.5, 150), ("operario", -29, -64.8, 95), ("velho", -29, -104, 10), ("dama", 46, -62.5, 80),
                           ("criada", 51.5, -81, 210), ("cavalheiro", 16.3, -96, 40), ("operario", 25.5, -125, 300),
+                          ("velho", -32, -24, 30), ("cavalheiro", -21, -20.5, 110), ("operario", -56, -72, 20), ("criada", -63.5, -80.9, 80),
+                          ("operario", -49, -98.5, 200), ("guarda", 82, -65, 90), ("operario", 89, -77, 240), ("operario", 86, -98, 20),
+                          ("cavalheiro", 90, -47.5, 60), ("dama", 4.5, -109, 100),
                           ("guarda", 21.5, -81.9, 180), ("guarda", 8.5, -133.9, 180), ("guarda", -37.9, -90, -90)):
         s.inst("Corpo", f"props/corpos/{kind}", (x, 0, z), a, "Objetos")
 
     s.node("Neblina", "Node3D")
     mist = s.subres("ShaderMaterial", f'render_priority = 1\nshader = {s.res("Shader", "res://shaders/mist.gdshader")}\nshader_parameter/amount = 0.3\nshader_parameter/strength = 0.3')
     dense = s.subres("ShaderMaterial", f'render_priority = 1\nshader = {s.res("Shader", "res://shaders/mist.gdshader")}\nshader_parameter/amount = 0.42\nshader_parameter/strength = 0.25')
-    for name, mat, size, pos in (("Ruas", mist, (120, 160), (8, .35, -68)), ("Cemiterio", dense, (32, 26), (-26, .6, -111))):
+    for name, mat, size, pos in (("Ruas", mist, (180, 160), (15, .35, -68)), ("Cemiterio", dense, (32, 26), (-26, .6, -111))):
         m = s.subres("PlaneMesh", f"size = Vector2({size[0]}, {size[1]})")
         s.node(name, "MeshInstance3D", "Neblina", transform=xf(pos), material_override=mat, cast_shadow=0, mesh=m)
 
@@ -507,38 +572,62 @@ def furnish(s):
     passage("PortaoHospital", "grade", (17, 0, -83), 0, "Examinar o portão")
     passage("AtalhoCemiterio", "grade", (-13, 0, -84), 180, "Abrir o portão", one_way="true")
     passage("AtalhoMercado", "grade", (26, 0, -62), 90, "Abrir o portão", one_way="true")
+    passage("AtalhoLivreiros", "grade", (-28, 0, -59), 0, "Abrir o portão", one_way="true")
+    passage("AtalhoArmazem", "grade", (50.5, 0, -89), 180, "Abrir o portão", one_way="true")
 
     s.inst("Fogueira", "props/fogueira", (12, 0, -57))
     s.inst("Machado", "props/machado_no_cepo", (-36.3, 0, -118.5), 20)
     s.inst("Bacamarte", "props/bacamarte_na_barraca", (48.5, 0, -78.5), 0)
-    s.inst("Chave", "props/corpo_chave", (54, 0, -62), -50)
+    s.inst("FogueiraAlfandega", "props/fogueira", (73, 0, -66.5))
+    s.inst("Chave", "props/corpo_chave", (87, 0, -106), -50)
+    for x, z, a in ((-33, -15.5, 30), (-63.4, -103.5, 60), (89, -45, 200), (-6, -104, 40)):
+        s.inst("Maleta", "props/maleta", (x, 0, z), a)
     s.inst("Frasco", "props/frasco_extra", (-26.5, 0, -82), 70)
     s.put('[node name="EntradaHospital" type="Node3D" parent="."]',
           {"transform": xf((17, 0, -131.6)), "script": s.res("Script", "res://scripts/interactable.gd"),
            "label": '"Entrar no hospital"', "radius": 2.2})
 
+    for name, prop, x, z in (("FogoGrego", "fogo_grego", -44.5, -71),):
+        if (ROOT / f"scenes/props/{prop}.tscn").exists():
+            s.inst(name, f"props/{prop}", (x, 0, z))
+
     s.node("Encontros", "Node3D")
 
-    def group(name, wake, spots, feeding=True, ambush=False):
-        props = {"script": s.res("Script", "res://scripts/encounter.gd"), "wake_distance": wake, "feeding": str(feeding).lower(), "needs_sight": "true"}
-        if ambush:
-            props["ambush"] = "true"
-        g = s.node(name, "Node3D", "Encontros", **props)
-        for x, z, a in spots:
-            s.node("Ghoul", "Marker3D", g, transform=xf((x, 0, z), (0, a, 0)))
+    group(s, "Karlova", 7.5, ((-.6, -27.8, 0), (-1.8, -32.5, -120)))
+    group(s, "Esquina", 7.5, ((12.8, -43.5, 30), (10.6, -47, 180)))
+    group(s, "Praca", 9, ((1.5, -61, 200), (-3, -62.5, 90), (-7.5, -66, 180)))
+    group(s, "Beco", 7, ((-28, -63.6, -90),))
+    group(s, "BecoNorte", 7.5, ((-35.2, -73, 180), (-36.5, -74, 180, "c")), feeding=False)
+    group(s, "Frasco", 6, ((-29.5, -81.6, -90),))
+    group(s, "Cemiterio", 8.5, ((-28, -106.5, 0), (-24, -109.5, 90, "s"), (-31.5, -112, -90, "c")))
+    group(s, "Viela", 7, ((32, -76, 90),))
+    group(s, "Mercado", 9, ((45.5, -69, 90), (50, -71.5, 0), (43, -74.8, 120, "v")))
+    group(s, "Emboscada", 8, ((39, -84.5, 200), (56, -84, 180), (38, -71, -90, "c")), ambush="true")
+    group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -104, 180)))
+    group(s, "Hospital", 10, ((17, -124, 180), (13, -122.5, 160), (21.5, -126, 200), (8, -127.5, 180, "M")), feeding=False)
 
-    group("Karlova", 7.5, ((-.6, -27.8, 0), (-1.8, -32.5, -120)))
-    group("Esquina", 7.5, ((12.8, -43.5, 30), (10.6, -47, 180)))
-    group("Praca", 9, ((1.5, -61, 200), (-3, -62.5, 90), (-7.5, -66, 180)))
-    group("Beco", 7, ((-28, -63.6, -90),))
-    group("BecoNorte", 7.5, ((-35.2, -76, 180), (-36.5, -88, 180)), feeding=False)
-    group("Frasco", 6, ((-29.5, -81.6, -90),))
-    group("Cemiterio", 8.5, ((-28, -106.5, 0), (-24, -109.5, 90), (-31.5, -112, -90)))
-    group("Viela", 7, ((32, -76, 90),))
-    group("Mercado", 9, ((45.5, -69, 90), (50, -71.5, 0), (43, -74.8, 120)))
-    group("Emboscada", 8, ((39, -84.5, 200), (56, -84, 180), (38, -71, -90)), ambush=True)
-    group("RuaHospital", 8, ((16, -94.5, 0), (18, -104, 180)))
-    group("Hospital", 10, ((17, -124, 180), (13, -122.5, 160), (21.5, -126, 200), (8, -127.5, 180)), feeding=False)
+    # Pátio dos livreiros.
+    group(s, "Livreiros", 8, ((-25, -18, 200), (-22, -27.5, 60, "c")))
+    group(s, "LivreirosFundo", 8, ((-32, -28, 30), (-30.5, -23.5, 90, "v")))
+    group(s, "LivreirosBeco", 7, ((-28, -47, 180, "c"), (-27.4, -51, 180, "s")))
+    # Curtumes.
+    group(s, "Curtumes", 8.5, ((-54, -70.5, -90), (-55.5, -74.5, -60), (-59.5, -69, -90, "v")))
+    group(s, "CurtumesTinas", 7, ((-49.5, -65, 180, "c"), (-55, -64, 120, "c")))
+    group(s, "CurtumesRua", 7.5, ((-61.5, -85.5, 180),), feeding=False)
+    group(s, "Secadouro", 7.5, ((-58, -95.2, 40), (-63, -95, 0, "c"), (-52.5, -95.3, 90, "c")))
+    group(s, "SecadouroFundo", 8, ((-54, -101.5, -120, "M"), (-58, -104, 200)), feeding=False)
+    # Alfândega.
+    group(s, "AlfandegaRua", 7.5, ((66, -72.5, 90), (68.5, -71.2, 120)))
+    group(s, "Alfandega", 9, ((79, -75, 90, "M"), (84.5, -76.5, 30), (77, -81.5, 120)))
+    group(s, "AlfandegaFundo", 8.5, ((91, -78, 90, "v"), (89, -82.5, 120, "c"), (91.5, -67, 60)))
+    group(s, "Fardos", 7.5, ((85, -47.5, 180), (81, -49.5, 200, "s"), (80, -45, 200, "c")))
+    group(s, "ArmazemPorta", 7, ((82.5, -96, 180), (87, -99, 120)))
+    group(s, "Armazem", 8, ((78, -105.5, -90, "M"), (91.5, -108, 90), (89, -101.5, 180, "c")), feeding=False, ambush="true")
+    group(s, "ArmazemVolta", 7.5, ((60, -100, -90, "c"), (57.5, -99.5, -90, "c"), (54, -101, -90, "v")))
+    # Capela.
+    group(s, "Capela", 7.5, ((4, -106, -90), (-1, -103, 60), (-4.5, -109, 30, "c")))
+
+    places(s, OPEN, NAMES, ZONES)
 
     s.inst("Player", "player", (0, .1, 2.5), camera_rig='NodePath("../CameraRig")',
            melee_found='Array[String](["sabre"])', guns_found='Array[String](["flintlock"])')
@@ -555,4 +644,4 @@ if __name__ == "__main__":
     s.save("cidade_world")
     (ROOT / "scenes/cidade.tscn").write_text((ROOT / "scenes/ponte.tscn").read_text().replace("ponte_world", "cidade_world").replace('"Ponte"', '"Cidade"'))
     for z in range(-144, 13, 2):
-        print(f"{z:5}", "".join("." if (x, z) in free else "#" if (x, z) in used else " " for x in range(-50, 68)))
+        print(f"{z:5}", "".join("." if (x, z) in free else "#" if (x, z) in used else " " for x in range(-68, 98)))
