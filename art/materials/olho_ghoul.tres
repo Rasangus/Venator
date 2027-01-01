@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_aowoy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_aowoy")
+shader_parameter/albedo = Color(0.9647059, 0.8156863, 0.5411765, 1)
+shader_parameter/emission = Color(0.9647059, 0.8156863, 0.5411765, 1)
+shader_parameter/emission_strength = 1.5
+shader_parameter/building = null
+shader_parameter/reveal_radius = 0.0

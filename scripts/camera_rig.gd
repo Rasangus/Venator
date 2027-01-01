@@ -2,6 +2,9 @@ class_name CameraRig
 extends Node3D
 ## Câmera isométrica ortográfica, presa à grade de pixels para a imagem não tremer.
 
+## Maior tremor, em pixels da imagem. A borda extra de Main precisa cobri-lo.
+const MAX_SHAKE := 4.0
+
 @export var target: Node3D
 @export var follow_speed := 9.0
 ## Metros por pixel. Menor = personagem maior na tela.
@@ -13,7 +16,11 @@ var pixel_offset := Vector2.ZERO
 ## Cursor em pixels da imagem de baixa resolução. Main o atualiza.
 var pointer := Vector2.ZERO
 
+## Tremor de impacto, em pixels inteiros da imagem. Main o aplica na tela.
+var shake_offset := Vector2.ZERO
+
 var _focus := Vector3.ZERO
+var _trauma := 0.0
 
 @onready var camera: Camera3D = $Camera
 
@@ -39,7 +46,15 @@ func mouse_ground_point(height: float = 0.0) -> Vector3:
 	return origin + direction * ((height - origin.y) / direction.y)
 
 
+## Tremor de impacto, de 0 a 1. Some sozinho.
+func shake(amount: float) -> void:
+	_trauma = maxf(_trauma, minf(amount, 1.0))
+
+
 func _process(delta: float) -> void:
+	_trauma = move_toward(_trauma, 0.0, 2.6 * delta)
+	var reach := _trauma * MAX_SHAKE
+	shake_offset = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
 	var goal := target.get_global_transform_interpolated().origin
 	_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
 	_place()

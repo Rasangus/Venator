@@ -7,9 +7,13 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 |---|---|---|---|
 | 01/01/2027 | Cenário, personagem provisório, shaders e paleta | Feitos para o jogo | Própria |
 | 01/01/2027 | Godot Engine 4.8 | godotengine.org | MIT |
+| 01/01/2027 | Ghoul provisório, animações por código e efeitos sonoros (`tools/gerar_sons.py`) | Feitos para o jogo | Própria |
+| 01/01/2027 | Fonte Jacquard 12 | Google Fonts | OFL 1.1 (`art/fonts/jacquard12-OFL.txt`) |
+| 01/01/2027 | Fonte Tiny5 | Google Fonts | OFL 1.1 (`art/fonts/tiny5-OFL.txt`) |
 
 ## IA
 | Data | Ferramenta | Uso |
 |---|---|---|
 | 01/01/2027 | Claude (Claude Code) | Planejamento e lista de produção |
 | 01/01/2027 | Claude (Claude Code) | Código, shaders, cenário, personagem provisório, paleta e testes da base |
+| 01/01/2027 | Claude (Claude Code) | Combate, ghoul provisório, animações, sons gerados por código, interface, arena e testes |

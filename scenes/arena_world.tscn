@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/arena.gd" id="2"]
+[ext_resource type="Material" path="res://art/materials/madeira_predio.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="portao_mesh"]
+size = Vector3(4.6, 8, 0.4)
+
+[sub_resource type="BoxShape3D" id="portao_shape"]
+size = Vector3(4.6, 8, 0.4)
+
+[node name="World" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Player" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="PortaoArena" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 21)
+
+[node name="Folhas" type="MeshInstance3D" parent="PortaoArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+material_override = ExtResource("3")
+mesh = SubResource("portao_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="PortaoArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("portao_shape")

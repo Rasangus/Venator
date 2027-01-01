@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/arena_world.tscn" id="2"]
+
+[node name="Arena" instance=ExtResource("1")]
+world_scene = ExtResource("2")

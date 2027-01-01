@@ -1,33 +1,34 @@
-extends Node3D
-## Animação provisória por código, até entrarem modelo e animações definitivos.
+extends PoseAnimator
+## Andar e guarda de Matteo.
 
 @export var stride_length := 2.6
 
-var _phase := 0.0
 var _move := 0.0
 
-@onready var body: CharacterBody3D = owner
-@onready var torso: Node3D = $Torso
 @onready var cape: Node3D = $Torso/Cape
-@onready var arms: Array[Node3D] = [$Torso/ArmL, $Torso/ArmR]
-@onready var legs: Array[Node3D] = [$LegL, $LegR]
-@onready var knees: Array[Node3D] = [$LegL/Knee, $LegR/Knee]
-@onready var _torso_y := torso.position.y
+@onready var stake: Node3D = $Torso/ArmL/Elbow/Estaca
 
 
-func _physics_process(delta: float) -> void:
-	var real := body.get_real_velocity()
-	var speed := Vector2(real.x, real.z).length()
+func _locomotion(delta: float, motion: Vector3) -> Dictionary:
+	var speed := Vector2(motion.x, motion.z).length()
 	_move = move_toward(_move, clampf(speed / 4.2, 0.0, 1.5), 6.0 * delta)
-	_phase = wrapf(_phase + TAU * speed / stride_length * delta, 0.0, TAU)
-
-	var breath := sin(Time.get_ticks_msec() * 0.002) * 0.012
-	torso.position.y = _torso_y + breath + absf(cos(_phase)) * 0.05 * _move
-	torso.rotation.x = -0.14 * _move
-	cape.rotation.x = -0.12 - 0.5 * _move - sin(_phase * 2.0) * 0.06 * _move
-	for i in 2:
-		var side := 1.0 if i == 0 else -1.0
-		var swing := sin(_phase) * side
-		legs[i].rotation.x = swing * 0.65 * _move
-		knees[i].rotation.x = -maxf(0.0, cos(_phase) * side) * 1.1 * _move
-		arms[i].rotation.x = -swing * 0.55 * _move
+	# De costas, o passo corre ao contrário.
+	var direction := -1.0 if motion.z > 0.5 else 1.0
+	phase = wrapf(phase + direction * TAU * speed / stride_length * delta, 0.0, TAU)
+	var swing := sin(phase) * 37.0 * _move
+	var breath := sin(Time.get_ticks_msec() * 0.002)
+	cape.rotation.x = -0.12 - 0.5 * _move - sin(phase * 2.0) * 0.06 * _move
+	return {
+		"root": Vector3.ZERO,
+		"pos": Vector3(0, absf(cos(phase)) * 0.05 * _move + breath * 0.008, 0),
+		"torso": Vector3(-8.0 * _move, 0, 0),
+		"arm_l": Vector3(-swing * 0.8, 0, -7),
+		"elbow_l": Vector3(12.0 + 14.0 * _move, 0, 0),
+		"arm_r": Vector3(swing * 0.5 + 8.0, 0, 9),
+		"elbow_r": Vector3(18.0 + 10.0 * _move, 0, 0),
+		"sword": Vector3(-68, 0, 0),
+		"leg_l": Vector3(swing, 0, 0),
+		"knee_l": Vector3(-maxf(0.0, cos(phase)) * 63.0 * _move, 0, 0),
+		"leg_r": Vector3(-swing, 0, 0),
+		"knee_r": Vector3(-maxf(0.0, -cos(phase)) * 63.0 * _move, 0, 0),
+	}

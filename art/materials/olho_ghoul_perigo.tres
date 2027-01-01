@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_dvdcq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_dvdcq")
+shader_parameter/albedo = Color(0.78431374, 0.39215687, 0.22745098, 1)
+shader_parameter/emission = Color(1, 0.22745098, 0.1254902, 1)
+shader_parameter/emission_strength = 4.0
+shader_parameter/building = null
+shader_parameter/reveal_radius = 0.0

@@ -16,6 +16,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
+	await physics_frame
 	var world := main.get_node("WorldView/World")
 	var player: CharacterBody3D = world.get_node("Player")
 	var rig: Node3D = world.get_node("CameraRig")
@@ -73,7 +74,7 @@ func _run() -> void:
 	# Passagem da torre: W+D na tela é -Z no mundo.
 	_teleport(player, rig, Vector3(0, 0.1, 30))
 	await _hold([KEY_W, KEY_D, KEY_SHIFT], 60, "torre")
-	await _hold([KEY_W, KEY_D, KEY_SHIFT], 50)
+	await _hold([KEY_W, KEY_D, KEY_SHIFT], 60)
 	_check(player.global_position.z < 18.0, "passagem da torre livre")
 	var tower: Building = world.get_node("Edificios/TorrePonte")
 	_teleport(player, rig, Vector3(0, 0.1, 23))
