@@ -1,6 +1,6 @@
 class_name PlayerMoves
 ## Golpes e animações de Matteo. Tempos em segundos.
-## hit = [início, fim] do corte; chain = quando o próximo golpe ou esquiva pode sair;
+## hit = [início, fim] do corte; chain = quando andar ou o próximo golpe pode sair (a esquiva sai a qualquer momento);
 ## lunge = [início, fim, velocidade] do avanço; stop = congelamento no impacto.
 
 ## Cada arma diz por qual golpe começa. Uma arma nova é uma entrada aqui, com clipes em CLIPS.
@@ -13,22 +13,22 @@ const WEAPONS := {
 		"light": "light1", "heavy": "heavy",
 		"attacks": {
 			"light1": {
-				"next": "light2", "hit": [0.14, 0.22], "chain": 0.34, "total": 0.55, "lunge": [0.08, 0.22, 5.5],
+				"next": "light2", "hit": [0.14, 0.22], "chain": 0.28, "total": 0.46, "lunge": [0.08, 0.22, 5.5],
 				"damage": 18.0, "posture": 12.0, "stamina": 14.0, "reach": 2.35, "arc": 130.0,
 				"stop": 0.06, "shake": 0.22, "push": 3.0, "sound": "corte_leve", "heavy": false,
 			},
 			"light2": {
-				"next": "light3", "hit": [0.13, 0.21], "chain": 0.34, "total": 0.55, "lunge": [0.06, 0.2, 5.5],
+				"next": "light3", "hit": [0.13, 0.21], "chain": 0.28, "total": 0.46, "lunge": [0.06, 0.2, 5.5],
 				"damage": 18.0, "posture": 12.0, "stamina": 14.0, "reach": 2.35, "arc": 130.0,
 				"stop": 0.06, "shake": 0.22, "push": 3.0, "sound": "corte_leve", "heavy": false,
 			},
 			"light3": {
-				"next": "light1", "hit": [0.25, 0.32], "chain": 0.52, "total": 0.75, "lunge": [0.14, 0.32, 7.5],
+				"next": "light1", "hit": [0.25, 0.32], "chain": 0.42, "total": 0.62, "lunge": [0.14, 0.32, 7.5],
 				"damage": 27.0, "posture": 20.0, "stamina": 18.0, "reach": 2.55, "arc": 80.0,
 				"stop": 0.09, "shake": 0.35, "push": 6.0, "sound": "corte_leve", "heavy": false,
 			},
 			"heavy": {
-				"next": "light1", "hit": [0.5, 0.6], "chain": 0.78, "total": 1.05, "lunge": [0.36, 0.56, 9.0],
+				"next": "light1", "hit": [0.5, 0.6], "chain": 0.68, "total": 0.9, "lunge": [0.36, 0.56, 9.0],
 				"damage": 42.0, "posture": 38.0, "stamina": 30.0, "reach": 2.7, "arc": 160.0,
 				"stop": 0.13, "shake": 0.6, "push": 8.0, "sound": "corte_pesado", "heavy": true,
 			},
@@ -42,18 +42,18 @@ const WEAPONS := {
 		"light": "axe1", "heavy": "axe_heavy",
 		"attacks": {
 			"axe1": {
-				"next": "axe2", "hit": [0.36, 0.46], "chain": 0.66, "total": 0.95, "lunge": [0.24, 0.42, 6.0],
-				"damage": 32.0, "posture": 42.0, "stamina": 20.0, "reach": 2.45, "arc": 110.0,
+				"next": "axe2", "hit": [0.36, 0.46], "chain": 0.58, "total": 0.85, "lunge": [0.24, 0.42, 6.0],
+				"damage": 38.0, "posture": 52.0, "stamina": 20.0, "reach": 2.45, "arc": 110.0,
 				"stop": 0.1, "shake": 0.4, "push": 6.0, "sound": "corte_pesado", "heavy": true,
 			},
 			"axe2": {
-				"next": "axe1", "hit": [0.34, 0.44], "chain": 0.66, "total": 0.95, "lunge": [0.22, 0.4, 6.0],
-				"damage": 32.0, "posture": 42.0, "stamina": 20.0, "reach": 2.45, "arc": 110.0,
+				"next": "axe1", "hit": [0.34, 0.44], "chain": 0.58, "total": 0.85, "lunge": [0.22, 0.4, 6.0],
+				"damage": 38.0, "posture": 52.0, "stamina": 20.0, "reach": 2.45, "arc": 110.0,
 				"stop": 0.1, "shake": 0.4, "push": 6.0, "sound": "corte_pesado", "heavy": true,
 			},
 			"axe_heavy": {
-				"next": "axe1", "hit": [0.66, 0.76], "chain": 1.0, "total": 1.3, "lunge": [0.5, 0.7, 8.5],
-				"damage": 58.0, "posture": 80.0, "stamina": 36.0, "reach": 2.7, "arc": 90.0,
+				"next": "axe1", "hit": [0.66, 0.76], "chain": 0.9, "total": 1.15, "lunge": [0.5, 0.7, 8.5],
+				"damage": 64.0, "posture": 80.0, "stamina": 36.0, "reach": 2.7, "arc": 90.0,
 				"stop": 0.17, "shake": 0.8, "push": 9.0, "sound": "corte_pesado", "heavy": true,
 			},
 		},
@@ -66,18 +66,18 @@ const WEAPONS := {
 		"light": "clay1", "heavy": "clay_heavy",
 		"attacks": {
 			"clay1": {
-				"next": "clay2", "hit": [0.46, 0.58], "chain": 0.82, "total": 1.15, "lunge": [0.32, 0.52, 5.5],
-				"damage": 44.0, "posture": 26.0, "stamina": 25.0, "reach": 3.3, "arc": 150.0,
+				"next": "clay2", "hit": [0.46, 0.58], "chain": 0.72, "total": 1.0, "lunge": [0.32, 0.52, 5.5],
+				"damage": 50.0, "posture": 26.0, "stamina": 25.0, "reach": 3.3, "arc": 150.0,
 				"stop": 0.11, "shake": 0.45, "push": 7.0, "sound": "corte_pesado", "heavy": false,
 			},
 			"clay2": {
-				"next": "clay1", "hit": [0.44, 0.56], "chain": 0.82, "total": 1.15, "lunge": [0.3, 0.5, 5.5],
-				"damage": 44.0, "posture": 26.0, "stamina": 25.0, "reach": 3.3, "arc": 150.0,
+				"next": "clay1", "hit": [0.44, 0.56], "chain": 0.72, "total": 1.0, "lunge": [0.3, 0.5, 5.5],
+				"damage": 50.0, "posture": 26.0, "stamina": 25.0, "reach": 3.3, "arc": 150.0,
 				"stop": 0.11, "shake": 0.45, "push": 7.0, "sound": "corte_pesado", "heavy": false,
 			},
 			"clay_heavy": {
-				"next": "clay1", "hit": [0.78, 0.88], "chain": 1.15, "total": 1.5, "lunge": [0.6, 0.82, 8.0],
-				"damage": 76.0, "posture": 45.0, "stamina": 42.0, "reach": 3.6, "arc": 70.0,
+				"next": "clay1", "hit": [0.78, 0.88], "chain": 1.02, "total": 1.3, "lunge": [0.6, 0.82, 8.0],
+				"damage": 84.0, "posture": 45.0, "stamina": 42.0, "reach": 3.6, "arc": 70.0,
 				"stop": 0.18, "shake": 0.9, "push": 10.0, "sound": "corte_pesado", "heavy": true,
 			},
 		},

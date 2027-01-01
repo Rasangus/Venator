@@ -7,19 +7,16 @@ signal destroyed
 
 enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING }
 
-## Regra da estaca. Desligada, o ghoul morre com a vida zerada.
-static var stake_rule := true
-
 @export var target: Player
 
 @export_group("Comportamento")
-@export var run_speed := 4.9
-@export var circle_speed := 1.7
+@export var run_speed := 5.8
+@export var circle_speed := 2.3
 @export var circle_distance := 3.4
 ## Pausa entre ataques, sorteada neste intervalo.
-@export var attack_pause := Vector2(0.5, 1.5)
+@export var attack_pause := Vector2(0.25, 0.8)
 ## Quantos podem atacar ao mesmo tempo.
-@export var max_attackers := 1
+@export var max_attackers := 2
 
 @export_group("Resistência")
 @export var max_posture := 100.0
@@ -98,7 +95,7 @@ func is_gone() -> bool:
 
 
 func can_be_staked() -> bool:
-	return stake_rule and not _held and (state == State.BROKEN or (state == State.DOWN and state_time > 0.4))
+	return not _held and (state == State.BROKEN or (state == State.DOWN and state_time > 0.4))
 
 
 ## O peito, que fica fora do centro quando ele está caído.
@@ -134,7 +131,7 @@ func _process_chase(delta: float) -> void:
 		if distance < 2.3:
 			start_attack("double" if randf() < 0.4 else "swipe")
 			return
-		if distance > 4.0 and distance < 6.5 and randf() < 1.6 * delta:
+		if distance > 4.0 and distance < 6.5 and randf() < 2.5 * delta:
 			start_attack("leap")
 			return
 
@@ -210,7 +207,7 @@ func _process_stunned(duration: float, delta: float) -> void:
 		_flinches = 0
 		_enter(State.HOP, "hop")
 	else:
-		_wait = randf_range(0.1, 0.6)
+		_wait = randf_range(0.05, 0.35)
 		_enter(State.CHASE)
 
 
@@ -315,11 +312,7 @@ func _break() -> void:
 func _fall() -> void:
 	_set_solid(false)
 	Sfx.play(self, "queda")
-	if stake_rule:
-		_enter(State.DOWN, "down")
-	else:
-		model.play(GhoulMoves.CLIPS["down"])
-		_die()
+	_enter(State.DOWN, "down")
 
 
 ## Fica imóvel enquanto Matteo prepara a estaca.

@@ -33,7 +33,7 @@ func _run() -> void:
 	player.read_mouse = false
 
 	# Armas brancas: [arma, distância, dano leve, dano pesado].
-	for test: Array in [["sabre", 1.8, 18, 42], ["machado", 1.8, 32, 58], ["claymore", 2.9, 44, 76]]:
+	for test: Array in [["sabre", 1.8, 18, 42], ["machado", 1.8, 38, 64], ["claymore", 2.9, 50, 84]]:
 		await _reset(test[1])
 		player.equip_melee(test[0])
 		await _press("attack")
@@ -77,9 +77,27 @@ func _run() -> void:
 		far[id] = ghoul.health
 	_check(far.machado == 100.0 and far.claymore < 100.0, "claymore alcança onde o machado não chega (vida %d e %d)" % [far.claymore, far.machado])
 
+	for id: String in ["machado", "claymore"]:
+		await _reset(1.8)
+		player.equip_melee(id)
+		await _press("attack")
+		await _wait(8)
+		await _press("dodge")
+		_check(player.state == Player.State.DODGE, "%s: esquiva cancela o golpe" % id)
+		await _wait(60)
+		_check(ghoul.health == 100.0, "%s: golpe cancelado não acerta" % id)
+	await _reset(1.8)
+	player.equip_gun("bacamarte")
+	await _press("shoot")
+	await _wait(4)
+	await _press("dodge")
+	await _wait(40)
+	_check(ghoul.health == 100.0 and player.gun.ammo == 1, "esquiva cancela o tiro sem gastar a bala")
+
 	# Troca de armas pelos botões de verdade.
 	await _reset(6.0)
 	player.equip_melee("sabre")
+	player.equip_gun("flintlock")
 	await _wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	_check(player.weapon.id == "machado", "roda para baixo passa ao machado")
 	await _wheel(MOUSE_BUTTON_WHEEL_UP)

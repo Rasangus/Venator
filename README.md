@@ -15,10 +15,13 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Esquivar | Espaço |
 | Correr | Shift |
 | Travar e soltar a mira | Q ou clique do meio |
-| Curar | R |
+| Atirar | F |
+| Recarregar: começa um estágio; de novo, com o marcador na faixa, conclui na hora | R |
+| Trocar de arma branca | Roda do mouse |
+| Trocar de arma de fogo | X |
+| Curar | C |
 | Cravar a estaca em ghoul caído ou ajoelhado | E |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
-| Ligar ou desligar a regra da estaca | T |
 | Esconder os controles | F1 |
 
 F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `scenes/main.tscn` (F6 com ela aberta).
@@ -27,6 +30,8 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
 - `scenes/player.tscn`: velocidades no nó `Player`.
 - `scripts/player_moves.gd`: armas, com dano, alcance, tempos e animações de cada golpe.
+- `scripts/gun.gd`: armas de fogo, com dano, alcance e a recarga (duração, faixa de acerto e tempo travado).
+- `scenes/weapons/`: modelo de cada arma, com a empunhadura na origem. `melee_found` e `guns_found`, no nó `Player`, dizem quais Matteo já achou.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
 - `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
@@ -45,6 +50,7 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 ```
 godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
