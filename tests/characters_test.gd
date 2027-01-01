@@ -44,6 +44,9 @@ func _run() -> void:
 	await _check_armor()
 	await _check_ground("player", PlayerMoves.CLIPS)
 	await _check_ground("ghoul", GhoulMoves.CLIPS)
+	await _check_ground("characters/ghoul_domestico_luta", DomesticoMoves.CLIPS)
+	await _check_ground("characters/lobisomem_luta", LobisomemMoves.CLIPS)
+	await _check_ground("characters/vampiro_luta", VampiroMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 
@@ -61,11 +64,11 @@ func _check_armor() -> void:
 
 ## Nos golpes, o pé ou joelho mais baixo fica no chão, salvo em saltos e quedas.
 func _check_ground(file: String, clips: Dictionary) -> void:
-	var fighter: Fighter = load("res://scenes/%s.tscn" % file).instantiate()
-	root.add_child(fighter)
-	fighter.set_physics_process(false)
+	var scene: Node = load("res://scenes/%s.tscn" % file).instantiate()
+	root.add_child(scene)
+	scene.set_physics_process(false)
 	await process_frame
-	var model := fighter.model
+	var model: PoseAnimator = scene.model if scene is Fighter else scene
 	for clip: String in clips:
 		var worst := 0.0
 		model.play(clips[clip])
@@ -79,7 +82,7 @@ func _check_ground(file: String, clips: Dictionary) -> void:
 					lowest = minf(lowest, _bone(model.body, side + bone).y - model.ground_clearance(side + bone))
 			worst = maxf(worst, absf(lowest))
 		_check(worst < 0.03, "%s: %s apoiado no chão (%.3f m)" % [file, clip, worst])
-	fighter.queue_free()
+	scene.queue_free()
 
 
 func _bone(model: CharacterModel, bone: String) -> Vector3:
