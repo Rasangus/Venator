@@ -22,20 +22,20 @@ const ATTACKS := {
 	# Fase 2: garras.
 	"claw_dash": {
 		"hits": [[0.5, 0.72]], "track": [[0.0, 0.42]], "moves": [[0.44, 0.7, 19.0]], "total": 1.2,
-		"damage": 30.0, "reach": 2.0, "arc": 160.0, "push": 8.0, "parryable": true, "sound": "ghoul_grito",
+		"damage": 30.0, "reach": 2.0, "arc": 160.0, "push": 8.0, "parryable": true, "sound": "vampiro_grito",
 	},
 	"dive": {
 		"hits": [[1.12, 1.32]], "track": [[0.0, 1.0]], "moves": [[0.95, 1.2, 14.0]], "total": 2.1,
-		"damage": 36.0, "reach": 2.4, "arc": 360.0, "push": 12.0, "parryable": false, "sound": "ghoul_grito",
+		"damage": 36.0, "reach": 2.4, "arc": 360.0, "push": 12.0, "parryable": false, "sound": "vampiro_grito",
 	},
 	# Só o gesto: os projéteis ou a névoa saem no instante de hits[0][0].
 	"cast": {
 		"hits": [[0.8, 0.8]], "track": [[0.0, 0.8]], "moves": [], "total": 1.5,
-		"damage": 0.0, "reach": 0.0, "arc": 0.0, "push": 0.0, "parryable": false, "sound": "ghoul_rosnado",
+		"damage": 0.0, "reach": 0.0, "arc": 0.0, "push": 0.0, "parryable": false, "sound": "vampiro_sopro",
 	},
 }
 
-const CLIPS := {
+const OWN_CLIPS := {
 	"combo": [
 		[0.28, "out", {"torso": Vector3(-2, -44, 0), "arm_r": Vector3(96, -68, 0), "elbow_r": Vector3(44, 0, 0), "sword": Vector3(-125, 80, 0),
 			"arm_l": Vector3(-30, 0, -14), "elbow_l": Vector3(70, 0, 0), "cape": Vector3(6, 0, 0),
@@ -133,3 +133,6 @@ const CLIPS := {
 		[2.4, "lin", {"torso": Vector3(32, 0, 0), "head": Vector3(50, 0, 0)}],
 	],
 }
+
+## O salto para trás dos outros inimigos é, aqui, o passo de névoa.
+static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.step})

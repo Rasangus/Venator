@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/pedra_fuligem.tres" id="1_pedra_fuligem"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="2_pedra"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="3_latao"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1, 0.5, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.32
+bottom_radius = 0.38
+height = 3.5
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.12
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.95, 0.35, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(1, 4.3, 1)
+
+[node name="Pilar" type="StaticBody3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = ExtResource("1_pedra_fuligem")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Fuste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+material_override = ExtResource("2_pedra")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Anel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+material_override = ExtResource("3_latao")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Capitel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+material_override = ExtResource("1_pedra_fuligem")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+shape = SubResource("BoxShape3D_5")

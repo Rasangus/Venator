@@ -26,9 +26,9 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Trocar a armadura, só na arena | T |
 | Pausar (opções, controles, menu principal) | Esc |
 | Esconder os controles | F1 |
-| Ir direto para a ponte, a cidade ou o hospital (teste) | F2, F3, F4 |
+| Ir direto para a ponte, a cidade, o hospital ou a mansão (teste) | F2, F3, F4, F5 |
 
-F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
+Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
@@ -56,6 +56,11 @@ F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlo
 - `scenes/ponte_world.tscn`: cenário, inimigos e itens da Ponte Carlos. `scripts/bridge.gd` tem as dicas, o sobretudo, a flintlock e o portão.
 - `scenes/cidade_world.tscn`: cidade, com praça central e dois ramos. `scripts/city.gd` tem itens, chave, tábuas e portões. `tools/gerar_cidade.py` monta o mapa a partir das áreas livres em `OPEN`; rodá-lo sobrescreve o que foi editado à mão na cena e nas peças que ele cria.
 - `scenes/hospital_world.tscn`: hospital. `scripts/hospital.gd` tem o revólver, a chave, o atalho e a luta com o chefe. `tools/gerar_hospital.py` monta o mapa a partir dos cômodos em `OPEN` e sobrescreve edições manuais. Paredes ao sul e ao leste de um cômodo se abrem enquanto Matteo está nele (`opens_for`, em `scripts/building.gd`).
+- `scenes/mansao_world.tscn`: mansão. `scripts/mansion.gd` tem a claymore, as duas metades do brasão, os atalhos, a luta final e o amanhecer. `tools/gerar_mansao.py` monta o mapa e as peças a partir dos cômodos em `OPEN` e sobrescreve edições manuais; paredes, batentes, passagens e grupos vêm de `gerar_hospital.py`.
+- Ghoul doméstico: `scripts/domestic_ghoul.gd` e `scenes/ghoul_domestico.tscn`. Num `Encounter`, ponha a cena em `creature`.
+- `scripts/boss.gd`: o que os chefes têm em comum (segunda fase, escolha de golpes por peso, estaca, morte). Um chefe novo o estende e escreve `_choose`.
+- Vampiro: `scripts/vampire.gd` decide os golpes, a névoa e a transformação; números no nó raiz de `scenes/vampiro.tscn`; golpes, em `vampiro_moves.gd`; o sangue que ele atira é `scripts/blood_bolt.gd`.
+- Final: passar do terraço chama `Progress.finish`, que abre `scenes/final.tscn` (`scripts/ending.gd`), com o tempo jogado e as mortes.
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
 - `scripts/progress.gd`: armadura, armas, curas, amostras e pontos que passam de uma fase para a outra.
@@ -94,6 +99,7 @@ godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd

@@ -48,6 +48,14 @@ const ICONS := {
 		"............", "............", "............", ".......d....", "ssssssssdd..", "ssssssssssd.",
 		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
 	],
+	"claymore": [
+		"..........ss", ".........sss", "........sss.", ".......sss..", "......sss...", ".....sss....",
+		"..l.sss.....", "..lsss......", "...ls.......", "..bbll......", ".bb.........", "l...........",
+	],
+	"brasao": [
+		"............", "..llllll....", "..lrrrrl....", "..lrllrl....", "..lrrlrl....", "..lrllrl....",
+		"..lrrrrl....", "...lrrl.....", "...lrrl.....", "....ll......", "............", "............",
+	],
 	"pele": [
 		"d..d....d..d", "dd.dddddd.dd", ".dddddddddd.", "..ddbbbbdd..", "..dbbbbbbd..", "..dbbllbbd..",
 		"..dbbbbbbd..", "..dbbllbbd..", "..dbbbbbbd..", ".dddbbbbddd.", ".dd.dddd.dd.", ".s...dd...s.",

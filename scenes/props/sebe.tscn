@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/folhagem.tres" id="1_folhagem"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(3.6, 1.1, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.9, 0.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3.6, 1.3, 0.9)
+
+[node name="Sebe" type="StaticBody3D"]
+
+[node name="Folhas" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = ExtResource("1_folhagem")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Folhas2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9801, -0.0672, 0.1868, 0.0684, 0.9977, 0, -0.1864, 0.0128, 0.9824, -1.3, 1.211, 0)
+material_override = ExtResource("1_folhagem")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Folhas3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9992, 0.0133, 0.0385, -0.0133, 0.9999, 0, -0.0385, -0.0005, 0.9993, -0.2, 1.11, 0)
+material_override = ExtResource("1_folhagem")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Folhas4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9866, 0.0531, -0.1542, -0.0537, 0.9986, 0, 0.154, 0.0083, 0.988, 1, 1.1636, 0)
+material_override = ExtResource("1_folhagem")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_3")

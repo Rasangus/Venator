@@ -39,10 +39,7 @@ func start() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if finished:
-		if not busy and Input.is_action_just_pressed("stake"):
-			get_tree().change_scene_to_file(Progress.HOSPITAL)
-	elif player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
+	if not finished and player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
 		_finish()
 
 
@@ -116,9 +113,6 @@ func _reset_encounters() -> void:
 func _finish() -> void:
 	finished = true
 	busy = true
-	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
-	hud.clear_messages()
-	notice("Fim do hospital por enquanto", "E recomeça", "", INF)
-	busy = false
+	Progress.advance(player, Progress.MANSION)

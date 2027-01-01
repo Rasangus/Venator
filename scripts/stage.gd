@@ -80,6 +80,7 @@ func start() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	Progress.played += delta
 	_update_hint(delta)
 	nearby = null if busy else _find_nearby()
 	if nearby and Input.is_action_just_pressed("stake"):
@@ -118,6 +119,7 @@ func _on_bonfire_used(bonfire: Bonfire) -> void:
 
 
 func _on_player_died() -> void:
+	Progress.deaths += 1
 	if hud:
 		hud.clear_messages()
 	busy = true

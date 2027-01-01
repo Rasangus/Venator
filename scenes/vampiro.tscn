@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/vampire.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/vampiro_luta.tscn" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.45
+height = 2.0
+
+[node name="Vampiro" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+rage_speed = 7.0
+rage_pause = Vector2(0.2, 0.65)
+rage_chain = 0.35
+retreat_chance = 0.3
+stake_damage = 150.0
+death_time = 2.6
+samples = 10
+max_health = 1500.0
+run_speed = 5.6
+circle_speed = 2.4
+circle_distance = 4.4
+attack_pause = Vector2(0.5, 1.1)
+max_attackers = 9
+stun_limit = 160.0
+max_posture = 270.0
+posture_regen = 10.0
+broken_time = 3.4
+parry_posture = 70.0
+wake_sound = "vampiro_grito"
+hurt_sound = "vampiro_ferido"
+small_bars = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("corpo")
+
+[node name="Model" parent="." instance=ExtResource("2")]
