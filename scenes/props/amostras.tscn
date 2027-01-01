@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sample_drop.gd" id="1_script"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="2_latao"]
+
+[sub_resource type="StandardMaterial3D" id="Sangue"]
+shading_mode = 0
+albedo_color = Color(0.5882353, 0.22745098, 0.1882353, 1)
+
+[sub_resource type="CylinderMesh" id="Vidro"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.34
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Rolha"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.09
+radial_segments = 6
+rings = 0
+
+[node name="Amostras" type="Node3D"]
+script = ExtResource("1_script")
+label = "Recuperar amostras"
+radius = 2.2
+
+[node name="Vidro1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9170, -0.2051, 0.3420, 0.2182, 0.9759, 0.0000, -0.3338, 0.0746, 0.9397, -0.1969, 0.1757, 0.0534)
+material_override = SubResource("Sangue")
+mesh = SubResource("Vidro")
+
+[node name="Rolha1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9170, -0.2051, 0.3420, 0.2182, 0.9759, 0.0000, -0.3338, 0.0746, 0.9397, -0.2400, 0.3806, 0.0691)
+material_override = ExtResource("2_latao")
+mesh = SubResource("Rolha")
+
+[node name="Vidro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.7476, 0.1672, 0.6428, 0.2182, 0.9759, 0.0000, -0.6273, 0.1403, -0.7660, 0.1701, 0.1757, 0.1652)
+material_override = SubResource("Sangue")
+mesh = SubResource("Vidro")
+
+[node name="Rolha2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.7476, 0.1672, 0.6428, 0.2182, 0.9759, 0.0000, -0.6273, 0.1403, -0.7660, 0.2052, 0.3806, 0.1947)
+material_override = ExtResource("2_latao")
+mesh = SubResource("Rolha")
+
+[node name="Vidro3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1695, 0.0379, -0.9848, 0.2182, 0.9759, 0.0000, 0.9611, -0.2149, -0.1736, 0.0568, 0.1757, -0.2087)
+material_override = SubResource("Sangue")
+mesh = SubResource("Vidro")
+
+[node name="Rolha3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1695, 0.0379, -0.9848, 0.2182, 0.9759, 0.0000, 0.9611, -0.2149, -0.1736, 0.0648, 0.3806, -0.2538)
+material_override = ExtResource("2_latao")
+mesh = SubResource("Rolha")
+
+[node name="Brilho" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(1, 0.35, 0.28, 1)
+light_energy = 3.0
+omni_range = 3.2

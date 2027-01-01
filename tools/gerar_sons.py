@@ -1,189 +1,610 @@
-"""Gera os efeitos sonoros provisórios em sounds/. Uso: python3 tools/gerar_sons.py"""
+"""Monta os efeitos sonoros de sounds/. Uso: python3 tools/gerar_sons.py [nome ...]
+
+Cada som é uma mistura em camadas de gravações CC0 (tools/fontes_sons/, ver CREDITOS.md) com graves e sopros
+gerados aqui, mais o eco das ruas de pedra. Um som pode ter variações: nome.wav, nome_2.wav, nome_3.wav...;
+Sfx.play sorteia uma delas. Os sons de LOOPS são .ogg e repetem sem emenda.
+
+Nenhum som de ambiente tem notas nem pingos: um toque agudo repetido vira um sininho e cansa.
+
+Precisa de ffmpeg, numpy e scipy.
+"""
+import subprocess
+import sys
 import wave
+import zlib
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 SR = 44100
-OUT = Path(__file__).resolve().parent.parent / "sounds"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "sounds"
+SOURCES = ROOT / "tools" / "fontes_sons"
 rng = np.random.default_rng(1)
+
+
+# --- Blocos ---
+
+@lru_cache(maxsize=None)
+def _load(name):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(SOURCES / f"{name}.mp3"), "-ac", "1", "-ar", str(SR),
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, "f4").astype(float)
+
+
+def band(x, lo=None, hi=None, order=2):
+    if lo:
+        x = sosfilt(butter(order, lo, "hp", fs=SR, output="sos"), x)
+    if hi:
+        x = sosfilt(butter(order, min(hi, 20000), "lp", fs=SR, output="sos"), x)
+    return x
+
+
+def rec(name, start=0.0, end=None, semi=0.0, lo=None, hi=None, fade=0.02):
+    """Trecho de uma gravação, com a altura mudada em semitons (muda a duração junto), pico em 1."""
+    x = _load(name)[int(start * SR):int(end * SR) if end else None]
+    rate = 2 ** (semi / 12)
+    if semi > 0:
+        x = sosfiltfilt(butter(4, 19000 / rate, "lp", fs=SR, output="sos"), x)
+    x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
+    x = band(x, lo, hi)
+    ramp = min(int(fade * SR), len(x) // 2)
+    x[:32] *= np.linspace(0, 1, 32)
+    x[-ramp:] *= np.linspace(1, 0, ramp)
+    return x / np.abs(x).max()
+
+
+def peaked(x, at):
+    """Desloca o som para o instante mais forte cair em `at`."""
+    power = np.convolve(x ** 2, np.ones(882), "same")
+    shift = int(at * SR) - int(np.argmax(power))
+    if shift >= 0:
+        return np.concatenate([np.zeros(shift), x])
+    x = x[-shift:].copy()
+    x[:220] *= np.linspace(0, 1, 220)
+    return x
+
+
+def around_peak(x, at, rise, fall):
+    """Mantém só o auge de uma gravação de sopro, sem a cauda de chiado."""
+    away = np.arange(len(x)) / SR - at
+    return x * np.exp(-(away / np.where(away < 0, rise, fall)) ** 2)
 
 
 def t(d):
     return np.arange(int(SR * d)) / SR
 
 
-def noise(d, lo, hi):
-    """Ruído limitado a uma faixa de frequências (Hz)."""
-    n = int(SR * d)
-    spec = np.fft.rfft(rng.standard_normal(n))
-    f = np.fft.rfftfreq(n, 1 / SR)
-    spec *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
-    x = np.fft.irfft(spec, n)
-    return x / np.abs(x).max()
+def white(d):
+    return rng.standard_normal(int(SR * d))
 
 
-def sweep(d, f0, f1):
-    f = f0 * (f1 / f0) ** (t(d) / d)
-    return np.cumsum(f) / SR * 2 * np.pi
+def env(d, *points):
+    """Curva por pontos (instante, valor), com cantos suaves."""
+    at, value = zip(*points)
+    return np.interp(t(d), at, value) ** 1.5
 
 
-def decay(d, k, attack=0.002):
-    x = t(d)
-    return np.minimum(x / attack, 1) * np.exp(-x * k)
+def thump(d, f0, f1, k):
+    """Batida grave que cai de altura: o peso do golpe."""
+    f = f1 + (f0 - f1) * np.exp(-t(d) * 28)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(t(d) / 0.002, 1) * np.exp(-t(d) * k)
 
 
-def bump(d, peak, width):
-    return np.exp(-((t(d) - peak) / width) ** 2)
+def air(d, peak, width, f_low, f_high):
+    """Sopro de lâmina: ruído cuja faixa sobe até o auge do golpe e desce depois."""
+    shape = np.exp(-((t(d) - peak) / width) ** 2)
+    low, high = band(white(d), f_low * 0.6, f_low * 1.5), band(white(d), f_high * 0.6, f_high * 1.5)
+    return (low / low.std() * shape ** 0.5 * (1 - 0.6 * shape) + high / high.std() * shape ** 2) / 4
 
 
-def voice(d, f0, f1, rough, formants):
-    """Dente de serra áspero passado por formantes: rosnados e gritos."""
-    wobble = np.interp(t(d), np.linspace(0, d, int(d * 45) + 2), rng.uniform(-1, 1, int(d * 45) + 2))
-    f = f0 * (f1 / f0) ** (t(d) / d) * (1 + rough * wobble)
-    saw = (np.cumsum(f) / SR) % 1 * 2 - 1
-    src = saw + 0.35 * rng.standard_normal(len(saw))
-    spec = np.fft.rfft(src)
-    fr = np.fft.rfftfreq(len(src), 1 / SR)
-    shape = sum(a * np.exp(-((fr - c) / w) ** 2) for c, w, a in formants)
-    x = np.fft.irfft(spec * shape, len(src))
-    return np.tanh(2.5 * x / np.abs(x).max())
+def pad(d, notes, hi, attack, release):
+    """Acorde abafado e sem ataque, como um coro ao longe."""
+    x = np.zeros(len(t(d)))
+    for f in notes:
+        for detune in (-0.005, 0.0, 0.006):
+            x += (t(d) * f * (1 + detune) + rng.random()) % 1 * 2 - 1
+    x = band(x, 70, hi, 3)
+    return x / np.abs(x).max() * np.clip(t(d) / attack, 0, 1) ** 1.5 * np.clip((d - t(d)) / release, 0, 1) ** 2
 
 
-def save(name, x, peak=0.8, loop=False):
-    x = x if loop else x * np.minimum(1, (len(x) - np.arange(len(x))) / (0.01 * SR))
-    x = (x / np.abs(x).max() * peak * 32767).astype("<i2")
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+@lru_cache(maxsize=None)
+def _room(size, dark):
+    n = np.random.default_rng(9)
+    d = size * 1.3
+    tail = n.standard_normal(int(SR * d)) * np.exp(-t(d) * 6.9 / size)
+    tail = band(tail, 120, dark) * np.clip(t(d) / 0.02, 0, 1)
+    for delay in (0.013, 0.021, 0.034, 0.047, 0.068):  # paredes próximas
+        tail[int(delay * SR)] += tail.std() * 22 * n.choice((-1, 1))
+    return tail / np.sqrt((tail ** 2).sum())
+
+
+def room(x, wet=0.16, size=0.7, dark=3200):
+    """Eco de rua estreita de pedra."""
+    tail = fftconvolve(x, _room(size, dark))
+    tail[:len(x)] += x / max(wet, 1e-6)
+    return tail * wet
+
+
+def mix(*layers):
+    """Camadas (som, volume[, instante])."""
+    end = max(len(x) + int((rest[0] if rest else 0) * SR) for x, _, *rest in layers)
+    out = np.zeros(end)
+    for x, gain, *rest in layers:
+        i = int((rest[0] if rest else 0) * SR)
+        out[i:i + len(x)] += x * gain
+    return out
+
+
+def drive(x, amount):
+    """Saturação: junta as camadas e engrossa."""
+    return np.tanh(x / np.abs(x).max() * amount)
+
+
+def growl(x, rate, depth):
+    """Aspereza de garganta: o volume treme depressa e sem regularidade."""
+    n = int(len(x) / SR * rate) + 3
+    shake = np.interp(np.arange(len(x)), np.linspace(0, len(x), n), rng.uniform(0, 1, n))
+    return x * (1 - depth * shake)
+
+
+# --- Saída ---
+
+def loudness(x):
+    """Volume do décimo de segundo mais forte, em dB, sem contar os graves que caixas pequenas não tocam."""
+    k = min(len(x), 4410)
+    power = np.cumsum(np.concatenate([[0], band(x, 150) ** 2]))
+    return 10 * np.log10((power[k:] - power[:-k]).max() / k)
+
+
+def level(x, target):
+    x = x * 10 ** ((target - loudness(x)) / 20)
+    # Limitador suave: só os picos acima de 0,7 são arredondados.
+    over = np.abs(x) > 0.7
+    x[over] = np.sign(x[over]) * (0.7 + 0.25 * np.tanh((np.abs(x[over]) - 0.7) / 0.25))
+    return x
+
+
+def finish(x, target):
+    x = level(band(x, 35), target)
+    quiet = np.abs(x) > 0.0008
+    x = x[:len(x) - int(np.argmax(quiet[::-1]))].copy()
+    ramp = min(len(x) // 3, int(0.03 * SR))
+    x[-ramp:] *= np.linspace(1, 0, ramp)
+    return x
+
+
+def write(path, x):
+    with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(x.tobytes())
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    save("corte_leve", noise(0.22, 1400, 5200) * bump(0.22, 0.07, 0.045), 0.45)
-    save("corte_pesado", noise(0.38, 500, 2600) * bump(0.38, 0.14, 0.08), 0.6)
-    save("acerto", np.sin(sweep(0.22, 190, 55)) * decay(0.22, 22)
-         + 0.7 * noise(0.22, 300, 3000) * decay(0.22, 45), 0.8)
-    save("acerto_pesado", np.sin(sweep(0.4, 150, 38)) * decay(0.4, 11)
-         + 0.8 * noise(0.4, 200, 2400) * decay(0.4, 26), 0.95)
-    ring = sum(a * np.sin(2 * np.pi * f * t(0.9)) * np.exp(-t(0.9) * k) for f, a, k in
-               [(1870, 1, 6), (2790, .8, 8), (4130, .6, 11), (5480, .5, 15), (7350, .3, 22)])
-    save("aparar", ring + 1.5 * noise(0.9, 2500, 9000) * decay(0.9, 60), 0.8)
-    save("aparar_gesto", noise(0.16, 2200, 7000) * bump(0.16, 0.05, 0.03), 0.25)
-    save("esquiva", noise(0.3, 250, 1300) * bump(0.3, 0.09, 0.07), 0.45)
-    save("passo", noise(0.09, 120, 900) * decay(0.09, 55), 0.28)
-    save("matteo_ferido", np.sin(sweep(0.3, 130, 50)) * decay(0.3, 14)
-         + 0.6 * voice(0.3, 165, 105, 0.05, [(600, 150, 1), (1100, 200, .6)]) * decay(0.3, 11, 0.01), 0.8)
-    gulp = sum(np.sin(sweep(0.7, 260 + 60 * i, 520 + 60 * i)) * bump(0.7, 0.1 + 0.2 * i, 0.035) for i in range(3))
-    save("cura", gulp, 0.5)
-    chime = sum(np.sin(2 * np.pi * f * t(0.8)) * decay(0.8, 5, 0.03) for f in (523, 659, 784))
-    save("cura_efeito", chime, 0.3)
-    save("estaca", np.sin(sweep(0.35, 240, 45)) * decay(0.35, 14)
-         + noise(0.35, 700, 3800) * decay(0.35, 50), 0.95)
-    save("cinzas", noise(1.2, 300, 3500) * bump(1.2, 0.25, 0.3)
-         + 0.4 * voice(1.2, 420, 130, 0.12, [(700, 200, 1), (1700, 300, .7)]) * decay(1.2, 4, 0.02), 0.6)
-    save("queda", np.sin(sweep(0.3, 100, 40)) * decay(0.3, 16) + 0.5 * noise(0.3, 80, 700) * decay(0.3, 22), 0.6)
-    save("ghoul_rosnado", voice(0.55, 82, 118, 0.2, [(420, 130, 1), (950, 200, .6)]) * bump(0.55, 0.28, 0.2), 0.55)
-    save("ghoul_grito", voice(0.7, 340, 720, 0.14, [(1100, 260, 1), (2600, 400, .8)]) * bump(0.7, 0.35, 0.25), 0.55)
-    save("ghoul_ferido", voice(0.28, 290, 170, 0.14, [(800, 220, 1), (1900, 300, .6)]) * decay(0.28, 11, 0.008), 0.5)
-    save("postura", noise(0.5, 900, 6000) * decay(0.5, 22) + np.sin(sweep(0.5, 320, 70)) * decay(0.5, 9), 0.9)
-    save("sem_folego", np.sin(2 * np.pi * 110 * t(0.12)) * decay(0.12, 28), 0.3)
+# --- Receitas: nome -> (volume em dB, variações, função da variação) ---
 
-    # Armas de fogo e recarga.
-    def shot(d, low, k, lo, hi):
-        return (np.sin(sweep(d, low, 32)) * decay(d, k) + 1.3 * noise(d, lo, hi) * decay(d, k * 1.6, 0.0005)
-                + 0.25 * noise(d, 150, 900) * decay(d, 4, 0.02))
-
-    def clicks(d, *hits):
-        """Estalos metálicos: (instante, frequência, volume)."""
-        x = np.zeros(int(SR * d))
-        for at, f, a in hits:
-            n = len(x) - int(at * SR)
-            s = np.arange(n) / SR
-            x[-n:] += a * (np.sin(2 * np.pi * f * s) + 0.6 * np.sin(2 * np.pi * f * 2.76 * s)) * np.exp(-s * 70)
-        return x + 0.04 * noise(d, 1500, 6000) * np.abs(x).max()
-
-    save("tiro_flintlock", shot(0.7, 150, 12, 300, 5000), 0.9)
-    save("tiro_bacamarte", shot(1.1, 110, 7, 120, 3200), 1.0)
-    save("tiro_revolver", shot(0.5, 190, 17, 500, 7000), 0.85)
-    save("clique_vazio", clicks(0.12, (0, 1500, 1)), 0.35)
-    save("recarga_inicio", clicks(0.2, (0, 900, 0.6), (0.08, 1200, 1)), 0.35)
-    save("recarga_acerto", clicks(0.3, (0, 1700, 1), (0.05, 2550, 0.9)), 0.6)
-    save("recarga_fim", clicks(0.2, (0, 1100, 1)), 0.4)
-    save("recarga_erro", np.sin(sweep(0.3, 170, 90)) * decay(0.3, 12) + clicks(0.3, (0, 480, 1), (0.07, 430, 0.8)), 0.6)
-    save("recarga_pronta", clicks(0.4, (0, 1300, 0.8), (0.09, 1950, 1), (0.18, 2600, 1)), 0.65)
-    save("troca_arma", noise(0.18, 1800, 6500) * bump(0.18, 0.06, 0.035) + 0.3 * clicks(0.18, (0.08, 1400, 1)), 0.35)
-
-    # Ponte. O ruído filtrado emenda no próprio começo, então serve para repetir.
-    swell = 1 + 0.35 * np.sin(2 * np.pi * t(8) / 8) + 0.2 * np.sin(2 * np.pi * t(8) * 3 / 8)
-    save("rio_noite", noise(8, 90, 420) * swell + 0.12 * noise(8, 900, 2600) * (2 - swell), 0.5, loop=True)
-    crackle = 0.25 * noise(4, 120, 700)
-    for at in rng.uniform(0, 3.9, 38):
-        pop = noise(0.05, 1200, 7000) * decay(0.05, 130) * rng.uniform(0.2, 1)
-        i = int(at * SR)
-        crackle[i:i + len(pop)] += pop
-    save("fogueira", crackle, 0.5, loop=True)
-    save("fogueira_acende", noise(0.9, 150, 1800) * bump(0.9, 0.18, 0.2) + 0.5 * chime_low(), 0.6)
-    save("portao", voice(2.2, 62, 48, 0.1, [(300, 120, 1), (760, 160, .5)]) * bump(2.2, 1.0, 0.7)
-         + 2 * np.concatenate([np.sin(sweep(0.4, 95, 38)) * decay(0.4, 12), np.zeros(len(t(2.2)) - len(t(0.4)))]), 0.7)
-
-    # Cidade: vento pelas ruas e um sino distante.
-    gust = 1 + 0.5 * np.sin(2 * np.pi * t(16) / 16) + 0.3 * np.sin(2 * np.pi * t(16) * 3 / 16 + 1)
-    wind = noise(16, 140, 520) * gust
-    bell = sum(a * np.sin(2 * np.pi * f * t(6)) * decay(6, k, 0.01) for f, a, k in ((196, 1, .7), (233, .5, 1), (392, .5, 1.3), (587, .25, 2)))
-    for at in (4, 7.2):
-        i = int(at * SR)
-        wind[i:i + len(bell)] += 0.28 * bell
-    save("cidade_noite", wind, 0.5, loop=True)
-    crack = np.zeros(len(t(0.7)))
-    for at, size in ((0, 1), (0.06, .8), (0.13, .9), (0.27, .4)):
-        snap = noise(0.3, 250, 3200) * decay(0.3, 24) + np.sin(sweep(0.3, 210, 60)) * decay(0.3, 20)
-        i = int(at * SR)
-        crack[i:i + len(snap)] += size * snap
-    save("madeira_quebra", crack, 0.85)
-    bubbles = sum(np.sin(sweep(1.3, f, f * 1.7)) * bump(1.3, c, 0.05) for f, c in ((210, .42), (300, .58), (250, .75), (360, .9)))
-    save("queda_agua", np.sin(sweep(1.3, 120, 40)) * decay(1.3, 9) + 1.4 * noise(1.3, 250, 3500) * decay(1.3, 5, 0.01)
-         + 0.35 * bubbles, 0.85)
+SOUNDS = {}
 
 
-def chime_low():
-    return sum(np.sin(2 * np.pi * f * t(0.9)) * decay(0.9, 4, 0.05) for f in (196, 294)) / 2
+def sound(target, count=1):
+    def add(make):
+        SOUNDS[make.__name__] = (target, count, make)
+        return make
+    return add
 
 
-def hospital():
-    """Lobisomem e o interior do hospital. Sorteio próprio, para não mudar os outros sons."""
+def pick(options, i):
+    return options[i % len(options)]
+
+
+WHOOSHES = ((0.0, 0.86), (0.87, 1.9), (1.92, 2.96), (2.98, 4.02))
+
+
+@sound(-18.5, 4)
+def corte_leve(i):
+    swing = peaked(rec("whoosh-3", *WHOOSHES[i], semi=9 + i % 2, lo=300), 0.075)
+    swing = around_peak(swing, 0.075, 0.05, 0.11)
+    edge = rec(pick(("knifeSlice", "drawKnife1"), i), 0, 0.26, semi=3, lo=2500)
+    return room(mix((air(0.26, 0.075, 0.04, 700, 3000 + 250 * i), 1.0), (swing, 0.8), (peaked(edge, 0.08), 0.18)), 0.1, 0.4)
+
+
+@sound(-16.5, 4)
+def corte_pesado(i):
+    swing = peaked(rec("whoosh-3", *WHOOSHES[i], semi=-1 - i % 2, lo=70), 0.15)
+    swing = around_peak(swing, 0.15, 0.1, 0.2)
+    return room(mix((air(0.5, 0.15, 0.085, 260, 1150 + 120 * i), 1.0), (swing, 1.1),
+                    (peaked(rec("drawKnife2", semi=-5, lo=900), 0.15), 0.14)), 0.14, 0.6)
+
+
+@sound(-15.5, 4)
+def acerto(i):
+    flesh = rec(pick(("squish-3", "squish-4", "squish-5", "squish-1"), i), 0, 0.13, semi=-4, hi=5000)
+    return room(drive(mix((rec(f"impactPunch_medium_00{i}"), 0.9), (thump(0.25, 170, 62, 20), 0.8), (flesh, 0.6),
+                          (rec("slap-1", semi=-3 - i, lo=300), 0.45)), 1.6), 0.1, 0.45)
+
+
+@sound(-12.5, 3)
+def acerto_pesado(i):
+    bone = rec(pick(("twig_snap-1", "ice-3", "twig_snap-1"), i), 0.08, semi=-9 + 2 * i, hi=6000)
+    return room(drive(mix((rec(f"impactPunch_heavy_00{i}"), 1.0), (thump(0.5, 140, 42, 9), 1.0),
+                          (rec(pick(("squish-1", "squish-4", "squish-3"), i), 0, 0.13, semi=-8, hi=4200), 0.7),
+                          (rec("wood_chop-4", semi=-4 - i), 0.5), (bone, 0.4, 0.02)), 2.0), 0.15, 0.7)
+
+
+@sound(-13.5, 3)
+def aparar(i):
+    # Choque de aço: muitas parciais desafinadas que somem logo, para não soar como sino.
+    ring = np.zeros(len(t(0.5)))
+    for f in rng.uniform(900, 7500, 26):
+        ring += rng.uniform(0.3, 1) * np.sin(2 * np.pi * f * t(0.5) + rng.uniform(0, 6)) * np.exp(-t(0.5) * (9 + f / 260))
+    scrape = rec("drawKnife1", semi=4 - i, lo=1500)
+    return room(drive(mix((rec(f"impactMetal_heavy_00{i}", lo=200), 1.0), (ring / np.abs(ring).max(), 0.5),
+                          (rec("clang-4", semi=-2 + i, lo=400), 0.7), (scrape, 0.5, 0.01), (thump(0.3, 200, 80, 20), 0.6)), 1.8),
+                0.2, 0.8, 5000)
+
+
+@sound(-25.0, 2)
+def aparar_gesto(i):
+    return mix((rec("cloth2", 0.03, semi=3 + i), 0.8), (rec("drawKnife1", semi=2 * i, lo=1500), 0.35, 0.02))
+
+
+@sound(-18.5, 3)
+def esquiva(i):
+    cloth = rec(pick(("cloth4", "cloth2", "cloth1"), i), 0.02, 0.36, semi=-1, lo=120)
+    return room(mix((cloth, 0.9), (air(0.36, 0.1, 0.075, 220, 850), 0.9),
+                    (rec(pick(("footstep07", "footstep05", "footstep00"), i), 0, 0.12), 0.4, 0.2)), 0.08, 0.4)
+
+
+@sound(-25.5, 6)
+def passo(i):
+    step = rec(("footstep00", "footstep01", "footstep02", "footstep05", "footstep07", "footstep08")[i], 0, 0.12, fade=0.05)
+    grit = band(white(0.11), 1800, 6500) * np.exp(-((t(0.11) - 0.03) / 0.025) ** 2)
+    return room(mix((step, 1.0), (rec(f"footstep_concrete_00{i % 5}"), 0.5), (grit / np.abs(grit).max(), 0.1),
+                    (thump(0.09, 120, 70, 45), 0.35)), 0.12, 0.45)
+
+
+@sound(-14.5, 3)
+def matteo_ferido(i):
+    grunt = rec(pick(("gasp-1", "gasp-2", "gasp-1"), i), 0.05, 0.34, semi=(-8, -9, -10)[i], hi=3500)
+    return room(drive(mix((rec(f"impactPunch_medium_00{i + 2}"), 1.0), (thump(0.3, 150, 50, 14), 0.8),
+                          (rec("cloth4", semi=-2), 0.35), (grunt, 0.75, 0.03)), 1.5), 0.08, 0.5)
+
+
+@sound(-16.0, 2)
+def cura(i):
+    gulp = (rec("drink-5", 0.1, 0.3, semi=-7, hi=2600), rec("drink-4", 0.02, 0.35, semi=-8, hi=2600))
+    return mix((rec("lever-1", 0, 0.1, semi=-5, hi=3000), 0.35), (gulp[i], 0.9, 0.14), (gulp[1 - i], 0.8, 0.36),
+               (gulp[i], 0.6, 0.58), (rec("cloth2", semi=-2), 0.15, 0.1))
+
+
+@sound(-20.0)
+def cura_efeito(_):
+    breath = rec("breath-2", semi=-7, hi=2600)
+    return room(mix((pad(1.5, (146.8, 220, 293.7), 900, 0.35, 0.9), 1.0), (breath, 0.35, 0.05),
+                    (thump(0.5, 90, 55, 8), 0.35)), 0.35, 1.4, 2000)
+
+
+@sound(-12.0, 2)
+def estaca(i):
+    return room(drive(mix((rec("wood_chop-3", semi=-3 - i), 1.0), (rec(f"impactPlank_medium_00{i}"), 0.8),
+                          (rec("impactPunch_heavy_000"), 0.8), (rec(pick(("squish-1", "squish-4"), i), 0, 0.13, semi=-7, hi=4500), 0.9, 0.03),
+                          (rec("twig_snap-1", 0.08, semi=-10, hi=5000), 0.5, 0.04), (thump(0.5, 160, 45, 10), 0.9)), 2.0), 0.16, 0.8)
+
+
+@sound(-16.0, 3)
+def cinzas(i):
+    embers = band(white(1.5), 900, 7000) * (rng.random(len(t(1.5))) ** 12) * env(1.5, (0, 0), (0.15, 1), (1.5, 0))
+    moan = rec(pick(("zombie-4", "zombie-1", "zombie-2"), i), 0.02, 0.9, semi=-5, hi=1800, fade=0.5)
+    return room(mix((rec("hiss-1", semi=-9 - i, lo=200), 0.7), (rec("leaves-2", 0, 1.3, semi=-8, hi=5000, fade=0.6), 0.5, 0.1),
+                    (embers / np.abs(embers).max(), 0.4), (moan, 0.55)), 0.35, 1.3, 2200)
+
+
+@sound(-19.0, 3)
+def queda(i):
+    return room(mix((rec(f"impactSoft_heavy_00{i}"), 1.0), (rec("dropLeather", semi=-3 + i), 0.7),
+                    (rec("cloth1", 0.02, 0.45, semi=-3), 0.4, 0.03), (rec("ground_slam-3", semi=-2), 0.5)), 0.12, 0.5)
+
+
+@sound(-11.5, 4)
+def ghoul_rosnado(i):
+    name, start, end, semi = (("zombie-4", 0, 0.78, -2), ("zombie-2", 0, 0.75, -1), ("zombie-4", 0.1, 0.78, -5), ("zombie-2", 0.7, 1.5, -3))[i]
+    throat = growl(rec(name, start, end, semi, hi=5000, fade=0.15), 55, 0.5)
+    under = growl(rec(name, start, end, semi - 7, hi=900, fade=0.2), 38, 0.6)
+    return room(drive(mix((throat, 1.0), (under, 0.7)), 2.0), 0.14, 0.7)
+
+
+@sound(-9.5, 3)
+def ghoul_grito(i):
+    name, semi = (("zombie-3", 2), ("zombie-5", 3), ("zombie-3", -1))[i]
+    shriek = growl(rec(name, semi=semi, fade=0.15), 70, 0.35)
+    rasp = rec(f"hiss-{i + 1}", 0, 0.6, semi=-6, lo=900, fade=0.2)
+    return room(drive(mix((shriek, 1.0), (rec("zombie-1", 0.1, 1.0, semi=-3 + i, hi=3000, fade=0.3), 0.55), (rasp, 0.3)), 2.2), 0.24, 1.1)
+
+
+@sound(-14.0, 4)
+def ghoul_ferido(i):
+    name, start, end, semi = (("zombie-5", 0.05, 0.4, 1), ("zombie-3", 0.02, 0.35, -2), ("zombie-5", 0.1, 0.5, -3), ("zombie-1", 0.3, 0.7, 2))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, fade=0.18), 60, 0.4), 1.0),
+                          (rec("squish-5", 0, 0.12, semi=-5, hi=4000), 0.3)), 1.7), 0.1, 0.5)
+
+
+@sound(-11.0, 2)
+def postura(i):
+    return room(drive(mix((rec(pick(("ground_slam-2", "ground_slam-5"), i), semi=-3), 1.0), (rec("impactPunch_heavy_003"), 0.8),
+                          (rec("ice-3", 0.1, 0.7, semi=-5, hi=6000), 0.6), (thump(0.9, 190, 38, 6), 1.1)), 2.2), 0.25, 1.1)
+
+
+@sound(-25.0, 2)
+def sem_folego(i):
+    return rec(pick(("breath-1", "breath-2"), i), 0.01, 0.28, semi=-5, lo=150, hi=3500, fade=0.1)
+
+
+# Armas de fogo e recarga.
+
+@sound(-13.5, 2)
+def tiro_flintlock(i):
+    shot = rec("gunshot-1", *((0, 0.6), (2.035, 2.6))[i], semi=-2, fade=0.3)
+    fizz = rec("matchstick-5", 0, 0.4, lo=1500)
+    return room(drive(mix((shot, 1.0), (thump(0.5, 160, 45, 10), 1.0), (fizz, 0.35)), 2.2), 0.4, 1.5, 2600)
+
+
+@sound(-12.0, 2)
+def tiro_bacamarte(i):
+    shot = rec("gunshot-1", *((0, 0.7), (2.035, 2.7))[i], semi=-6, fade=0.3)
+    scrap = rec("explosionCrunch_002", 0, 1.0, semi=-2, fade=0.7)
+    return room(drive(mix((shot, 1.0), (rec("lowFrequency_explosion_000", 0.1, semi=2), 0.8), (scrap, 0.6),
+                          (thump(0.9, 130, 34, 5), 1.2)), 2.8), 0.5, 2.1, 2000)
+
+
+@sound(-13.5, 3)
+def tiro_revolver(i):
+    shot = rec("gunshot-4", *((0, 0.4), (1.25, 1.58), (1.6, 1.88))[i], semi=1, fade=0.15)
+    return room(drive(mix((shot, 1.0), (rec("gunshot-2", 1.405, 1.9, semi=2, lo=250, fade=0.3), 0.6),
+                          (thump(0.35, 190, 60, 16), 0.8)), 2.2), 0.35, 1.2, 3600)
+
+
+@sound(-25.0)
+def clique_vazio(_):
+    return mix((rec("lever-1", 0, 0.15, semi=-2, hi=5000), 1.0), (rec("impactWood_light_001", hi=2500), 0.4))
+
+
+@sound(-23.5, 2)
+def recarga_inicio(i):
+    return mix((rec("handleSmallLeather2", 0.04, semi=-3), 0.7), (rec("metalLatch", 0.02, 0.15, semi=-5 - i, hi=6000), 0.8, 0.12))
+
+
+@sound(-18.5, 3)
+def recarga_acerto(i):
+    # Encaixe firme: metal seco com corpo de madeira.
+    return mix((rec("reload-4", 0.17, semi=-2 - i, hi=8000), 1.0), (rec("impactWood_medium_001"), 0.7, 0.01),
+               (rec("lever-1", 0, 0.15, semi=-4), 0.6, 0.06), (thump(0.15, 170, 85, 30), 0.5))
+
+
+@sound(-23.0, 2)
+def recarga_fim(i):
+    return mix((rec("lever-1", 0, 0.15, semi=-5 + i, hi=5000), 1.0), (rec("handleSmallLeather", 0.05, semi=-2), 0.4))
+
+
+@sound(-17.5, 2)
+def recarga_erro(i):
+    jam = rec("impactMetal_medium_001", semi=-7 - i, hi=2600)
+    return mix((jam, 0.9), (rec("drawKnife3", 0.04, 0.3, semi=-9, hi=3500), 0.7, 0.03), (thump(0.25, 130, 60, 16), 0.9),
+               (rec("impactWood_heavy_003", hi=1800), 0.6, 0.08))
+
+
+@sound(-17.5)
+def recarga_pronta(_):
+    return mix((rec("reload-2", 0.88, 1.28, semi=-2, hi=9000), 1.0), (rec("impactWood_medium_002"), 0.6, 0.18),
+               (thump(0.25, 140, 65, 16), 0.7, 0.18))
+
+
+@sound(-21.5, 2)
+def troca_arma(i):
+    return mix((rec(f"drawKnife{2 - i}", semi=-1, lo=400), 0.8), (rec("handleSmallLeather", 0.04, semi=-2), 0.7))
+
+
+# Mundo.
+
+@sound(-16.0)
+def fogueira_acende(_):
+    rise = band(white(1.6), 90, 700) * env(1.6, (0, 0), (0.25, 1), (0.7, 0.35), (1.6, 0))
+    return room(mix((rec("matchstick-4", semi=-4), 0.45), (rise / np.abs(rise).max(), 1.0, 0.12),
+                    (rec("campfire-2", 0, 1.8, lo=60, fade=1.0), 0.5, 0.25), (pad(1.8, (98, 146.8), 500, 0.6, 1.1), 0.35, 0.2)),
+                0.25, 1.2, 1800)
+
+
+@sound(-15.0)
+def portao(_):
+    return room(drive(mix((rec("gate-2", 0, 3.0, semi=-4, fade=0.5), 1.0), (rec("chain-1", 0.16, 1.2, semi=-10, hi=4000), 0.3, 0.1),
+                          (rec("impactMetal_heavy_001", semi=-9), 0.5), (thump(0.8, 95, 36, 6), 1.0),
+                          (rec("ground_slam-3", semi=-6), 0.7, 2.3), (thump(0.7, 80, 34, 6), 0.8, 2.3)), 1.5), 0.3, 1.8, 2200)
+
+
+@sound(-11.5, 2)
+def madeira_quebra(i):
+    return room(drive(mix((rec("wood_chop-1", 0, 0.5, semi=-4, fade=0.3), 1.0), (rec("impactPlank_medium_003"), 0.9),
+                          (rec("twig_snap-1", 0.08, semi=-12), 0.7, 0.05), (rec("impactWood_heavy_001", semi=-2), 0.7, 0.12),
+                          (rec("twig_snap-2", 0.1, semi=-9 - i, hi=6000), 0.4, 0.16), (rec("impactPlank_medium_004", semi=3), 0.4, 0.31),
+                          (thump(0.5, 170, 50, 11), 0.9)), 1.9), 0.16, 0.8)
+
+
+@sound(-14.0)
+def queda_agua(_):
+    return room(mix((rec("splash-3", 0.24, semi=-5), 1.0), (rec("splash-1", 0.03, 0.5, semi=-7, hi=7000), 0.6),
+                    (rec("bubbles-1", 0.05, 1.3, semi=-9, hi=1200), 0.4, 0.5), (thump(0.9, 130, 36, 6), 1.0)), 0.25, 1.4, 2200)
+
+
+# Lobisomem.
+
+@sound(-10.0, 3)
+def lobisomem_rosnado(i):
+    name, start, end, semi = (("roar-4", 0, 0.75, -4), ("roar-5", 0, 0.7, -6), ("roar-2", 0.1, 1.0, -2))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, hi=5000, fade=0.25), 42, 0.4), 1.0),
+                          (growl(rec(name, start, end, semi - 7, hi=600, fade=0.3), 28, 0.5), 0.9)), 2.2), 0.16, 0.9)
+
+
+@sound(-7.5, 3)
+def lobisomem_grito(i):
+    name, end, semi = (("roar-1", 1.5, -2), ("roar-3", 1.6, 1), ("roar-1", 1.4, -5))[i]
+    return room(drive(mix((rec(name, 0, end, semi, fade=0.6), 1.0), (growl(rec(name, 0, end, semi - 9, hi=900, fade=0.5), 34, 0.4), 0.8),
+                          (rec("hiss-2", semi=-10, lo=500, fade=0.3), 0.2)), 2.4), 0.24, 1.5)
+
+
+@sound(-8.5, 3)
+def lobisomem_ferido(i):
+    yelp = rec(pick(("dog-4", "dog-1", "dog-2"), i), semi=-7, fade=0.06)
+    return room(drive(mix((rec(pick(("roar-4", "roar-5", "roar-4"), i), 0.02, 0.65, semi=(1, 0, 3)[i], fade=0.3), 1.0), (yelp, 0.6)), 2.0), 0.16, 0.8)
+
+
+@sound(-9.0)
+def lobisomem_uivo(_):
+    howl = rec("wolf_howl-2", 0, 4.3, semi=-3, fade=1.2)
+    chest = growl(rec("wolf_howl-2", 0, 4.3, semi=-15, hi=700, fade=1.0), 30, 0.5)[:len(howl)]
+    return room(mix((howl, 1.0), (chest, 0.45), (rec("roar-3", 0.3, 2.3, semi=-5, hi=900, fade=1.2), 0.3)), 0.5, 2.4, 2400)
+
+
+# Itens, amostras e menu.
+
+@sound(-20.0)
+def item(_):
+    """Arma ou chave encontrada."""
+    return room(mix((rec("handleSmallLeather", 0.04, semi=-2), 0.8), (rec("reload-4", 0, 0.25, semi=-6, hi=5000), 0.7, 0.1),
+                    (thump(0.3, 120, 62, 14), 0.7, 0.1), (pad(1.1, (110, 164.8), 600, 0.25, 0.7), 0.3, 0.1)), 0.2, 0.9, 2000)
+
+
+@sound(-24.5, 4)
+def amostra(i):
+    """Toca a cada ghoul finalizado: gole de sangue no frasco e a rolha. Curto e sem nota."""
+    return mix((rec(pick(("squish-3", "squish-5", "squish-4", "squish-1"), i), 0, 0.13, semi=-6, hi=3000), 0.8),
+               (rec("handleSmallLeather", 0.05, semi=-3), 0.35, 0.05),
+               (thump(0.07, 330, 190, 60), 0.5, 0.17 + 0.01 * i), (rec("impactWood_light_001", semi=-3, hi=2500), 0.35, 0.17 + 0.01 * i))
+
+
+@sound(-18.0)
+def melhoria(_):
+    """Ponto comprado: o coração bate duas vezes e a força sobe."""
+    return room(mix((thump(0.35, 95, 48, 12), 1.0), (thump(0.4, 85, 42, 10), 0.8, 0.2), (rec("impactSoft_heavy_000"), 0.4),
+                    (rec("breath-2", semi=-8, hi=2200), 0.3, 0.3), (pad(2.0, (110, 164.8, 220, 277.2), 1100, 0.7, 1.1), 1.0, 0.1)),
+                0.4, 1.8, 2200)
+
+
+@sound(-18.0)
+def amostras_recuperadas(_):
+    """As amostras voltam: sopro que cresce e fecha com o peso dos frascos."""
+    back = rec("whoosh-1", 0, 1.3, semi=-10, hi=3500)[::-1][-int(0.9 * SR):]
+    back[:4410] *= np.linspace(0, 1, 4410)
+    return room(mix((back, 0.8), (rec("squish-4", 0, 0.12, semi=-7, hi=3000), 0.5, 0.84), (rec("handleSmallLeather", 0.04, semi=-3), 0.5, 0.86),
+                    (thump(0.4, 110, 52, 11), 1.0, 0.86), (pad(1.7, (110, 164.8, 220), 800, 0.8, 0.9), 0.6, 0.15)), 0.3, 1.4, 2200)
+
+
+@sound(-27.0, 2)
+def menu_mover(i):
+    return rec("bookFlip3", 0, 0.1, semi=-4 - i, hi=5000, fade=0.05)
+
+
+@sound(-20.0)
+def menu_confirmar(_):
+    return room(mix((rec("bookPlace1", 0.02, semi=-3), 0.8), (rec("metalLatch", 0.02, 0.2, semi=-7, hi=5000), 0.5, 0.02),
+                    (thump(0.4, 110, 50, 10), 0.9)), 0.25, 1.2, 1800)
+
+
+@sound(-23.0)
+def menu_voltar(_):
+    return room(mix((rec("bookClose", 0.01, semi=-3), 1.0), (rec("cloth2", 0.03, semi=-3), 0.3)), 0.12, 0.6, 1800)
+
+
+# --- Ambientes, em estéreo e sem emenda ---
+
+def around(make, d):
+    """Dois canais independentes; o fim se funde com o começo."""
+    channels = []
+    extra = int(2 * SR)
+    for _ in range(2):
+        x = make(d + 2)
+        fade = np.sin(np.linspace(0, np.pi / 2, extra))
+        x[:extra] = x[:extra] * fade + x[-extra:] * fade[::-1]
+        channels.append(x[:-extra])
+    return np.stack(channels, 1)
+
+
+def stretch(name, d, semi, lo, hi, start=0.0, end=None):
+    """Cobre `d` segundos com trechos sorteados da gravação, fundidos uns nos outros: sem ritmo que se repita."""
+    src = rec(name, start, end, semi, lo, hi, fade=0.001)
+    src /= np.sqrt((src ** 2).mean())
+    piece = min(int(len(src) * 0.8), int(5 * SR))
+    window = np.sin(np.linspace(0, np.pi, piece))
+    out = np.zeros(int(d * SR) + piece)
+    for at in range(-piece // 2, int(d * SR), piece // 2):
+        i = rng.integers(0, len(src) - piece + 1)
+        cut = src[i:i + piece] * window
+        a = max(at, 0)
+        out[a:at + piece] += cut[a - at:]
+    return out[:int(d * SR)]
+
+
+def drift(d, low, every):
+    """Volume que passeia devagar entre `low` e 1."""
+    n = int(d / every) + 3
+    x = np.interp(t(d), np.arange(n) * every, rng.uniform(low, 1, n))
+    return sosfiltfilt(butter(1, 1 / every, "lp", fs=SR, output="sos"), x)
+
+
+def wind(d, lo, hi):
+    """Vento sem assobio."""
+    x = band(white(d), lo, hi)
+    return x / x.std()
+
+
+def rio_noite(d):
+    return (stretch("water_flow-2", d, -6, 60, 1400) * drift(d, 0.6, 3) + 0.5 * stretch("water_flow-3", d, -9, 50, 500)
+            + 0.5 * wind(d, 120, 420) * drift(d, 0.1, 4))
+
+
+def cidade_noite(d):
+    return (wind(d, 90, 380) * drift(d, 0.25, 4) + 0.45 * wind(d, 400, 1100) * drift(d, 0, 3) ** 2
+            + 0.1 * stretch("leaves-4", d, -7, 300, 4000) * drift(d, 0, 3) ** 2)
+
+
+def hospital_noite(d):
+    # Interior fechado: zumbido grave do prédio e o vento abafado lá fora.
+    return wind(d, 45, 150) * drift(d, 0.6, 5) + 0.45 * wind(d, 180, 420) * drift(d, 0.05, 4) ** 2 + 0.04 * wind(d, 900, 2600)
+
+
+def fogueira(d):
+    return (stretch("campfire-1", d, 0, 70, 6000) + 0.8 * stretch("campfire-2", d, 1, 200, 9000)
+            + 0.5 * stretch("campfire-3", d, 2, 400, 9000))
+
+
+LOOPS = {"rio_noite": (-18.0, 24, rio_noite), "cidade_noite": (-18.0, 32, cidade_noite),
+         "hospital_noite": (-21.0, 32, hospital_noite), "fogueira": (-23.0, 20, fogueira)}
+
+
+def write_loop(name):
+    target, d, make = LOOPS[name]
+    x = around(make, d)
+    if name == "fogueira":  # tem posição no mundo: um canal só
+        x = x[:, :1]
+    x = np.stack([level(channel, target) for channel in x.T], 1)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", str(x.shape[1]), "-i", "-",
+                    "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
+                    str(OUT / f"{name}.ogg")], input=x.astype("<f4").tobytes(), check=True)
+
+
+def main(names):
     global rng
-    rng = np.random.default_rng(3)
-    body = [(210, 90, 1), (480, 140, .9), (980, 220, .4)]
-    save("lobisomem_rosnado", voice(0.8, 48, 70, 0.28, body) * bump(0.8, 0.38, 0.28), 0.75)
-    save("lobisomem_grito", voice(0.95, 95, 190, 0.2, [(380, 150, 1), (900, 260, .8), (1900, 400, .4)]) * bump(0.95, 0.42, 0.3), 0.8)
-    save("lobisomem_ferido", voice(0.6, 210, 95, 0.16, [(420, 160, 1), (1050, 260, .7)]) * decay(0.6, 5, 0.02), 0.75)
-    d = 3.0
-    pitch = np.interp(t(d), [0, .5, .9, 1.9, 2.6, d], [130, 190, 372, 392, 300, 210])
-    pitch = pitch * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t(d)) * (t(d) > 1))
-    phase = np.cumsum(pitch) / SR * 2 * np.pi
-    howl = sum(a * np.sin(phase * k) for k, a in ((1, 1), (2, .55), (3, .3), (4, .12))) + 0.12 * noise(d, 400, 1800)
-    swell = np.interp(t(d), [0, .35, .8, 1.1, 2.1, d], [0, .25, .7, 1, .8, 0])
-    dry = howl * swell
-    for delay, a in ((.11, .35), (.23, .25), (.41, .18)):
-        i = int(delay * SR)
-        dry[i:] += a * dry[:-i]
-    save("lobisomem_uivo", dry, 0.85)
-    # Ar parado, goteiras e um rangido ao longe.
-    air = noise(16, 60, 210) * (1 + 0.3 * np.sin(2 * np.pi * t(16) / 16)) * 0.5
-    for at in (1.3, 3.9, 5.2, 8.1, 9.6, 12.4, 13.9):
-        drop = np.sin(sweep(0.25, rng.uniform(900, 1300), rng.uniform(1700, 2300))) * decay(0.25, 28)
-        for delay, a in ((0, .22), (.13, .1), (.29, .05)):
-            i = int((at + delay) * SR)
-            air[i:i + len(drop)] += a * drop
-    creak = voice(1.4, 95, 140, 0.05, [(520, 120, 1), (1300, 200, .5)]) * bump(1.4, 0.7, 0.3)
-    i = int(10.6 * SR)
-    air[i:i + len(creak)] += 0.13 * creak
-    save("hospital_noite", air, 0.5, loop=True)
+    for name in names or [*SOUNDS, *LOOPS]:
+        # Sorteio próprio de cada som: refazer um não muda os outros.
+        rng = np.random.default_rng(zlib.crc32(name.encode()))
+        if name in LOOPS:
+            write_loop(name)
+            continue
+        target, count, make = SOUNDS[name]
+        for i in range(count):
+            write(OUT / (f"{name}_{i + 1}.wav" if i else f"{name}.wav"), finish(make(i), target))
 
 
 if __name__ == "__main__":
-    main()
-    hospital()
+    main(sys.argv[1:])

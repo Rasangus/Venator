@@ -35,6 +35,10 @@ func _ready() -> void:
 	hud.camera = camera_rig.camera
 	if world is Arena or world is Stage:
 		world.hud = hud
+	var pause := PauseMenu.new()
+	pause.name = "Pause"
+	pause.main = self
+	add_child(pause)
 
 
 func _update_resolution() -> void:

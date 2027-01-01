@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 func _on_revolver() -> void:
 	player.guns_found.append("revolver")
 	player.equip_gun("revolver")
-	Sfx.play(player, "recarga_pronta")
+	Sfx.play(player, "item")
 	notice("Revólver", "Seis tiros antes de recarregar", "revolver")
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT]], 15.0)
 	_ambush.wake()
@@ -58,7 +58,7 @@ func _on_revolver() -> void:
 func _on_key() -> void:
 	has_key = true
 	_court_gate.label = "Abrir com a chave"
-	Sfx.play(player, "recarga_acerto")
+	Sfx.play(player, "item")
 	notice("Chave do pátio", "Abre o portão do corredor", "chave")
 
 

@@ -21,12 +21,14 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Trocar de arma de fogo | X |
 | Curar | C |
 | Cravar a estaca em ghoul caído ou ajoelhado; usar fogueira e itens | E |
+| No painel de melhorias da fogueira: escolher, melhorar, sair | W/S ou mouse, E ou clique, Espaço |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
+| Pausar (opções, controles, menu principal) | Esc |
 | Esconder os controles | F1 |
 | Ir direto para a ponte, a cidade ou o hospital (teste) | F2, F3, F4 |
 
-F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
+F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
@@ -39,7 +41,8 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora.
 - Para matar Matteo por código, use `player.die()`; com `die("fall")`, ele se debate na queda e a câmera para.
 - Ghouls mortos com a estaca ficam no chão até Matteo descansar ou renascer (`Encounter.reset`).
-- `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
+- `tools/gerar_sons.py`: monta os efeitos sonoros a partir das gravações de `tools/fontes_sons/` (precisa de ffmpeg, numpy e scipy). `python3 tools/gerar_sons.py passo` refaz só um.
+- `scripts/sfx.gd`: efeitos. `Sfx.play(nó, "acerto")` sorteia entre `acerto.wav`, `acerto_2.wav`...; tudo sai no canal `Efeitos`. Ambientes são `.ogg` e não têm notas nem pingos.
 - `scripts/music.gd`: música. `Music.play("lobisomem")` troca a faixa com fusão; o volume de cada uma fica em `TRACKS`. Cada fase escolhe a sua em `music`, no nó raiz.
 - `tools/gerar_musicas.py`: recria as faixas de `music/`. O que instalar está no começo do arquivo.
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
@@ -55,7 +58,8 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `scenes/hospital_world.tscn`: hospital. `scripts/hospital.gd` tem o revólver, a chave, o atalho e a luta com o chefe. `tools/gerar_hospital.py` monta o mapa a partir dos cômodos em `OPEN` e sobrescreve edições manuais. Paredes ao sul e ao leste de um cômodo se abrem enquanto Matteo está nele (`opens_for`, em `scripts/building.gd`).
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
-- `scripts/progress.gd`: armadura, armas e curas que passam de uma fase para a outra.
+- `scripts/progress.gd`: armadura, armas, curas, amostras e pontos que passam de uma fase para a outra.
+- Melhorias: `SKILLS` e `SKILL_COST`, em `scripts/player.gd`, têm as habilidades, quanto cada ponto soma e o custo. `samples`, em cada inimigo, diz quantas amostras ele rende ao morrer de vez (o lobisomem, cinco). O painel da fogueira é `scripts/upgrade_panel.gd`; as amostras deixadas ao morrer ficam em `Stage.lost_samples`.
 - `scripts/barrier.gd`: passagem fechada. `one_way` só abre pelo lado +Z; `blocker` é o portão ou as tábuas.
 - Os ghouls contornam prédios por um mapa de caminhos feito ao abrir a fase (`Stage._bake_paths`). Longe demais, desistem e voltam ao lugar.
 - `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
@@ -63,6 +67,12 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - Texto na tela: `enter_zone()` mostra o nome grande e é só para zona nova; `notice()` é o aviso pequeno de itens e acontecimentos, com ícones em `Hud.ICONS`.
 - Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
+
+## Menu, pausa e jogo salvo
+- `scenes/menu_world.tscn`: o cenário do menu. `scripts/main_menu.gd` tem o título e as opções.
+- `scripts/menu_list.gd`: a lista usada no menu e na pausa, com as páginas Opções e Controles. `scripts/pause_menu.gd` não abre enquanto `Stage.busy` for verdadeiro.
+- `scripts/settings.gd`: volumes e tela cheia, em `user://opcoes.cfg`. O volume "Efeitos" só aparece se existir um canal de áudio com esse nome.
+- Chegar a uma fase nova salva em `user://progresso.save` (`Progress.advance`); "Continuar" recomeça do início dela. O que `Progress.keep` guarda vai inteiro para o arquivo. Fase nova: acrescente em `Progress.PHASES`.
 
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
@@ -81,9 +91,11 @@ godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
