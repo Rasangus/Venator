@@ -76,15 +76,19 @@ func _test_path() -> void:
 	_check(player.global_position.z > -131.0, "portão fechado segura Matteo (z %.1f)" % player.global_position.z)
 	await _teleport(Vector3(2.8, 0.1, -89))
 	await _walk_to(Vector3(-4, 0, -89), 120)
-	_check(player.state == Player.State.DEAD and player.global_position.y < -4.0 and not player.visible, "cair no buraco mata Matteo no rio")
-	await _wait(260)
-	_check(player.state != Player.State.DEAD and player.visible and player.health == player.max_health
+	_check(player.state == Player.State.DEAD and player.global_position.y < -4.0 and not player.model.visible, "cair no buraco mata Matteo no rio")
+	await _wait(420)
+	_check(player.state != Player.State.DEAD and player.model.visible and player.health == player.max_health
 		and player.global_position.distance_to(player.spawn_point) < 1.0, "volta ao ponto de descanso depois da queda")
 	await _teleport(Vector3(0, 0.1, 2))
 	for encounter in held:
 		encounter.process_mode = Node.PROCESS_MODE_INHERIT
 	stage._reset_encounters()
 	await _wait(3)
+	var lost: Ghoul = stage.get_node("Encontros/Alvo").ghouls[0]
+	lost.global_position = Vector3(-3, -5.5, -89)
+	await _wait(90)
+	_check(not lost.visible and stage.get_node("Encontros/Alvo").ghouls.is_empty(), "ghoul que cai no rio conta como vencido")
 
 
 func _test_progress() -> void:
@@ -185,8 +189,13 @@ func _take_shots() -> void:
 	await _shot("portao", Vector3(0, 0.1, -123), 20)
 	stage.get_node("PortaoCidade").open()
 	await _shot("saida", Vector3(0, 0.1, -128), 160)
-	await _shot("queda", Vector3(-3, -3.5, -89), 1)
-	await _shot("respingo", Vector3(-3, -4.6, -89), 45)
+	await _shot("queda", Vector3(-3, 0.1, -88), 26)
+	await _shot("respingo", Vector3(-3, -4.6, -89), 40)
+	await _wait(500)
+	player.health = 1.0
+	await _teleport(Vector3(0, 0.1, -38))
+	player.die()
+	await _shot("morto", Vector3(0, 0.1, -38), 110)
 
 
 func _shot(name: String, at: Vector3, frames: int) -> void:

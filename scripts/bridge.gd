@@ -77,17 +77,16 @@ func _teach_by_events() -> void:
 func _watch_falls(delta: float) -> void:
 	if player.global_position.y < FALL_Y and player.state != Player.State.DEAD:
 		player.die("fall")
-		# A câmera fica na beira; quem desce é Matteo.
-		player.camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
 	if player.global_position.y < WATER_Y and not _sunk:
 		_sunk = true
 		_splash(player.global_position)
-		player.hide()
+		player.model.hide()
 		player.set_physics_process(false)
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		if ghoul.global_position.y < WATER_Y:
 			_splash(ghoul.global_position)
 			ghoul.stake()
+			ghoul.hide()
 	if _splash_age >= 0.0:
 		_splash_age += delta
 		_river.set_shader_parameter("splash", Vector3(_splash_at.x, _splash_at.z, _splash_age if _splash_age < 3.0 else -1.0))
@@ -109,9 +108,7 @@ func _splash(at: Vector3) -> void:
 func _reset_encounters() -> void:
 	if _sunk:
 		_sunk = false
-		player.show()
 		player.set_physics_process(true)
-		player.camera_rig.process_mode = Node.PROCESS_MODE_INHERIT
 	super()
 
 
