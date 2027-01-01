@@ -1,6 +1,6 @@
 # Venator
 
-Soulslike 3D lowpoly com filtro de pixel art, em Praga no século 19. Feito em Godot 4.8 (GDScript).
+Soulslike isométrico 3D lowpoly com filtro de pixel art, em Praga no século 19. Feito em Godot 4.8 (GDScript).
 
 ## Rodar
 Abra `project.godot` na Godot 4.8 e aperte F5.
@@ -9,13 +9,13 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 |---|---|
 | Andar | WASD |
 | Correr | Shift |
-| Câmera | Mouse |
-| Soltar o mouse | Esc (clique para voltar) |
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
 - `scenes/player.tscn`: velocidades no nó `Player`.
-- `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel; `dither_strength` fica no material de `Screen`.
+- `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
+- `scenes/camera_rig.tscn`: `texel` aproxima ou afasta a câmera; o contorno fica no material de `Outline`.
+- Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
 - `art/palette.png`: as cores permitidas na imagem, um pixel por cor.
 
 ## Teste e build

@@ -2,7 +2,7 @@ shader_type canvas_item;
 // Reduz a imagem às cores de art/palette.png, com dithering 4x4.
 
 uniform sampler2D palette : filter_nearest, repeat_disable;
-uniform float dither_strength : hint_range(0.0, 0.3) = 0.045;
+uniform float dither_strength : hint_range(0.0, 0.3) = 0.0;
 uniform bool enabled = true;
 
 const float BAYER[16] = {

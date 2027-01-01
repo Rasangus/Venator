@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_wysfd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wysfd")
+shader_parameter/albedo = Color(0.6627451, 0.7058824, 0.7411765, 1)
+shader_parameter/emission = null
+shader_parameter/emission_strength = null
+shader_parameter/building = true
+shader_parameter/cut_height = null
+shader_parameter/reveal_radius = null

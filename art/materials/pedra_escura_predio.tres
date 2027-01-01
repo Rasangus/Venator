@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_hoed7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_hoed7")
+shader_parameter/albedo = Color(0.27058825, 0.29411766, 0.36078432, 1)
+shader_parameter/emission = null
+shader_parameter/emission_strength = null
+shader_parameter/building = true
+shader_parameter/cut_height = null
+shader_parameter/reveal_radius = null
