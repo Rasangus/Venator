@@ -50,8 +50,8 @@ const ICONS := {
 		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
 	],
 	"chapeu": [
-		"....kkkk....", "...kkkkkk...", "...kkkkkk...", "...rrrrrr...", "kkkkkkkkkkkk", ".kkkkkkkkkk.",
-		"............", "..rrrrrrrr..", "..rrrrrrrr..", "...rrrrrr...", "....rrrr....", ".....rr.....",
+		"....kkkk....", "...kkkkkk...", "...kkkkkk...", "...kkkkkk...", "kkkkkkkkkkkk", ".kkkkkkkkkk.",
+		"............", "..kkkkkkkk..", "..kkkkkkkk..", "...kkkkkk...", "....kkkk....", ".....kk.....",
 	],
 	"claymore": [
 		"..........ss", ".........sss", "........sss.", ".......sss..", "......sss...", ".....sss....",

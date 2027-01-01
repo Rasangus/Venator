@@ -125,7 +125,7 @@ def spring_skirt(prefix, amount):
 # ---------- Matteo ----------
 
 def matteo():
-    COAT, TRIM, LINING = "08090e", "2b303c", "4a1a22"
+    COAT, TRIM, LINING = "1b1d25", "08090e", "4a1a22"
     VEST, SHIRT, LEATHER, BELT = "5a3222", "26232c", "42312a", "6b4528"
     BRASS, SKIN, SHADE, HAIR = "b48a45", "c99a7e", "9c735d", "35241e"
     COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "2c2a33", "40322b", "1b171b", "c01820"
@@ -255,7 +255,7 @@ def matteo():
         shirt.box((s * .195, .02, 1.075), (.055, .11, .035), "Hips", BELT)
     shirt.box((.0, -.138, 1.34), (.05, .025, .42), "Chest", BELT, rot=(-4, 28, 0))
     # reforço: chapéu de aba larga e bandana no rosto, abaixo dos óculos
-    HAT, HAT_L, BAND, CLOTH, CLOTH_D = "08090e", "2b303c", "7c2430", "8e2a33", "5e1a24"
+    HAT, HAT_L, BAND, CLOTH, CLOTH_D = "1b1d25", "08090e", "08090e", "0b0c12", "06070a"
     plus.tube([((0, .008, 1.8), .102, .118, "Head", BAND), ((0, .01, 1.838), .104, .12, "Head", HAT), ((0, .014, 1.93), .092, .106, "Head", HAT_L),
                ((0, .016, 1.948), .07, .084, "Head", HAT_L)], n=10)
     brim = []
