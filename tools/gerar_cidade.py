@@ -546,12 +546,13 @@ def furnish(s):
     s.nodes[-1] = "\n".join(l for l in s.nodes[-1].split("\n") if not l.startswith("transform"))
 
 
-prop_hospital()
-prop_clock_tower()
-prop_small()
-prop_items()
-s, free, used = city()
-s.save("cidade_world")
-(ROOT / "scenes/cidade.tscn").write_text((ROOT / "scenes/ponte.tscn").read_text().replace("ponte_world", "cidade_world").replace('"Ponte"', '"Cidade"'))
-for z in range(-144, 13, 2):
-    print(f"{z:5}", "".join("." if (x, z) in free else "#" if (x, z) in used else " " for x in range(-50, 68)))
+if __name__ == "__main__":
+    prop_hospital()
+    prop_clock_tower()
+    prop_small()
+    prop_items()
+    s, free, used = city()
+    s.save("cidade_world")
+    (ROOT / "scenes/cidade.tscn").write_text((ROOT / "scenes/ponte.tscn").read_text().replace("ponte_world", "cidade_world").replace('"Ponte"', '"Cidade"'))
+    for z in range(-144, 13, 2):
+        print(f"{z:5}", "".join("." if (x, z) in free else "#" if (x, z) in used else " " for x in range(-50, 68)))

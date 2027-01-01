@@ -6,6 +6,8 @@ extends StaticBody3D
 ## Até onde, para os lados da tela, a vista em volta do jogador fica livre.
 @export var side_reach := 9.0
 @export var open_time := 0.3
+## Interiores: com o jogador em um destes cômodos (X e Z), esta parede fica sempre aberta.
+@export var opens_for: Array[Rect2] = []
 
 var _bounds := AABB()
 var _meshes: Array[MeshInstance3D] = []
@@ -33,13 +35,17 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if camera == null or player == null:
 		return
-	var goal := 1.0 if _hides(player.global_position + Vector3.UP, camera.global_basis) else 0.0
+	var goal := 1.0 if _faces_room(player.global_position) or _hides(player.global_position + Vector3.UP, camera.global_basis) else 0.0
 	if _open == goal:
 		return
 	_open = move_toward(_open, goal, delta / open_time)
 	var height := lerpf(_bounds.end.y + 1.0, cut_height, _open)
 	for mesh in _meshes:
 		mesh.set_instance_shader_parameter("visible_height", height)
+
+
+func _faces_room(point: Vector3) -> bool:
+	return opens_for.any(func(room: Rect2) -> bool: return room.has_point(Vector2(point.x, point.z)))
 
 
 func _hides(point: Vector3, camera_axes: Basis) -> bool:

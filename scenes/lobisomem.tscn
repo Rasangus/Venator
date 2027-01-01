@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/werewolf.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/lobisomem_luta.tscn" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.55
+height = 2.2
+
+[node name="Lobisomem" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 1200.0
+run_speed = 6.4
+circle_speed = 2.6
+circle_distance = 4.6
+attack_pause = Vector2(0.45, 1.1)
+max_attackers = 9
+stun_limit = 170.0
+max_posture = 260.0
+posture_regen = 10.0
+broken_time = 3.6
+parry_posture = 75.0
+wake_sound = "lobisomem_uivo"
+hurt_sound = "lobisomem_ferido"
+small_bars = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("corpo")
+
+[node name="Model" parent="." instance=ExtResource("2")]

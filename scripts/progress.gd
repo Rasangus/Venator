@@ -3,6 +3,7 @@ class_name Progress
 
 const BRIDGE := "res://scenes/ponte.tscn"
 const CITY := "res://scenes/cidade.tscn"
+const HOSPITAL := "res://scenes/hospital.tscn"
 
 static var _kept := {}
 

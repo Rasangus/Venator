@@ -105,8 +105,14 @@ func _test_route() -> void:
 	stage.get_node("Encontros/Hospital").process_mode = Node.PROCESS_MODE_INHERIT
 	await _defeat(stage.get_node("Encontros/Hospital"))
 	await _press("stake")
-	await _wait(60)
-	_check(stage.finished and main.hud.current_notice().begins_with("Fim da cidade"), "entrar no hospital encerra a fase")
+	for i in 120:
+		await physics_frame
+		if current_scene:
+			break
+	_check(current_scene and current_scene.name == "Hospital", "a porta leva ao hospital")
+	var hospital: Stage = current_scene.get_node("WorldView/World")
+	_check("bacamarte" in hospital.player.guns_found and "machado" in hospital.player.melee_found, "as armas vão junto")
+	Progress.clear()
 
 
 func _test_state() -> void:
