@@ -12,11 +12,6 @@ func _ready() -> void:
 	super()
 
 
-## 0 = sem sobretudo, 1 = sobretudo, 2 = sobretudo reforçado.
-func set_armor(level: int) -> void:
-	body.set_armor(level)
-
-
 func play(clip: Array, hold := false) -> void:
 	super(clip, hold)
 	flask.visible = clip == PlayerMoves.CLIPS["heal"]
