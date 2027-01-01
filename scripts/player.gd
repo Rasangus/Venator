@@ -11,7 +11,7 @@ const ARMORS: Array[Dictionary] = [
 	{"name": "Sobretudo reforçado", "damage": 0.6},
 ]
 
-enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD }
+enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE }
 
 @export var camera_rig: CameraRig
 
@@ -50,6 +50,10 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD 
 @export var dodge_speed := 9.5
 ## Intervalo em que o aparar funciona.
 @export var parry_window := Vector2(0.0, 0.34)
+## Depois de um aparar que não pegou nada, tempo até poder tentar outro. Acertar libera na hora.
+@export var parry_rest := 1.05
+## Apertar antes da hora empurra a próxima tentativa para pelo menos isto adiante.
+@export var parry_spam_rest := 0.4
 
 @export_group("Cura")
 @export var max_heals := 3
@@ -58,6 +62,11 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD 
 const DODGE_TIME := 0.44
 const PARRY_TIME := 0.46
 const HEAL_TIME := 1.1
+## Joelhos no chão: a arma cai da mão.
+const DROP_TIME := 0.95
+## Fim da queda; só então o texto cobre o corpo.
+const DEATH_TIME := 2.0
+const WAKE_TIME := 1.75
 const HEAL_MOMENT := 0.7
 const HURT_TIME := 0.42
 const STAKE_TIME := 1.0
@@ -101,6 +110,8 @@ var _buffer := ""
 var _buffer_time := 0.0
 var _stake_target: Ghoul
 var _done := false
+var _parry_wait := 0.0
+var _dropped_weapon: Node3D
 var _guns := {}
 var _gun_model: Node3D
 
@@ -135,6 +146,7 @@ func _physics_process(delta: float) -> void:
 		return
 	state_time += delta
 	_invulnerable = maxf(0.0, _invulnerable - delta)
+	_parry_wait = maxf(0.0, _parry_wait - delta)
 	_update_stamina(delta)
 	_update_lock()
 	if _can_act() or (_buffer == "dodge" and _can_dodge_out()):
@@ -148,17 +160,19 @@ func _physics_process(delta: float) -> void:
 		State.HEAL: _process_heal(delta)
 		State.HURT: _process_still(HURT_TIME, delta)
 		State.STAKE: _process_stake(delta)
-		State.DEAD: _move_body(Vector3.ZERO, acceleration, delta)
+		State.DEAD: _process_dead(delta)
 		State.SHOOT: _process_shoot(delta)
 		State.RELOAD: _process_reload(delta)
+		State.WAKE: _process_still(WAKE_TIME, delta)
 
 	_animate(delta)
 	trail.sample()
-	if global_position.y < -20.0:
+	if global_position.y < -20.0 and state != State.DEAD:
 		respawn()
 
 
-func respawn() -> void:
+## Volta ao ponto de descanso. Com `animated`, começa ajoelhado e se levanta.
+func respawn(animated := true) -> void:
 	global_position = spawn_point
 	velocity = Vector3.ZERO
 	_knockback = Vector3.ZERO
@@ -168,10 +182,19 @@ func respawn() -> void:
 	_buffer = ""
 	for owned: Gun in _guns.values():
 		owned.refill()
+	_parry_wait = 0.0
+	model.show()
 	_set_lock(null)
-	_enter(State.MOVE)
+	if is_instance_valid(_dropped_weapon):
+		_dropped_weapon.queue_free()
 	model.rotation.y = 0.0
+	if animated:
+		_enter(State.WAKE, "wake")
+		Fx.burst(get_parent(), global_position + Vector3.UP * 0.2, Fx.SPARK, 18, 1.6, Vector3.UP, 0.06, 1.6)
+	else:
+		_enter(State.MOVE)
 	reset_physics_interpolation()
+	camera_rig.hold = false
 	camera_rig.snap_to_target()
 
 
@@ -187,7 +210,11 @@ func _read_commands(delta: float) -> void:
 	if Input.is_action_just_pressed("attack"):
 		_remember("heavy" if Input.is_action_pressed("sprint") else "light")
 	if Input.is_action_just_pressed("parry"):
-		_remember("parry")
+		if _parry_wait > 0.0:
+			_parry_wait = maxf(_parry_wait, parry_spam_rest)
+			Sfx.play(self, "sem_folego", -10.0)
+		else:
+			_remember("parry")
 	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun"]:
 		if Input.is_action_just_pressed(command):
 			_remember(command)
@@ -208,6 +235,7 @@ func _can_act() -> bool:
 		State.DODGE: return state_time >= 0.34
 		State.PARRY: return state_time >= 0.34 or _done
 		State.HURT: return state_time >= 0.3
+		State.WAKE: return state_time >= 1.35
 	return false
 
 
@@ -229,6 +257,7 @@ func _run_buffer() -> void:
 			_start_dodge()
 		"parry":
 			if _spend(parry_cost):
+				_parry_wait = parry_rest
 				_enter(State.PARRY, "parry")
 				face(_aim())
 				Sfx.play(self, "aparar_gesto")
@@ -410,6 +439,8 @@ func _process_stake(delta: float) -> void:
 		_done = true
 		if is_instance_valid(_stake_target):
 			_stake_target.stake()
+			# Fica cravada no corpo.
+			model.stake.visible = false
 		freeze(0.16)
 		camera_rig.shake(0.7)
 	if state_time >= STAKE_TIME:
@@ -559,7 +590,7 @@ func _finish_stage(sound: String) -> void:
 # --- Golpes recebidos ---
 
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
-	if state in [State.DEAD, State.STAKE] or _invulnerable > 0.0:
+	if state in [State.DEAD, State.STAKE, State.WAKE] or _invulnerable > 0.0:
 		return HitResult.EVADED
 	if state == State.DODGE and state_time >= dodge_invulnerable.x and state_time <= dodge_invulnerable.y:
 		return HitResult.EVADED
@@ -568,6 +599,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 			and state_time >= parry_window.x and state_time <= parry_window.y \
 			and rad_to_deg(facing().angle_to(toward)) < 90.0:
 		_done = true
+		_parry_wait = 0.0
 		stamina = minf(max_stamina, stamina + 25.0)
 		_invulnerable = 0.25
 		freeze(0.12)
@@ -586,12 +618,55 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	Sfx.play(self, "matteo_ferido")
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD, 12, 3.5, -toward.normalized() + Vector3.UP)
 	if health <= 0.0:
-		_enter(State.DEAD, "death")
-		_set_lock(null)
-		died.emit()
+		die()
 	else:
 		_enter(State.HURT, "hurt")
 	return HitResult.HIT
+
+
+## Mata Matteo na hora. `how` é o clipe: "death" cai de joelhos; "fall" se debate na queda,
+## com a câmera parada na beira.
+func die(how := "death") -> void:
+	if state == State.DEAD:
+		return
+	health = 0.0
+	_buffer = ""
+	_set_lock(null)
+	_enter(State.DEAD, how)
+	if how == "fall":
+		camera_rig.hold = true
+		Sfx.play(self, "matteo_ferido")
+	died.emit()
+
+
+## Caindo em um buraco, e não abatido.
+func is_falling_to_death() -> bool:
+	return state == State.DEAD and camera_rig.hold
+
+
+func _process_dead(delta: float) -> void:
+	_move_body(Vector3.ZERO, acceleration, delta)
+	if state_time >= DROP_TIME and not _done and not is_falling_to_death():
+		_done = true
+		_drop_weapon()
+		Sfx.play(self, "queda", -4.0)
+
+
+## A arma escapa da mão e fica deitada no chão até Matteo renascer.
+func _drop_weapon() -> void:
+	_dropped_weapon = weapon.scene.instantiate()
+	get_parent().add_child(_dropped_weapon)
+	var held: Node3D = _melee_mount.get_child(-1)
+	_dropped_weapon.global_transform = held.global_transform
+	_dropped_weapon.reset_physics_interpolation()
+	_melee_mount.hide()
+	var along := facing().rotated(Vector3.UP, deg_to_rad(-65.0))
+	var size := held.global_basis.get_scale()
+	var lying := Transform3D(Basis(Vector3.UP, along, Vector3.UP.cross(along)).scaled_local(size),
+		global_position + facing() * 0.15 + along * 0.55 + Vector3.UP * 0.05)
+	var tween := _dropped_weapon.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(_dropped_weapon, "global_transform", lying, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(Sfx.play.bind(_dropped_weapon, "aparar_gesto"))
 
 
 func _show_armor() -> void:

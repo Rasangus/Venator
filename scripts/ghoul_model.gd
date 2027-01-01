@@ -1,7 +1,7 @@
 extends PoseAnimator
 ## Ghoul: a mandíbula abre nos ataques e na dor.
 
-const ROARS := ["swipe", "double", "leap", "parried", "down", "staked", "rise"]
+const ROARS := ["swipe", "double", "leap", "parried", "down", "staked", "staked_kneeling", "rise"]
 
 var _jaw := 12.0
 
