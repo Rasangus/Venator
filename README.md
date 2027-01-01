@@ -58,6 +58,7 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `ghoul_domestico_luta.tscn`, `lobisomem_luta.tscn` e `vampiro_luta.tscn` são os modelos prontos para lutar (nó `Model` de um `Fighter`). Ataques e clipes ficam em `domestico_moves.gd`, `lobisomem_moves.gd` e `vampiro_moves.gd`, no formato de `ghoul_moves.gd`. Na segunda fase do vampiro, esconda `Model/Sword`.
 - Andar e correr vêm de movimentos prontos em `art/animations/`. `scripts/gait.gd` escolhe e acerta o ritmo pela velocidade, e `scripts/foot_plant.gd` prende cada pé onde ele pisou. Para converter outro movimento, veja `art/animations/fonte/converter.py`.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.
+- Corpos caídos: seis moradores de Praga em `scenes/props/corpos/`, já na pose e sem esqueleto, gerados por `art/characters/fonte/corpos.py`. A origem fica no chão; `guarda.tscn` senta de costas para uma parede em Z = 0 e olha para Z-. O nó `Sangue` pode ser escondido.
 
 ## Teste e build
 ```
