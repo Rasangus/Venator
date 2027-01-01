@@ -6,26 +6,26 @@ const ATTACKS := {
 	"claws": {
 		"hits": [[0.52, 0.62], [0.9, 1.0], [1.42, 1.54]], "track": [[0.0, 0.42], [0.62, 0.8], [1.0, 1.28]],
 		"moves": [[0.42, 0.58, 7.0], [0.8, 0.96, 7.0], [1.28, 1.48, 9.0]], "total": 2.2,
-		"damage": 18.0, "reach": 2.9, "arc": 130.0, "push": 5.0, "parryable": true, "sound": "ghoul_rosnado",
+		"damage": 18.0, "reach": 2.9, "arc": 130.0, "push": 5.0, "parryable": true, "sound": "lobisomem_rosnado",
 	},
 	"swipe": {
 		"hits": [[0.56, 0.68]], "track": [[0.0, 0.44]], "moves": [[0.44, 0.62, 9.0]], "total": 1.15,
-		"damage": 24.0, "reach": 3.0, "arc": 150.0, "push": 8.0, "parryable": true, "sound": "ghoul_rosnado",
+		"damage": 24.0, "reach": 3.0, "arc": 150.0, "push": 8.0, "parryable": true, "sound": "lobisomem_rosnado",
 	},
 	# Salto longo, com as garras à frente.
 	"pounce": {
 		"hits": [[0.95, 1.3]], "track": [[0.0, 0.78]], "moves": [[0.82, 1.28, 17.0]], "total": 2.1,
-		"damage": 34.0, "reach": 1.9, "arc": 200.0, "push": 13.0, "parryable": false, "sound": "ghoul_grito",
+		"damage": 34.0, "reach": 1.9, "arc": 200.0, "push": 13.0, "parryable": false, "sound": "lobisomem_grito",
 	},
 	# Corre de quatro e termina com uma garra.
 	"charge": {
 		"hits": [[0.7, 1.45], [1.62, 1.76]], "track": [[0.0, 0.7]], "moves": [[0.62, 1.5, 12.5], [1.5, 1.7, 7.0]], "total": 2.5,
-		"damage": 26.0, "reach": 2.2, "arc": 120.0, "push": 12.0, "parryable": false, "sound": "ghoul_grito",
+		"damage": 26.0, "reach": 2.2, "arc": 120.0, "push": 12.0, "parryable": false, "sound": "lobisomem_grito",
 	},
 	# Impacto no chão, em volta dele inteiro.
 	"slam": {
 		"hits": [[1.0, 1.14]], "track": [[0.0, 0.7]], "moves": [[0.86, 1.0, 4.0]], "total": 2.0,
-		"damage": 38.0, "reach": 3.6, "arc": 360.0, "push": 14.0, "parryable": false, "sound": "ghoul_grito",
+		"damage": 38.0, "reach": 3.6, "arc": 360.0, "push": 14.0, "parryable": false, "sound": "lobisomem_grito",
 	},
 }
 
@@ -109,6 +109,14 @@ const CLIPS := {
 			"elbow_l": Vector3(50, 0, 0), "elbow_r": Vector3(50, 0, 0), "leg_l": Vector3(16, 0, -6), "knee_l": Vector3(-20, 0, 0), "leg_r": Vector3(8, 0, 6), "knee_r": Vector3(-20, 0, 0)}],
 		[2.0, "lin", {"torso": Vector3(28, 0, 0), "head": Vector3(56, 0, 0), "jaw": Vector3(-52, 0, 0)}],
 		[2.4, "io", {"torso": Vector3(-30, 0, 0), "head": Vector3(28, 0, 0), "jaw": Vector3(-10, 0, 0)}],
+	],
+	# Salto para trás, para sair de perto.
+	"hop": [
+		[0.12, "out", {"pos": Vector3(0, 0.35, 0), "torso": Vector3(-30, 0, 0), "head": Vector3(34, 0, 0), "jaw": Vector3(-44, 0, 0), "arm_l": Vector3(80, 0, -44), "arm_r": Vector3(80, 0, 44),
+			"leg_l": Vector3(40, 0, 0), "knee_l": Vector3(-50, 0, 0), "leg_r": Vector3(10, 0, 0), "knee_r": Vector3(-50, 0, 0)}],
+		[0.34, "in", {"pos": Vector3.ZERO, "torso": Vector3(-62, 0, 0), "head": Vector3(52, 0, 0), "arm_l": Vector3(60, 0, -16), "arm_r": Vector3(60, 0, 16),
+			"leg_l": Vector3(70, 0, 0), "knee_l": Vector3(-90, 0, 0), "leg_r": Vector3(30, 0, 0), "knee_r": Vector3(-88, 0, 0)}],
+		[0.45, "io", {"torso": Vector3(-50, 0, 0)}],
 	],
 	"flinch": [
 		[0.07, "out", {"torso": Vector3(4, 26, 0), "head": Vector3(34, 20, 0), "jaw": Vector3(-40, 0, 0), "arm_l": Vector3(20, 0, -46), "arm_r": Vector3(10, 0, 46)}],

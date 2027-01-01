@@ -6,9 +6,14 @@ extends Fighter
 ## Morto de vez. O corpo fica no chão.
 signal destroyed
 
-enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING }
+enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROAR }
 
 @export var target: Player
+## Som ao despertar o grupo (ver Encounter.wake).
+@export var wake_sound := "ghoul_grito"
+@export var hurt_sound := "ghoul_ferido"
+## Desenha as barras sob os pés. O chefe usa a barra grande.
+@export var small_bars := true
 
 @export_group("Comportamento")
 @export var run_speed := 5.8
@@ -96,10 +101,20 @@ func _physics_process(delta: float) -> void:
 		State.DOWN: _process_down(delta)
 		State.RISE: _process_rise(delta)
 		State.DYING: _process_dying(delta)
+		State.ROAR: _process_roar(delta)
 	_animate(delta)
 
 
 # --- Consultas ---
+
+## Golpes e clipes deste inimigo. Outras criaturas trocam pelos seus.
+func _attacks() -> Dictionary:
+	return GhoulMoves.ATTACKS
+
+
+func _clips() -> Dictionary:
+	return GhoulMoves.CLIPS
+
 
 ## Em pé e capaz de lutar.
 func is_active() -> bool:
@@ -123,11 +138,22 @@ func stake_point() -> Vector3:
 
 # --- Estados ---
 
+## Ajoelhado sobre a presa, até despertar.
+func feed() -> void:
+	model.play(_clips()["broken"], true)
+
+
+func wake() -> void:
+	ai_enabled = true
+	if state == State.CHASE:
+		model.stop()
+
+
 func _enter(next: State, clip := "") -> void:
 	state = next
 	state_time = 0.0
 	if clip:
-		model.play(GhoulMoves.CLIPS[clip])
+		model.play(_clips()[clip])
 	else:
 		model.stop()
 
@@ -165,7 +191,7 @@ func _process_chase(delta: float) -> void:
 
 func start_attack(new_attack: String) -> void:
 	attack_name = new_attack
-	_attack = GhoulMoves.ATTACKS[new_attack]
+	_attack = _attacks()[new_attack]
 	_hit_index = -1
 	_hit_done = false
 	_enter(State.ATTACK, new_attack)
@@ -263,6 +289,11 @@ func _process_rise(delta: float) -> void:
 		_enter(State.CHASE)
 
 
+## Só as criaturas que uivam ou gritam antes de lutar usam.
+func _process_roar(_delta: float) -> void:
+	_enter(State.CHASE)
+
+
 func _process_dying(delta: float) -> void:
 	_move_body(Vector3.ZERO, 30.0, delta)
 	# O corpo escurece, para não parecer que ainda vai se levantar.
@@ -311,7 +342,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		_flinches += 1
 		_flinch_memory = 6.0
 		_enter(State.FLINCH, "flinch")
-		Sfx.play(self, "ghoul_ferido")
+		Sfx.play(self, hurt_sound)
 	return HitResult.HIT
 
 

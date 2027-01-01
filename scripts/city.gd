@@ -35,12 +35,6 @@ func start() -> void:
 	_fade(0.0)
 
 
-func _physics_process(delta: float) -> void:
-	super(delta)
-	if finished and not busy and Input.is_action_just_pressed("stake"):
-		get_tree().change_scene_to_file(Progress.CITY)
-
-
 func _on_axe() -> void:
 	player.melee_found.append("machado")
 	player.equip_melee("machado")
@@ -100,21 +94,13 @@ func _on_shortcut(shortcut: Barrier) -> void:
 		_refuse("Não abre deste lado")
 
 
-func _refuse(reason: String) -> void:
-	Sfx.play(player, "clique_vazio")
-	if hud and hud.current_notice() != reason:
-		notice(reason, "", "", 2.0)
-
-
 func _finish() -> void:
 	if not _guards.ghouls.is_empty():
 		_refuse("Ainda há ghouls no pátio")
 		return
 	finished = true
 	busy = true
-	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
-	hud.clear_messages()
-	notice("Fim da cidade por enquanto", "E recomeça", "", INF)
-	busy = false
+	Progress.keep(player)
+	get_tree().change_scene_to_file(Progress.HOSPITAL)

@@ -164,6 +164,13 @@ func notice(text: String, detail := "", icon := "", time := 3.5) -> void:
 		hud.show_notice(text, detail, icon, time)
 
 
+## Som seco e o motivo de algo não funcionar.
+func _refuse(reason: String) -> void:
+	Sfx.play(player, "clique_vazio")
+	if hud and hud.current_notice() != reason:
+		notice(reason, "", "", 2.0)
+
+
 ## Mostra uma dica. Cada linha é [tecla, texto, Callable que diz se já foi feito]; a dica some
 ## quando todas forem feitas ou depois de `time` segundos.
 func hint(lines: Array, time := 18.0) -> void:

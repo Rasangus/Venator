@@ -152,4 +152,38 @@ def chime_low():
     return sum(np.sin(2 * np.pi * f * t(0.9)) * decay(0.9, 4, 0.05) for f in (196, 294)) / 2
 
 
-main()
+def hospital():
+    """Lobisomem e o interior do hospital. Sorteio próprio, para não mudar os outros sons."""
+    global rng
+    rng = np.random.default_rng(3)
+    body = [(210, 90, 1), (480, 140, .9), (980, 220, .4)]
+    save("lobisomem_rosnado", voice(0.8, 48, 70, 0.28, body) * bump(0.8, 0.38, 0.28), 0.75)
+    save("lobisomem_grito", voice(0.95, 95, 190, 0.2, [(380, 150, 1), (900, 260, .8), (1900, 400, .4)]) * bump(0.95, 0.42, 0.3), 0.8)
+    save("lobisomem_ferido", voice(0.6, 210, 95, 0.16, [(420, 160, 1), (1050, 260, .7)]) * decay(0.6, 5, 0.02), 0.75)
+    d = 3.0
+    pitch = np.interp(t(d), [0, .5, .9, 1.9, 2.6, d], [130, 190, 372, 392, 300, 210])
+    pitch = pitch * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t(d)) * (t(d) > 1))
+    phase = np.cumsum(pitch) / SR * 2 * np.pi
+    howl = sum(a * np.sin(phase * k) for k, a in ((1, 1), (2, .55), (3, .3), (4, .12))) + 0.12 * noise(d, 400, 1800)
+    swell = np.interp(t(d), [0, .35, .8, 1.1, 2.1, d], [0, .25, .7, 1, .8, 0])
+    dry = howl * swell
+    for delay, a in ((.11, .35), (.23, .25), (.41, .18)):
+        i = int(delay * SR)
+        dry[i:] += a * dry[:-i]
+    save("lobisomem_uivo", dry, 0.85)
+    # Ar parado, goteiras e um rangido ao longe.
+    air = noise(16, 60, 210) * (1 + 0.3 * np.sin(2 * np.pi * t(16) / 16)) * 0.5
+    for at in (1.3, 3.9, 5.2, 8.1, 9.6, 12.4, 13.9):
+        drop = np.sin(sweep(0.25, rng.uniform(900, 1300), rng.uniform(1700, 2300))) * decay(0.25, 28)
+        for delay, a in ((0, .22), (.13, .1), (.29, .05)):
+            i = int((at + delay) * SR)
+            air[i:i + len(drop)] += a * drop
+    creak = voice(1.4, 95, 140, 0.05, [(520, 120, 1), (1300, 200, .5)]) * bump(1.4, 0.7, 0.3)
+    i = int(10.6 * SR)
+    air[i:i + len(creak)] += 0.13 * creak
+    save("hospital_noite", air, 0.5, loop=True)
+
+
+if __name__ == "__main__":
+    main()
+    hospital()

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fog_wall.gd" id="1_fog_wall"]
+[ext_resource type="Shader" path="res://shaders/fog_wall.gdshader" id="2_fog_wall"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+render_priority = 1
+shader = ExtResource("2_fog_wall")
+
+[sub_resource type="QuadMesh" id="QuadMesh_2"]
+size = Vector2(4, 3.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(4, 5, 0.6)
+
+[node name="Nevoa" type="StaticBody3D"]
+script = ExtResource("1_fog_wall")
+
+[node name="Veu" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -0.25)
+material_override = SubResource("ShaderMaterial_1")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2")
+
+[node name="Veu2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+material_override = SubResource("ShaderMaterial_1")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2")
+
+[node name="Veu3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.25)
+material_override = SubResource("ShaderMaterial_1")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("BoxShape3D_3")

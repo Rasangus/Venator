@@ -3,8 +3,12 @@ extends Node3D
 ## Grupo de ghouls que desperta junto. Cada Marker3D filho é um ghoul, virado para o -Z do marcador.
 
 signal cleared
+signal woken
 
-const GHOUL := preload("res://scenes/ghoul.tscn")
+## Criatura que nasce em cada marcador.
+@export var creature: PackedScene = preload("res://scenes/ghoul.tscn")
+## Chefe: não desiste da luta e, vencido, não volta.
+@export var boss := false
 
 @export var wake_distance := 8.0
 ## Só desperta se houver linha de visão: em ruas estreitas, a distância atravessa as casas.
@@ -17,6 +21,7 @@ const GHOUL := preload("res://scenes/ghoul.tscn")
 var player: Player
 var ghouls: Array[Ghoul] = []
 var awake := false
+var defeated := false
 
 ## Longe assim de Matteo por alguns segundos, os ghouls desistem e voltam ao lugar.
 const GIVE_UP_DISTANCE := 24.0
@@ -34,6 +39,8 @@ func reset() -> void:
 	for body in _remains:
 		body.queue_free()
 	_remains.clear()
+	if boss and defeated:
+		return
 	for marker in get_children():
 		if marker is Marker3D:
 			_spawn(marker)
@@ -51,7 +58,7 @@ func _clear() -> void:
 
 
 func _spawn(marker: Marker3D) -> void:
-	var ghoul: Ghoul = GHOUL.instantiate()
+	var ghoul: Ghoul = creature.instantiate()
 	ghoul.target = player
 	ghoul.ai_enabled = false
 	ghoul.position = marker.position
@@ -59,7 +66,7 @@ func _spawn(marker: Marker3D) -> void:
 	add_child(ghoul)
 	ghoul.face(-marker.global_basis.z)
 	if feeding:
-		ghoul.model.play(GhoulMoves.CLIPS["broken"], true)
+		ghoul.feed()
 	ghouls.append(ghoul)
 	_homes[ghoul] = marker
 
@@ -68,7 +75,8 @@ func _physics_process(delta: float) -> void:
 	if player == null or player.state == Player.State.DEAD:
 		return
 	if awake:
-		_watch_distance(delta)
+		if not boss:
+			_watch_distance(delta)
 		return
 	for ghoul in ghouls:
 		var hurt := ghoul.health < ghoul.max_health
@@ -100,10 +108,9 @@ func wake() -> void:
 	awake = true
 	ambush = false
 	for ghoul in ghouls:
-		ghoul.ai_enabled = true
-		if ghoul.state == Ghoul.State.CHASE:
-			ghoul.model.stop()
-	Sfx.play(ghouls[0], "ghoul_grito")
+		ghoul.wake()
+	Sfx.play(ghouls[0], ghouls[0].wake_sound)
+	woken.emit()
 
 
 func _on_destroyed(ghoul: Ghoul) -> void:
@@ -112,4 +119,5 @@ func _on_destroyed(ghoul: Ghoul) -> void:
 	_remains.append(ghoul)
 	if ghouls.is_empty():
 		awake = false
+		defeated = true
 		cleared.emit()

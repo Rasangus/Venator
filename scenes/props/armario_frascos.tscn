@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="3_moldura"]
+[ext_resource type="Material" path="res://art/materials/reboco_verde.tres" id="4_reboco_verde"]
+[ext_resource type="Material" path="res://art/materials/faixa.tres" id="5_faixa"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(2, 2.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.1, 2.5, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(2, 0.08, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2995
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.3351
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.3781
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2997
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2139
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_9"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2718
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.31
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_11"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2065
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_12"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2001
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_13"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2874
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_14"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2192
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_15"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2542
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_16"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.3501
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_17"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.2922
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_18"]
+size = Vector3(2.2, 0.12, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_19"]
+size = Vector3(2.1, 2.5, 0.6)
+
+[node name="Armario" type="StaticBody3D"]
+
+[node name="Fundo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.2)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Lado" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.25, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Lado2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.25, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Prateleira" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Prateleira2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Frasco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.9398, 0.0178)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Frasco2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2003, 0.9575, -0.0045)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Frasco3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0306, 0.9791, 0.0393)
+material_override = ExtResource("4_reboco_verde")
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Frasco4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2981, 0.9398, 0.0435)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("CylinderMesh_7")
+
+[node name="Frasco5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6179, 0.8969, 0.0399)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("CylinderMesh_8")
+
+[node name="Prateleira3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Frasco6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.5759, 0.0279)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("CylinderMesh_9")
+
+[node name="Frasco7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5032, 1.595, 0.0482)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_10")
+
+[node name="Frasco8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2772, 1.5433, 0.0101)
+material_override = ExtResource("4_reboco_verde")
+mesh = SubResource("CylinderMesh_11")
+
+[node name="Prateleira4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Frasco9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 2.1901, 0.0205)
+material_override = ExtResource("4_reboco_verde")
+mesh = SubResource("CylinderMesh_12")
+
+[node name="Frasco10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4624, 2.2337, 0.0668)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("CylinderMesh_13")
+
+[node name="Frasco11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21, 2.1996, 0.0637)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_14")
+
+[node name="Frasco12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0242, 2.2171, 0.0197)
+material_override = ExtResource("4_reboco_verde")
+mesh = SubResource("CylinderMesh_15")
+
+[node name="Frasco13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3026, 2.265, 0.0978)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("CylinderMesh_16")
+
+[node name="Frasco14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6149, 2.2361, 0.0131)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_17")
+
+[node name="Topo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_18")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("BoxShape3D_19")

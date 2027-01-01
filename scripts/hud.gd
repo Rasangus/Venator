@@ -44,6 +44,14 @@ const ICONS := {
 		"............", "............", "............", "ss......d...", "sssssssddd..", "sssssssssdd.",
 		"ssbbbbbbbbb.", "s....d..bbb.", ".....ddd.bbb", "..........bb", "............", "............",
 	],
+	"revolver": [
+		"............", "............", "............", ".......d....", "ssssssssdd..", "ssssssssssd.",
+		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
+	],
+	"pele": [
+		"d..d....d..d", "dd.dddddd.dd", ".dddddddddd.", "..ddbbbbdd..", "..dbbbbbbd..", "..dbbllbbd..",
+		"..dbbbbbbd..", "..dbbllbbd..", "..dbbbbbbd..", ".dddbbbbddd.", ".dd.dddd.dd.", ".s...dd...s.",
+	],
 	"chave": [
 		"............", "...lll......", "..l...l.....", "..l...l.....", "...lll......", "....l.......",
 		"....l.......", "....l.......", "....lll.....", "....l.......", "....lll.....", "............",
@@ -66,11 +74,15 @@ var world_offset := Vector2.ZERO
 ## Texto grande da morte; vazio quando não há.
 var death_text := ""
 var show_controls := true
+## Chefe em luta: a vida dele aparece na barra grande de baixo.
+var boss: Ghoul
+var boss_name := ""
 ## Linhas de dica, preenchidas pela fase (ver Stage.hint).
 var hints: Array[Dictionary] = []
 ## Escurecimento da tela, de 0 a 1.
 var fade := 0.0
 var _lagged_health := 1.0
+var _lagged_boss := 1.0
 var _zone := {}
 var _notices: Array[Dictionary] = []
 
@@ -110,6 +122,11 @@ func _process(delta: float) -> void:
 	if player:
 		var ratio := player.health / player.max_health
 		_lagged_health = maxf(ratio, move_toward(_lagged_health, ratio, 0.5 * delta))
+	if is_instance_valid(boss):
+		var left := boss.health / boss.max_health
+		_lagged_boss = maxf(left, move_toward(_lagged_boss, left, 0.25 * delta))
+	else:
+		_lagged_boss = 1.0
 	queue_redraw()
 
 
@@ -124,6 +141,8 @@ func _draw() -> void:
 		_draw_reload()
 	if show_controls:
 		_draw_controls()
+	if is_instance_valid(boss):
+		_draw_boss()
 	_draw_nearby()
 	if _notices.is_empty():
 		_draw_hints()
@@ -209,7 +228,9 @@ func _draw_enemies() -> void:
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		# As barras ficam sob os pés, para não tampar quem está atrás.
 		var at := _on_screen(ghoul.global_position if ghoul.state != Ghoul.State.DOWN else ghoul.stake_point()) + Vector2(0, 7)
-		if ghoul.state == Ghoul.State.DOWN:
+		if not ghoul.small_bars:
+			pass
+		elif ghoul.state == Ghoul.State.DOWN:
 			# Quanto falta para ele se levantar.
 			_bar(Rect2(at.x - 11, at.y, 22, 2), 1.0 - ghoul.state_time / ghoul.down_time, MUTED)
 		else:
@@ -221,6 +242,21 @@ func _draw_enemies() -> void:
 			_draw_reticle(ghoul)
 		if ghoul == prompt and player.state != Player.State.STAKE:
 			_key_prompt(at + Vector2(0, 16), "E", "Estaca")
+
+
+## Nome, vida e postura do chefe, embaixo.
+func _draw_boss() -> void:
+	var width := floorf(size.x * 0.5)
+	var at := Vector2(floorf((size.x - width) / 2), size.y - 14)
+	_text(text_font, at + Vector2(0, -3), boss_name, TEXT_SIZE, TEXT)
+	_bar(Rect2(at, Vector2(width, 5)), boss.health / boss.max_health, LIFE, _lagged_boss)
+	if boss.posture > 1.0:
+		_bar(Rect2(at + Vector2(0, 6), Vector2(width, 1)), boss.posture / boss.max_posture, POSTURE)
+
+
+## Borda de baixo dos avisos e dicas, acima da barra do chefe.
+func _bottom() -> float:
+	return size.y - (20.0 if is_instance_valid(boss) else 0.0)
 
 
 func _on_screen(point: Vector3) -> Vector2:
@@ -257,7 +293,7 @@ func _draw_hints() -> void:
 		var line := hints[i]
 		var key_width := text_font.get_string_size(line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
 		var width := key_width + 5 + text_font.get_string_size(line.label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-		var at := Vector2(floorf((size.x - width) / 2), size.y - 12 - (hints.size() - i) * 14)
+		var at := Vector2(floorf((size.x - width) / 2), _bottom() - 12 - (hints.size() - i) * 14)
 		draw_rect(Rect2(at, Vector2(width, 11)).grow(2), Color(INK, 0.75))
 		draw_rect(Rect2(at, Vector2(key_width, 11)), STAMINA if line.done else POSTURE)
 		draw_string(text_font, at + Vector2(3, 9), line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
@@ -303,7 +339,7 @@ func _draw_notice(notice: Dictionary) -> void:
 	for line: String in [notice.text, notice.detail]:
 		width = maxf(width, text_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
 	var height := 24.0 if notice.detail else 15.0
-	var box := Rect2(floorf((size.x - width - left - 6) / 2), size.y - 16 - height, ceilf(width + left + 6), height)
+	var box := Rect2(floorf((size.x - width - left - 6) / 2), _bottom() - 16 - height, ceilf(width + left + 6), height)
 	draw_rect(box.grow(1), FRAME)
 	draw_rect(box, INK)
 	for y in icon.size():
