@@ -125,7 +125,7 @@ def spring_skirt(prefix, amount):
 # ---------- Matteo ----------
 
 def matteo():
-    COAT, TRIM, LINING = "35313d", "4d3c33", "1b171e"
+    COAT, TRIM, LINING = "08090e", "2b303c", "4a1a22"
     VEST, SHIRT, LEATHER, BELT = "5a3222", "26232c", "42312a", "6b4528"
     BRASS, SKIN, SHADE, HAIR = "b48a45", "c99a7e", "9c735d", "35241e"
     COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "2c2a33", "40322b", "1b171b", "c01820"
@@ -206,7 +206,7 @@ def matteo():
     for z, a, b in ((1.53, .115, .105), (1.6, .125, .115), (1.655, .15, .135)):
         grid.append([((a * math.sin(math.radians(t)), .025 - b * math.cos(math.radians(t)), z - (.03 if t in (55, 305) and z > 1.6 else 0)), "Chest")
                      for t in range(55, 306, 25)])
-    c.sheet(grid, TRIM, "4a3a30", .018)
+    c.sheet(grid, TRIM, "2a1016", .018)
     for s in (1, -1):
         c.box((s * .13, -.14, 1.42), (.06, .03, .2), "Chest", TRIM, rot=(6, s * 20, s * 30), taper=(1.5, 1))
         L, sk = side(s), lambda a, z: skirt_weight("Coat", a if s > 0 else 360 - a, z, top, mid, low, "Hips")
@@ -254,34 +254,33 @@ def matteo():
         shirt.box((s * .185, .02, 1.04), (.06, .1, .1), "Hips", LEATHER)
         shirt.box((s * .195, .02, 1.075), (.055, .11, .035), "Hips", BELT)
     shirt.box((.0, -.138, 1.34), (.05, .025, .42), "Chest", BELT, rot=(-4, 28, 0))
-    # reforço: manto com a pele do lobisomem, ombreiras e braçadeiras de prata, bainha debruada
-    SILVER, SILVER_D, FUR, FUR_L = "aab4c2", "6d7688", "3d3a4c", "625e74"
-    for row, (z, rx, ry, n, size, drop) in enumerate(((1.6, .12, .1, 11, .13, .07), (1.53, .17, .13, 13, .16, .12))):
-        for i in range(n):
-            t = math.radians(38 + (360 - 76) * i / (n - 1))
-            x, y = math.sin(t), -math.cos(t)
-            k = 1 + .18 * (i % 2)
-            plus.spike((x * rx, .02 + y * ry, z), (x * (rx + size * .8 * k), .02 + y * (ry + size * .75 * k), z - drop * k), .06, "Chest",
-                       FUR_L if (i + row) % 3 == 0 else FUR, n=4, flat=.6)
-    for s in (1, -1):
-        L = side(s)
-        for x, z, w, t in ((.2, 1.6, .15, 10), (.262, 1.575, .13, 32), (.31, 1.535, .1, 52)):
-            plus.box((s * x, .015, z), (w, .21 - (x - .2) * .5, .032), mix(L + "Shoulder", L + "UpperArm", .5 if x < .25 else .85), SILVER if x != .262 else SILVER_D,
-                     rot=(0, s * t, 0), taper=(.9, .85))
-        plus.tube([((s * .505, .02, 1.5), .096, .096, L + "LowerArm", SILVER_D), ((s * .525, .02, 1.5), .1, .1, L + "LowerArm", SILVER),
-                   ((s * .6, .016, 1.5), .106, .106, L + "LowerArm", SILVER_D), ((s * .615, .016, 1.5), .106, .106, L + "LowerArm", SILVER_D)], axis="x", n=6)
-        plus.box((s * .1, -.15, 1.33), (.1, .035, .2), "Chest", SILVER, rot=(-4, 0, s * 24), taper=(1.15, 1))
-    hem = []
-    for z, a, b in ((.5, .358, .288), (.425, .37, .3)):
+    # reforço: chapéu de aba larga e bandana no rosto, abaixo dos óculos
+    HAT, HAT_L, BAND, CLOTH, CLOTH_D = "08090e", "2b303c", "7c2430", "8e2a33", "5e1a24"
+    plus.tube([((0, .008, 1.8), .102, .118, "Head", BAND), ((0, .01, 1.838), .104, .12, "Head", HAT), ((0, .014, 1.93), .092, .106, "Head", HAT_L),
+               ((0, .016, 1.948), .07, .084, "Head", HAT_L)], n=10)
+    brim = []
+    for k, (rx, ry) in enumerate(((.09, .105), (.17, .185), (.235, .245))):
         line = []
-        for k in range(13):
-            t = 27 + (360 - 54) * k / 12
-            line.append(((a * math.sin(math.radians(t)), .02 - b * math.cos(math.radians(t)), z), skirt_weight("Coat", t, z, top, mid, low, "Hips")))
-        hem.append(line)
-    plus.sheet(hem, lambda r, k: SILVER if k % 2 else SILVER_D, LINING, .01)
+        for i in range(17):
+            t = math.radians(180 + 360 * i / 16)
+            x, y = math.sin(t), -math.cos(t)
+            # aba erguida dos lados e na frente, para os óculos continuarem à vista da câmera
+            up = (0, .0, .034)[k] * abs(x) + (0, .012, .03)[k] * max(0, -y)
+            line.append(((x * rx, .008 + y * ry * (.76 if y < 0 else 1), 1.806 + up - (0, .004, .01)[k] * max(0, y)), "Head"))
+        brim.append(line)
+    plus.sheet(brim, lambda r, k: HAT_L if r == 1 else HAT, HAT, .012, center=(0, 0))
+    plus.tube([((0, -.018, 1.612), .06, .068, "Head", CLOTH_D), ((0, -.012, 1.65), .076, .092, "Head", CLOTH), ((0, -.002, 1.69), .086, .106, "Head", CLOTH),
+               ((0, .0, 1.712), .087, .106, "Head", CLOTH)], n=8)
+    plus.box((0, -.106, 1.702), (.05, .034, .036), "Head", CLOTH, taper=(.6, .7))
+    plus.spike((0, -.07, 1.64), (0, -.125, 1.5), .085, mix("Head", "Chest", .35), CLOTH, n=4, flat=.5)
+    # nó e pontas atrás
+    plus.box((0, .112, 1.69), (.05, .035, .04), "Head", CLOTH_D)
+    for s in (1, -1):
+        plus.box((s * .035, .135, 1.625), (.04, .014, .12), "Head", CLOTH, rot=(14, s * -16, 0), taper=(.6, 1))
 
     arm = make_armature("Matteo", bones)
     m.scale_head(j["head"], 1.22)
+    plus.scale_head(j["head"], 1.22)
     ob = m.build("MatteoMalha", arm)
     parts = [shirt.build("Camisa", arm), c.build("Sobretudo", arm), plus.build("Reforco", arm)]
     stance = {"LeftUpperArm": (-8, 66, 0), "LeftLowerArm": (0, 0, -28), "LeftUpperLeg": (-10, -5, 0), "LeftLowerLeg": (16, 0, 0),
