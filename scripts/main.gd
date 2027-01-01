@@ -26,6 +26,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	Settings.restore()
 	process_priority = 10 # depois da câmera
 	screen.texture = world_view.get_texture()
 	get_viewport().size_changed.connect(_update_resolution)

@@ -146,7 +146,10 @@ func _return_to_rest() -> void:
 	busy = false
 	if is_instance_valid(lost_samples) and not lost_samples.visible:
 		lost_samples.show()
-		notice("%s onde Matteo caiu" % ("1 amostra ficou" if lost_samples.amount == 1 else "%d amostras ficaram" % lost_samples.amount),
+		var left := tr("1 amostra ficou onde Matteo caiu")
+		if lost_samples.amount > 1:
+			left = tr("%d amostras ficaram onde Matteo caiu") % lost_samples.amount
+		notice(left,
 			"Morrer de novo antes de voltar lá as perde", "amostra", 5.0)
 
 
@@ -167,7 +170,7 @@ func _fade(to: float) -> void:
 
 func _on_samples_gained() -> void:
 	if not _sample_taught and player.samples == 1 and player.skills.values().max() == 0:
-		notice("Amostra de ghoul", "%d melhoram uma habilidade na fogueira" % Player.SKILL_COST, "amostra")
+		notice("Amostra de ghoul", tr("%d melhoram uma habilidade na fogueira") % Player.SKILL_COST, "amostra")
 	_sample_taught = true
 
 
@@ -220,6 +223,7 @@ func _improve() -> void:
 
 
 # --- Textos ---
+# Escreva em português e ponha a tradução em translations/en.po. Texto com número: tr("... %d") % n.
 
 ## Nome grande na tela. Só ao entrar em uma zona nova; para o resto, use notice.
 func enter_zone(zone_name: String, detail := "") -> void:

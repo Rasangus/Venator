@@ -85,7 +85,7 @@ func _run() -> void:
 	await _wait(60)
 	_check(current_scene is MainMenu and not paused, "a pausa volta ao menu")
 	list = current_scene.list
-	_check(_labels(list)[0] == "Continuar" and list.entries[0].note.ends_with("Cidade"), "o menu oferece continuar da cidade")
+	_check(_labels(list)[0] == "Continuar" and list.entries[0].note_value == "Cidade", "o menu oferece continuar da cidade")
 	await _shot("menu_continuar")
 	await _key(KEY_ENTER)
 	await _wait(90)
