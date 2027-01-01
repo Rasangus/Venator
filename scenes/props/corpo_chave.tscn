@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/velho.tscn" id="2_velho"]
+[ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="3_lampiao_luz"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.06
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.07, 0.06, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.16, 0.06, 0.07)
+
+[node name="CorpoChave" type="Node3D"]
+script = ExtResource("1_pickup")
+label = "Pegar a chave"
+radius = 2.4
+
+[node name="Corpo" parent="." instance=ExtResource("2_velho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Item" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.08, 0.1)
+
+[node name="Argola" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
+material_override = ExtResource("3_lampiao_luz")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Haste" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+material_override = ExtResource("3_lampiao_luz")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Dente" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0.3)
+material_override = ExtResource("3_lampiao_luz")
+mesh = SubResource("BoxMesh_3")
+
+[node name="Brilho" type="OmniLight3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.8
+omni_range = 2.4

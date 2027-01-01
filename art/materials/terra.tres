@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_terra"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_terra")
+shader_parameter/albedo = Color(0.17, 0.2, 0.17, 1)

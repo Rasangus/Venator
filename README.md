@@ -24,6 +24,7 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
 | Esconder os controles | F1 |
+| Ir direto para a ponte ou para a cidade (teste) | F2, F3 |
 
 F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
@@ -47,6 +48,10 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 
 ## Fases
 - `scenes/ponte_world.tscn`: cenário, inimigos e itens da Ponte Carlos. `scripts/bridge.gd` tem as dicas, o sobretudo, a flintlock e o portão.
+- `scenes/cidade_world.tscn`: cidade, com praça central e dois ramos. `scripts/city.gd` tem itens, chave, tábuas e portões. `tools/gerar_cidade.py` monta o mapa a partir das áreas livres em `OPEN`; rodá-lo sobrescreve o que foi editado à mão na cena e nas peças que ele cria.
+- `scripts/progress.gd`: armadura, armas e curas que passam de uma fase para a outra.
+- `scripts/barrier.gd`: passagem fechada. `one_way` só abre pelo lado +Z; `blocker` é o portão ou as tábuas.
+- Os ghouls contornam prédios por um mapa de caminhos feito ao abrir a fase (`Stage._bake_paths`). Longe demais, desistem e voltam ao lugar.
 - `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
 - Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
 - Texto na tela: `enter_zone()` mostra o nome grande e é só para zona nova; `notice()` é o aviso pequeno de itens e acontecimentos, com ícones em `Hud.ICONS`.
@@ -68,6 +73,7 @@ godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="2_ferro"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 1
+radial_segments = 9
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.37
+bottom_radius = 0.37
+height = 0.08
+radial_segments = 9
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(1.7, 1.4, 1.5)
+
+[node name="Barris" type="StaticBody3D"]
+
+[node name="Barril" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.5, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Aro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.25, 0)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Aro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.75, 0)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Barril2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.5, 0.15)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Aro3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.25, 0.15)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Aro4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.75, 0.15)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Barril3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.5, -0.75)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Aro5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.25, -0.75)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Aro6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.75, -0.75)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.25)
+shape = SubResource("BoxShape3D_3")

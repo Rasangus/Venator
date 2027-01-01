@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1_pickup"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/moldura.tres" id="3_moldura"]
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="4_madeira"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/machado.tscn" id="5_machado"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.5
+bottom_radius = 0.55
+height = 0.7
+radial_segments = 9
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.44
+bottom_radius = 0.44
+height = 0.04
+radial_segments = 9
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(0.9, 0.7, 0.9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.8
+radial_segments = 6
+rings = 0
+
+[node name="MachadoNoCepo" type="Node3D"]
+script = ExtResource("1_pickup")
+label = "Pegar machado"
+radius = 2.6
+
+[node name="Cepo" type="StaticBody3D" parent="."]
+
+[node name="Tronco" type="MeshInstance3D" parent="Cepo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Corte" type="MeshInstance3D" parent="Cepo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+material_override = ExtResource("3_moldura")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="Cepo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Lenha" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0.342, 0, 0, 0, -1, -0.342, 0.9397, 0, 0.95, 0.12, 0.3)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Lenha2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2588, 0.9659, 0, 0, 0, -1, -0.9659, 0.2588, 0, -0.8, 0.12, 0.6)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Lenha3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.6428, 0.766, 0, 0, 0, -1, -0.766, -0.6428, 0, 0.7, 0.12, -0.7)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Item" type="Node3D" parent="."]
+
+[node name="Machado" parent="Item" instance=ExtResource("5_machado")]
+transform = Transform3D(0, 0, 1.5, 0.6339, -1.3595, 0, 1.3595, 0.6339, 0, 0.5, 1.5, 0)
+
+[node name="Brilho" type="OmniLight3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.7, 0.4)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.8
+omni_range = 2.6

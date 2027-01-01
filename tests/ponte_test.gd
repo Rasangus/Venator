@@ -145,7 +145,7 @@ func _test_fights() -> void:
 	await _walk_to(Vector3(0, 0, -128))
 	await _walk_to(Vector3(0, 0, -137), 200)
 	await _wait(60)
-	_check(stage.finished and main.hud.current_notice() == "Fim da ponte por enquanto", "atravessar o portão encerra a fase")
+	_check(current_scene != null and current_scene.name == "Cidade", "atravessar o portão leva à cidade")
 
 
 func _take_shots() -> void:
