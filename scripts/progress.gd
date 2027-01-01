@@ -1,11 +1,19 @@
 class_name Progress
-## O que Matteo leva de uma fase para a outra. Vale enquanto o jogo está aberto.
+## O que Matteo leva de uma fase para a outra. Ao chegar em uma fase nova, vai também para o disco,
+## e "Continuar", no menu, recomeça dela.
 
 const BRIDGE := "res://scenes/ponte.tscn"
 const CITY := "res://scenes/cidade.tscn"
 const HOSPITAL := "res://scenes/hospital.tscn"
 
+## Fases em que se pode continuar.
+const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital"}
+
+## Os testes trocam, para não apagar o progresso de quem joga.
+static var save_path := "user://progresso.save"
+
 static var _kept := {}
+static var _saved := {}
 
 
 static func keep(player: Player) -> void:
@@ -36,3 +44,48 @@ static func restore(player: Player) -> bool:
 	player.max_heals = _kept.heals
 	player.heals = player.max_heals
 	return true
+
+
+# --- Jogo salvo ---
+
+static func new_game() -> void:
+	clear()
+	_change_to(BRIDGE)
+
+
+## Fim de uma fase: guarda Matteo, salva e abre a próxima.
+static func advance(player: Player, phase: String) -> void:
+	keep(player)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file:
+		file.store_var({"phase": phase, "kept": _kept})
+	else:
+		push_warning("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
+	_change_to(phase)
+
+
+## Lê o jogo salvo; false se não há nenhum que sirva.
+static func load_saved() -> bool:
+	_saved = {}
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if file == null or file.get_length() == 0:
+		return false
+	var data: Variant = file.get_var()
+	if data is Dictionary and PHASES.has(data.get("phase")) and data.get("kept") is Dictionary:
+		_saved = data
+	return not _saved.is_empty()
+
+
+## Nome da fase em que "Continuar" recomeça.
+static func saved_name() -> String:
+	return PHASES[_saved.phase]
+
+
+## Recomeça da fase salva. Chame load_saved antes.
+static func resume() -> void:
+	_kept = _saved.kept
+	_change_to(_saved.phase)
+
+
+static func _change_to(phase: String) -> void:
+	(Engine.get_main_loop() as SceneTree).change_scene_to_file(phase)

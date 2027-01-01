@@ -16,6 +16,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Fase da Ponte Carlos: carruagem, barricadas, corpos, fogueira, portão, neblina e sons de rio, fogo e portão | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase da cidade: hospital, torre do relógio, mercado, cemitério, grades, tábuas e sons de vento com sino e de madeira | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase do hospital: cômodos, leitos, armários, mesas, castiçais, névoa do chefe e sons do lobisomem e do ambiente | Feitos para o jogo | Própria |
+| 01/01/2027 | Menu principal, cenário do menu e pausa | Feitos para o jogo | Própria |
 | 01/01/2027 | Músicas de menu, exploração, lobisomem e vampiro (`tools/gerar_musicas.py`) | Compostas para o jogo | Própria |
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
 
@@ -34,3 +35,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fase da cidade: desenho do mapa, cenário, código, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Fase do hospital: desenho do mapa, cenário, código, comportamento do lobisomem, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Água animada, queda no rio, portões refeitos, som da queda e teste de limites do mapa |
+| 01/01/2027 | Claude (Claude Code) | Menu principal, opções, pausa e jogo salvo |

@@ -102,5 +102,4 @@ func _finish() -> void:
 	busy = true
 	player.controls_enabled = false
 	await _fade(1.0)
-	Progress.keep(player)
-	get_tree().change_scene_to_file(Progress.HOSPITAL)
+	Progress.advance(player, Progress.HOSPITAL)

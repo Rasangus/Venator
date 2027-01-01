@@ -23,6 +23,7 @@ static func play(track: String, fade := 2.0) -> void:
 	if not is_instance_valid(_instance):
 		_instance = Music.new()
 		_instance.name = "Music"
+		_instance.process_mode = Node.PROCESS_MODE_ALWAYS # segue tocando na pausa
 		(Engine.get_main_loop() as SceneTree).root.add_child(_instance)
 	_instance._change(track, fade)
 
