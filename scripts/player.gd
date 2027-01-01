@@ -49,7 +49,7 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD 
 @export var dodge_invulnerable := Vector2(0.03, 0.3)
 @export var dodge_speed := 9.5
 ## Intervalo em que o aparar funciona.
-@export var parry_window := Vector2(0.0, 0.2)
+@export var parry_window := Vector2(0.0, 0.34)
 
 @export_group("Cura")
 @export var max_heals := 3

@@ -46,6 +46,20 @@ func _run() -> void:
 		await _wait(100)
 		_check(ghoul.health == 100.0 - test[3], "%s: golpe pesado tira %d (vida %d)" % [test[0], test[3], ghoul.health])
 
+	# Golpes leves até o ghoul levar stun (ou se ajoelhar).
+	var to_stun := {}
+	for id: String in PlayerMoves.WEAPONS:
+		await _reset(1.7)
+		ghoul.health = 1000.0
+		var moves: Dictionary = PlayerMoves.WEAPONS[id]
+		var move: String = moves.light
+		to_stun[id] = 0
+		while ghoul.state == Ghoul.State.CHASE and to_stun[id] < 20:
+			ghoul.take_hit(player, moves.attacks[move])
+			move = moves.attacks[move].next
+			to_stun[id] += 1
+	_check(to_stun == {"sabre": 5, "machado": 2, "claymore": 3}, "golpes leves até o stun: %s" % to_stun)
+
 	var to_break := {}
 	for id: String in ["sabre", "machado", "claymore"]:
 		await _reset(1.7)
@@ -289,6 +303,7 @@ func _reset(distance: float) -> void:
 	arena.start()
 	ghoul = get_first_node_in_group("ghouls")
 	ghoul.ai_enabled = false
+	ghoul.health = 100.0 # valor redondo, para conferir o dano de cada golpe
 	ghoul.global_position = player.global_position + Vector3(0, 0, -distance)
 	ghoul.face(Vector3.BACK)
 	ghoul.reset_physics_interpolation()

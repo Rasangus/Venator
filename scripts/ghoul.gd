@@ -19,18 +19,22 @@ enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING }
 @export var max_attackers := 2
 
 @export_group("Resistência")
-@export var max_posture := 100.0
+## Golpes somam a sua postura aqui; só ao chegar neste valor o ghoul leva stun. Zera depois.
+@export var stun_limit := 60.0
+@export var max_posture := 150.0
 @export var posture_regen := 14.0
 @export var broken_time := 3.2
 @export var broken_damage := 1.5
-@export var parry_posture := 60.0
+@export var parry_posture := 90.0
 @export var down_time := 5.0
-@export var rise_health := 45.0
+@export var rise_health := 70.0
 
 ## O ghoul é pálido: o clarão branco comum mal apareceria nele.
 const PALE_FLASH := Color("f6d08a")
 const DANGER_FLASH := Color("963a30")
 const FLINCH_TIME := 0.4
+## Sem apanhar por este tempo, o acúmulo para o stun se perde.
+const STUN_MEMORY := 3.0
 const PARRIED_TIME := 1.1
 const HOP_TIME := 0.45
 const RISE_TIME := 0.95
@@ -45,6 +49,8 @@ var _hit_index := -1
 var _hit_done := false
 var _wait := 1.0
 var _circle_side := 1.0
+var _stun := 0.0
+var _stun_wait := 0.0
 var _flinches := 0
 var _flinch_memory := 0.0
 var _posture_wait := 0.0
@@ -66,6 +72,9 @@ func _physics_process(delta: float) -> void:
 	_flinch_memory -= delta
 	if _flinch_memory <= 0.0:
 		_flinches = 0
+	_stun_wait -= delta
+	if _stun_wait <= 0.0:
+		_stun = 0.0
 	_posture_wait -= delta
 	if _posture_wait <= 0.0 and state != State.BROKEN:
 		posture = maxf(0.0, posture - posture_regen * delta)
@@ -202,7 +211,7 @@ func _process_stunned(duration: float, delta: float) -> void:
 	_move_body(Vector3.ZERO, 30.0, delta)
 	if state_time < duration:
 		return
-	if state == State.FLINCH and _flinches >= 3:
+	if state == State.FLINCH and _flinches >= 2:
 		# Não aceita apanhar parado: salta para trás e revida logo.
 		_flinches = 0
 		_enter(State.HOP, "hop")
@@ -277,15 +286,20 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	if state == State.BROKEN:
 		return HitResult.HIT
 	posture += attack.posture
+	_stun += attack.posture
+	_stun_wait = STUN_MEMORY
 	if posture >= max_posture:
 		_break()
 		return HitResult.HIT
-	# No meio do próprio ataque, só o golpe pesado interrompe.
+	if _stun < stun_limit:
+		return HitResult.HIT
+	# No meio do próprio ataque, só o golpe pesado interrompe; o leve deixa o stun para o próximo.
 	var committed: bool = state == State.ATTACK and state_time > _attack.hits[0][0] - 0.25
 	if attack.heavy or not (committed or state in [State.HOP, State.RISE, State.PARRIED]):
 		push(away * attack.push)
+		_stun = 0.0
 		_flinches += 1
-		_flinch_memory = 2.0
+		_flinch_memory = 6.0
 		_enter(State.FLINCH, "flinch")
 		Sfx.play(self, "ghoul_ferido")
 	return HitResult.HIT
@@ -303,6 +317,7 @@ func _on_parried() -> void:
 
 
 func _break() -> void:
+	_stun = 0.0
 	posture = max_posture
 	_enter(State.BROKEN, "broken")
 	Sfx.play(self, "postura")
@@ -310,6 +325,7 @@ func _break() -> void:
 
 
 func _fall() -> void:
+	_stun = 0.0
 	_set_solid(false)
 	Sfx.play(self, "queda")
 	_enter(State.DOWN, "down")
