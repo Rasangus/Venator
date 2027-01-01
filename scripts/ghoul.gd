@@ -15,6 +15,9 @@ enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROA
 ## Desenha as barras sob os pés. O chefe usa a barra grande.
 @export var small_bars := true
 
+## Amostras que rende a Matteo ao morrer de vez. Cair e se levantar não conta.
+@export var samples := 1
+
 @export_group("Comportamento")
 @export var run_speed := 5.8
 @export var circle_speed := 2.3
@@ -392,6 +395,8 @@ func _die() -> void:
 	state = State.DYING
 	state_time = 0.0
 	remove_from_group("ghouls")
+	if is_instance_valid(target):
+		target.gain_samples(samples)
 	Sfx.play(self, "cinzas", -6.0)
 	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 10, 1.4, Vector3.UP, 0.07, 1.0)
 

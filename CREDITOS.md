@@ -34,3 +34,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fase da cidade: desenho do mapa, cenário, código, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Fase do hospital: desenho do mapa, cenário, código, comportamento do lobisomem, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Água animada, queda no rio, portões refeitos, som da queda e teste de limites do mapa |
+| 01/01/2027 | Claude (Claude Code) | Sistema de melhorias com amostras: código, painel, ícone, frascos no chão e testes (regras e números de Ramon) |

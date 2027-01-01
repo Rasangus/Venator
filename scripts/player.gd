@@ -3,6 +3,8 @@ extends Fighter
 ## Matteo: movimento relativo à câmera e combate com arma branca e de fogo, mirado pelo cursor do mouse.
 
 signal died
+## Um ghoul finalizado rendeu amostras.
+signal samples_gained
 
 ## Níveis de armadura: nome e parte do dano que passa.
 const ARMORS: Array[Dictionary] = [
@@ -10,6 +12,16 @@ const ARMORS: Array[Dictionary] = [
 	{"name": "Sobretudo", "damage": 0.75},
 	{"name": "Sobretudo reforçado", "damage": 0.6},
 ]
+
+## Amostras que um ponto custa, seja qual for.
+const SKILL_COST := 5
+## Habilidades melhoradas na fogueira. Cada efeito é [nome, quanto soma por ponto sobre o valor de base].
+const SKILLS := {
+	"vida": {"name": "Vida", "effects": [["Vida máxima", 0.05]]},
+	"vigor": {"name": "Vigor", "effects": [["Fôlego máximo", 0.05]]},
+	"forca": {"name": "Força", "effects": [["Dano corpo a corpo", 0.05], ["Stun corpo a corpo", 0.05]]},
+	"agilidade": {"name": "Agilidade", "effects": [["Dano de tiro", 0.05], ["Stun de tiro", 0.10]]},
+}
 
 enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE }
 
@@ -93,6 +105,12 @@ var armor := 0:
 		armor = clampi(level, 0, ARMORS.size() - 1)
 		if is_node_ready():
 			_show_armor()
+## Amostras ainda não gastas. Ao morrer, ficam no chão (ver Stage).
+var samples := 0
+## Pontos em cada habilidade de SKILLS. Não se perdem ao morrer.
+var skills := {"vida": 0, "vigor": 0, "forca": 0, "agilidade": 0}
+## Último lugar em que Matteo pisou.
+var ground_point := Vector3.ZERO
 var controls_enabled := true
 ## Ponto do chão sob o cursor.
 var cursor := Vector3.ZERO
@@ -119,12 +137,15 @@ var _gun_model: Node3D
 @onready var _melee_mount: Node3D = get_node(melee_hand)
 @onready var _gun_mount: Node3D = get_node(gun_hand)
 @onready var spawn_point := global_position
+@onready var _base_health := max_health
+@onready var _base_stamina := max_stamina
 
 
 func _ready() -> void:
 	super()
 	trail.blade = model.sword
 	model.stepped.connect(_on_stepped)
+	ground_point = global_position
 	stamina = max_stamina
 	heals = max_heals
 	for id in guns_found:
@@ -144,6 +165,8 @@ func _physics_process(delta: float) -> void:
 	gun_denied = maxf(0.0, gun_denied - delta)
 	if _update_freeze(delta):
 		return
+	if is_on_floor() and state != State.DEAD:
+		ground_point = global_position
 	state_time += delta
 	_invulnerable = maxf(0.0, _invulnerable - delta)
 	_parry_wait = maxf(0.0, _parry_wait - delta)
@@ -196,6 +219,49 @@ func respawn(animated := true) -> void:
 	reset_physics_interpolation()
 	camera_rig.hold = false
 	camera_rig.snap_to_target()
+
+
+# --- Melhorias ---
+
+func gain_samples(amount: int) -> void:
+	if amount <= 0:
+		return
+	samples += amount
+	Sfx.play(self, "recarga_acerto", -8.0)
+	samples_gained.emit()
+
+
+## Quanto a habilidade multiplica o valor de base. `effect` é a posição em SKILLS[id].effects.
+func bonus(id: String, effect := 0) -> float:
+	return 1.0 + SKILLS[id].effects[effect][1] * skills[id]
+
+
+## Gasta amostras em um ponto. Devolve false se não houver o bastante.
+func raise_skill(id: String) -> bool:
+	if samples < SKILL_COST:
+		return false
+	samples -= SKILL_COST
+	skills[id] += 1
+	apply_skills()
+	return true
+
+
+## Recalcula vida e fôlego máximos; o que cresceu já vem cheio.
+func apply_skills() -> void:
+	var health_before := max_health
+	var stamina_before := max_stamina
+	max_health = _base_health * bonus("vida")
+	max_stamina = _base_stamina * bonus("vigor")
+	health = minf(max_health, health + maxf(0.0, max_health - health_before))
+	stamina = minf(max_stamina, stamina + maxf(0.0, max_stamina - stamina_before))
+
+
+## O golpe com os pontos da habilidade: o primeiro efeito é o dano, o segundo é o stun.
+func _empowered(attack: Dictionary, id: String) -> Dictionary:
+	var hit := attack.duplicate()
+	hit.damage *= bonus(id, 0)
+	hit.posture *= bonus(id, 1)
+	return hit
 
 
 # --- Comandos ---
@@ -370,7 +436,7 @@ func _process_attack(delta: float) -> void:
 		for ghoul: Ghoul in _enemies():
 			if ghoul not in _already_hit and reaches(ghoul, _attack.reach, _attack.arc):
 				_already_hit.append(ghoul)
-				if ghoul.take_hit(self, _attack) == HitResult.HIT:
+				if ghoul.take_hit(self, _empowered(_attack, "forca")) == HitResult.HIT:
 					freeze(_attack.stop)
 					camera_rig.shake(_attack.shake)
 	# Passado o golpe, andar já tira Matteo da recuperação.
@@ -521,14 +587,14 @@ func _fire() -> void:
 			Fx.tracer(get_parent(), muzzle, muzzle + ray * _clear_distance(ray, gun.data.range * 0.75))
 		for ghoul: Ghoul in _enemies():
 			if ghoul.is_active() and reaches(ghoul, gun.data.range, gun.data.spread * 2.0):
-				ghoul.take_hit(self, gun.hit_at(flat_to(ghoul.global_position).length()))
+				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.global_position).length()), "agilidade"))
 		return
 
 	var target := _in_line(direction, gun.data.range)
 	var distance: float = flat_to(target.global_position).length() if target else _clear_distance(direction, gun.data.range)
 	Fx.tracer(get_parent(), muzzle, global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.0))
 	if target:
-		target.take_hit(self, gun.hit_at(distance))
+		target.take_hit(self, _empowered(gun.hit_at(distance), "agilidade"))
 	elif distance < gun.data.range:
 		Fx.burst(get_parent(), global_position + Vector3.UP * 1.1 + direction * distance, Fx.DUST, 8, 2.5, -direction)
 

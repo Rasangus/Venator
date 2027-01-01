@@ -16,6 +16,8 @@ static func keep(player: Player) -> void:
 		"weapon": player.weapon.id,
 		"gun": player.gun.id if player.gun else "",
 		"heals": player.max_heals,
+		"samples": player.samples,
+		"skills": player.skills.duplicate(),
 	}
 
 
@@ -35,4 +37,8 @@ static func restore(player: Player) -> bool:
 		player.equip_gun(_kept.gun)
 	player.max_heals = _kept.heals
 	player.heals = player.max_heals
+	# Jogos salvos antes das melhorias não têm estas chaves.
+	player.samples = _kept.get("samples", 0)
+	player.skills.merge(_kept.get("skills", {}), true)
+	player.apply_skills()
 	return true

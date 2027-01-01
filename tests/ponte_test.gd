@@ -102,7 +102,7 @@ func _test_progress() -> void:
 	await _teleport(Vector3(-2, 0.1, -26))
 	await _wait(5)
 	await _defeat(carriage)
-	_check(main.hud.current_notice() == "Sobretudo", "item obtido sai em aviso pequeno")
+	_check(main.hud._notices.any(func(notice: Dictionary) -> bool: return notice.text == "Sobretudo"), "item obtido sai em aviso pequeno")
 	_check(player.armor == 1, "sobretudo ao vencer os primeiros ghouls")
 
 	await _teleport(Vector3(-0.5, 0.1, -46))
@@ -115,8 +115,11 @@ func _test_progress() -> void:
 	player.heals = 0
 	await _press("stake")
 	await _wait(175)
-	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == 9 and not stage.busy,
+	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == 9,
 		"descansar cura e traz os ghouls de volta")
+	await _press("dodge")
+	await _wait(5)
+	_check(not stage.busy, "Espaço fecha o painel de melhorias")
 
 	var flintlock: Node3D = stage.get_node("Flintlock")
 	await _teleport(flintlock.global_position + Vector3(1, 0.1, 0))

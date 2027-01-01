@@ -52,6 +52,10 @@ const ICONS := {
 		"d..d....d..d", "dd.dddddd.dd", ".dddddddddd.", "..ddbbbbdd..", "..dbbbbbbd..", "..dbbllbbd..",
 		"..dbbbbbbd..", "..dbbllbbd..", "..dbbbbbbd..", ".dddbbbbddd.", ".dd.dddd.dd.", ".s...dd...s.",
 	],
+	"amostra": [
+		"............", "....bbbb....", "....bbbb....", ".....ss.....", ".....ss.....", "....s..s....",
+		"....s..s....", "....srrs....", "....srrs....", "....srrs....", "....srrs....", ".....ss.....",
+	],
 	"chave": [
 		"............", "...lll......", "..l...l.....", "..l...l.....", "...lll......", "....l.......",
 		"....l.......", "....l.......", "....lll.....", "....l.......", "....lll.....", "............",
@@ -61,7 +65,7 @@ const ICONS := {
 		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
 	],
 }
-const ICON_COLORS := {"g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
@@ -81,10 +85,21 @@ var boss_name := ""
 var hints: Array[Dictionary] = []
 ## Escurecimento da tela, de 0 a 1.
 var fade := 0.0
+var upgrades := UpgradePanel.new()
+
 var _lagged_health := 1.0
 var _lagged_boss := 1.0
 var _zone := {}
 var _notices: Array[Dictionary] = []
+var _seen_samples := 0
+var _samples_flash := 0.0
+
+
+func _ready() -> void:
+	upgrades.hud = self
+	# Atrás: a mira e o escurecimento ficam por cima do painel.
+	upgrades.show_behind_parent = true
+	add_child(upgrades)
 
 
 ## Nome da zona em letras grandes. Só para quando Matteo entra em um lugar novo.
@@ -120,6 +135,10 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_help"):
 		show_controls = not show_controls
 	if player:
+		_samples_flash = maxf(0.0, _samples_flash - delta)
+		if player.samples > _seen_samples:
+			_samples_flash = 0.6
+		_seen_samples = player.samples
 		var ratio := player.health / player.max_health
 		_lagged_health = maxf(ratio, move_toward(_lagged_health, ratio, 0.5 * delta))
 	if is_instance_valid(boss):
@@ -135,16 +154,17 @@ func _draw() -> void:
 		return
 	_draw_status()
 	_draw_armor()
+	_draw_samples()
 	_draw_enemies()
 	_draw_weapons()
 	if player.state == Player.State.RELOAD:
 		_draw_reload()
-	if show_controls:
+	if show_controls and not upgrades.visible:
 		_draw_controls()
 	if is_instance_valid(boss):
 		_draw_boss()
 	_draw_nearby()
-	if _notices.is_empty():
+	if _notices.is_empty() and not upgrades.visible:
 		_draw_hints()
 	_draw_cursor()
 	if fade > 0.0:
@@ -159,15 +179,35 @@ func _draw() -> void:
 
 
 func _draw_status() -> void:
-	_bar(Rect2(8, 8, 110, 6), player.health / player.max_health, LIFE, _lagged_health)
+	# As barras crescem com Vida e Vigor, até onde cabem.
+	var life_width := minf(roundf(110.0 * player.bonus("vida")), 230.0)
+	var stamina_width := minf(roundf(90.0 * player.bonus("vigor")), 230.0)
+	_bar(Rect2(8, 8, life_width, 6), player.health / player.max_health, LIFE, _lagged_health)
 	var stamina_color := LIFE_LOST if player.stamina_denied > 0.0 else STAMINA
-	_bar(Rect2(8, 17, 90, 4), player.stamina / player.max_stamina, stamina_color)
+	_bar(Rect2(8, 17, stamina_width, 4), player.stamina / player.max_stamina, stamina_color)
 	for i in player.max_heals:
 		var at := Vector2(8 + i * 9, 25)
 		draw_rect(Rect2(at + Vector2(2, 0), Vector2(3, 2)), FRAME)
 		draw_rect(Rect2(at + Vector2(0, 2), Vector2(7, 7)), INK)
 		if i < player.heals:
 			draw_rect(Rect2(at + Vector2(1, 3), Vector2(5, 5)), VIAL)
+
+
+## Amostras não gastas, no canto de cima.
+func _draw_samples() -> void:
+	var count := str(player.samples)
+	var width := text_font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE * 2).x
+	var left := floorf(size.x - 10 - width)
+	draw_icon("amostra", Vector2(left - 13, 8))
+	_text(text_font, Vector2(left, 20), count, TEXT_SIZE * 2, POSTURE if _samples_flash > 0.0 else TEXT)
+
+
+func draw_icon(icon: String, at: Vector2) -> void:
+	var rows: Array = ICONS[icon]
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] != ".":
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), ICON_COLORS[rows[y][x]])
 
 
 ## Armas na mão, balas e estágios de recarga já concluídos.
@@ -342,10 +382,8 @@ func _draw_notice(notice: Dictionary) -> void:
 	var box := Rect2(floorf((size.x - width - left - 6) / 2), _bottom() - 16 - height, ceilf(width + left + 6), height)
 	draw_rect(box.grow(1), FRAME)
 	draw_rect(box, INK)
-	for y in icon.size():
-		for x in icon[y].length():
-			if icon[y][x] != ".":
-				draw_rect(Rect2(box.position + Vector2(5 + x, floorf((height - 12) / 2) + y), Vector2.ONE), ICON_COLORS[icon[y][x]])
+	if icon:
+		draw_icon(notice.icon, box.position + Vector2(5, floorf((height - 12) / 2)))
 	_text(text_font, box.position + Vector2(left, 11), notice.text, TEXT_SIZE, TEXT)
 	_text(text_font, box.position + Vector2(left, 20), notice.detail, TEXT_SIZE, MUTED)
 

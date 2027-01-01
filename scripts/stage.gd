@@ -4,6 +4,7 @@ extends Node3D
 ## Espera os nós Player e CameraRig; acha sozinha os Encounter e Interactable da cena.
 
 const FADE_TIME := 0.45
+const SAMPLES := preload("res://scenes/props/amostras.tscn")
 
 @export var stage_name := ""
 @export var stage_subtitle := ""
@@ -20,6 +21,10 @@ var busy := false
 ## O que o E usaria agora.
 var nearby: Interactable
 
+## Amostras deixadas onde Matteo morreu. Só existe um monte por vez.
+var lost_samples: SampleDrop
+
+var _sample_taught := false
 var _hint_time := 0.0
 var _hint_done := 0.0
 
@@ -28,6 +33,7 @@ var _hint_done := 0.0
 
 func _ready() -> void:
 	player.died.connect(_on_player_died)
+	player.samples_gained.connect(_on_samples_gained)
 	for node in find_children("*", "Node3D", true, false):
 		if node is Encounter:
 			node.player = player
@@ -106,13 +112,15 @@ func _on_bonfire_used(bonfire: Bonfire) -> void:
 		bonfire.ignite()
 		notice("Fogueira acesa", "Se Matteo cair, volta para cá")
 		return
-	_return_to_rest()
+	await _return_to_rest()
+	_improve()
 
 
 func _on_player_died() -> void:
 	if hud:
 		hud.clear_messages()
 	busy = true
+	_leave_samples()
 	Music.stop(1.5)
 	# O texto espera a queda terminar, para não cobrir o corpo.
 	await get_tree().create_timer(1.2 if player.is_falling_to_death() else Player.DEATH_TIME, false, true).timeout
@@ -135,6 +143,10 @@ func _return_to_rest() -> void:
 	await _fade(0.0)
 	player.controls_enabled = true
 	busy = false
+	if is_instance_valid(lost_samples) and not lost_samples.visible:
+		lost_samples.show()
+		notice("%s onde Matteo caiu" % ("1 amostra ficou" if lost_samples.amount == 1 else "%d amostras ficaram" % lost_samples.amount),
+			"Morrer de novo antes de voltar lá as perde", "amostra", 5.0)
 
 
 func _reset_encounters() -> void:
@@ -148,6 +160,62 @@ func _fade(to: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(hud, "fade", to, FADE_TIME)
 	await tween.finished
+
+
+# --- Amostras ---
+
+func _on_samples_gained() -> void:
+	if not _sample_taught and player.samples == 1 and player.skills.values().max() == 0:
+		notice("Amostra de ghoul", "%d melhoram uma habilidade na fogueira" % Player.SKILL_COST, "amostra")
+	_sample_taught = true
+
+
+## Como em Dark Souls: as amostras ficam onde Matteo morreu, e as de uma morte anterior se perdem.
+func _leave_samples() -> void:
+	if is_instance_valid(lost_samples):
+		interactables.erase(lost_samples)
+		lost_samples.queue_free()
+		lost_samples = null
+	if player.samples == 0:
+		return
+	var at := player.ground_point
+	if player.is_falling_to_death():
+		# Da beira do buraco para o chão firme mais próximo.
+		var firm := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
+		at = Vector3(firm.x, at.y, firm.z)
+	lost_samples = SAMPLES.instantiate()
+	lost_samples.amount = player.samples
+	lost_samples.position = to_local(at)
+	lost_samples.used.connect(_on_samples_recovered.bind(lost_samples))
+	lost_samples.hide()
+	add_child(lost_samples)
+	interactables.append(lost_samples)
+	player.samples = 0
+
+
+func _on_samples_recovered(drop: SampleDrop) -> void:
+	interactables.erase(drop)
+	player.samples += drop.amount
+	Sfx.play(player, "cura_efeito")
+	Fx.burst(self, drop.global_position + Vector3.UP * 0.3, Fx.BLOOD, 20, 3.0, Vector3.UP, 0.07, 0.8)
+	notice("Amostras recuperadas", "", "amostra")
+	drop.queue_free()
+	lost_samples = null
+
+
+## Depois do descanso, abre o painel de melhorias até o jogador sair dele.
+func _improve() -> void:
+	if hud == null:
+		return
+	busy = true
+	player.controls_enabled = false
+	hud.upgrades.open()
+	await hud.upgrades.closed
+	# A tecla que fechou o painel não pode virar esquiva.
+	for i in 2:
+		await get_tree().physics_frame
+	player.controls_enabled = true
+	busy = false
 
 
 # --- Textos ---
