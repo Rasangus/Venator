@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/characters/corpos/criada.glb" id="1"]
+
+[node name="Criada" type="Node3D"]
+
+[node name="Modelo" parent="." instance=ExtResource("1")]

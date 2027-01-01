@@ -28,3 +28,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Armas brancas e de fogo, recarga em estágios, modelos e sons das armas, testes |
 | 01/01/2027 | Claude (Claude Code) | Fase da Ponte Carlos: desenho do percurso, cenário, código, dicas, sons e testes |
 | 01/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas, escritas nota a nota em código, sem gerador de música por IA; código que as toca no jogo |
+| 01/01/2027 | Claude (Claude Code) | Modelos 3D dos corpos caídos: seis moradores de Praga |
