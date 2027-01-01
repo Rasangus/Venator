@@ -2,9 +2,9 @@ class_name SwordTrail
 extends MeshInstance3D
 ## Rastro da lâmina: uma faixa entre as últimas posições da ponta e da base.
 
-@export var blade: Node3D
-@export var base_point := Vector3(0, 0.35, 0)
-@export var tip_point := Vector3(0, 1.12, 0.1)
+var blade: Node3D
+@export var base_point := Vector3(0, 0.3, 0)
+@export var tip_point := Vector3(0, 0.95, -0.06)
 @export var color := Color("d8dcd2")
 @export var samples := 7
 

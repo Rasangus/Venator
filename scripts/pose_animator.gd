@@ -1,39 +1,34 @@
 class_name PoseAnimator
 extends Node3D
-## Animação provisória por código. Cada pose é {junta: graus}; "pos" desloca o corpo em metros.
-## Um clipe é uma lista de [tempo, suavização, pose]; juntas ausentes seguem a locomoção.
+## Golpes animados por código sobre o esqueleto de um CharacterModel; andar e parar vêm do modelo.
+## Cada pose é {junta: graus}, com zero = braços e pernas para baixo; "pos" desloca o corpo em metros.
+## Um clipe é uma lista de [tempo, suavização, pose]; juntas ausentes seguem a guarda.
 
-const JOINTS := {
-	"torso": ^"Torso", "head": ^"Torso/Head",
-	"arm_l": ^"Torso/ArmL", "elbow_l": ^"Torso/ArmL/Elbow",
-	"arm_r": ^"Torso/ArmR", "elbow_r": ^"Torso/ArmR/Elbow",
-	"sword": ^"Torso/ArmR/Elbow/Sword",
-	"leg_l": ^"LegL", "knee_l": ^"LegL/Knee",
-	"leg_r": ^"LegR", "knee_r": ^"LegR/Knee",
-}
+const JOINTS: Array[String] = ["root", "pos", "torso", "head", "arm_l", "elbow_l", "arm_r", "elbow_r",
+	"sword", "leg_l", "knee_l", "leg_r", "knee_r"]
+## Segundos para entrar em um clipe e para voltar aos ciclos do modelo.
+const CLIP_IN := 0.06
+const CLIP_OUT := 0.16
 const BLEND_SPEED := 16.0
 
-var phase := 0.0
-var _nodes := {}
 var _pose := {}
 var _from := {}
 var _clip: Array = []
 var _time := 0.0
 var _hold := false
-var _meshes: Array[GeometryInstance3D] = []
+var _weight := 0.0
 var _flash := 0.0
+## Rotação de cada osso no ciclo do modelo, antes de misturar o golpe.
+var _cycle: Array[Quaternion] = []
+
+@onready var body: CharacterModel = $Corpo
 
 
 func _ready() -> void:
-	for joint: String in JOINTS:
-		var node := get_node_or_null(JOINTS[joint]) as Node3D
-		if node:
-			_nodes[joint] = node
-			_pose[joint] = node.rotation_degrees
-	_pose["root"] = Vector3.ZERO
-	_pose["pos"] = Vector3.ZERO
-	for node in find_children("*", "GeometryInstance3D", true, false):
-		_meshes.append(node)
+	for joint in JOINTS:
+		_pose[joint] = Vector3.ZERO
+	# Avança junto com a física, para congelar no impacto.
+	body.player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
 
 ## Toca um clipe a partir da pose atual. O último quadro fica parado até stop().
@@ -53,36 +48,47 @@ func stop() -> void:
 ## Avança a animação. `motion` é a velocidade no referencial do corpo (x = direita, z = trás).
 func advance(delta: float, motion: Vector3) -> void:
 	_time += delta
-	var target := _locomotion(delta, motion)
+	var guard := _guard()
 	var blend := 1.0 - exp(-BLEND_SPEED * delta)
 	var animated := _sample()
-	for joint: String in _pose:
+	for joint in JOINTS:
 		if animated.has(joint):
 			_pose[joint] = animated[joint]
 		elif not _hold:
-			_pose[joint] = _pose[joint].lerp(target.get(joint, Vector3.ZERO), blend)
+			_pose[joint] = _pose[joint].lerp(guard.get(joint, Vector3.ZERO), blend)
+	if _clip.is_empty():
+		_weight = move_toward(_weight, 0.0, delta / CLIP_OUT)
+	else:
+		_weight = move_toward(_weight, 1.0, delta / CLIP_IN)
+	_locomotion(motion)
+	body.player.advance(delta)
 	_apply()
 
 
-func flash(material: Material, time := 0.07) -> void:
+func flash(color: Color, time := 0.07) -> void:
 	_flash = time
-	_set_overlay(material)
+	body.flash(1.0, color)
 
 
 func clear_flash(delta: float) -> void:
 	if _flash > 0.0:
 		_flash -= delta
 		if _flash <= 0.0:
-			_set_overlay(null)
+			body.flash(0.0)
 
 
-func _set_overlay(material: Material) -> void:
-	for mesh in _meshes:
-		mesh.material_overlay = material
+func _locomotion(motion: Vector3) -> void:
+	var speed := Vector2(motion.x, motion.z).length()
+	body.locomotion(speed)
+	# De costas, o passo corre ao contrário.
+	if motion.z > 0.5 and absf(motion.z) > absf(motion.x):
+		body.player.speed_scale = -1.0
+	else:
+		body.player.speed_scale = 1.0
 
 
-## Pose de andar e de repouso; cada personagem define a sua.
-func _locomotion(_delta: float, _motion: Vector3) -> Dictionary:
+## Pose de guarda, de onde os golpes partem; cada personagem define a sua.
+func _guard() -> Dictionary:
 	return {}
 
 
@@ -119,9 +125,54 @@ func _ease(kind: String, x: float) -> float:
 
 
 func _apply() -> void:
-	for joint: String in _nodes:
-		_nodes[joint].rotation_degrees = _pose[joint]
-	var tilt: Vector3 = _pose["root"]
+	var tilt: Vector3 = _pose["root"] * _weight
 	rotation.x = deg_to_rad(tilt.x)
 	rotation.z = deg_to_rad(tilt.z)
-	position = Basis(Vector3.UP, rotation.y) * _pose["pos"]
+	position = Basis(Vector3.UP, rotation.y) * _pose["pos"] * _weight
+	if _weight <= 0.0:
+		return
+
+	var skeleton := body.skeleton
+	_cycle.resize(skeleton.get_bone_count())
+	for i in _cycle.size():
+		_cycle[i] = skeleton.get_bone_pose_rotation(i)
+	var hips := skeleton.find_bone("Hips")
+	skeleton.set_bone_pose_position(hips,
+		skeleton.get_bone_pose_position(hips).lerp(skeleton.get_bone_rest(hips).origin, _weight))
+
+	var half := Quaternion.IDENTITY.slerp(_turn("torso").get_rotation_quaternion(), 0.5)
+	_bend("Hips", Basis.IDENTITY)
+	_bend("Spine", Basis(half))
+	_bend("Chest", Basis(half))
+	_bend("Neck", Basis.IDENTITY)
+	_bend("Head", _turn("head"))
+	# O modelo está em pose T: `down` leva o braço até o lado do corpo.
+	for side: Array in [["Left", "_l", PI / 2], ["Right", "_r", -PI / 2]]:
+		var down := Basis(Vector3.BACK, side[2])
+		_bend(side[0] + "Shoulder", Basis.IDENTITY)
+		_bend(side[0] + "UpperArm", _turn("arm" + side[1]) * down)
+		_bend(side[0] + "LowerArm", down.inverse() * _turn("elbow" + side[1]) * down)
+		_bend(side[0] + "Hand", Basis.IDENTITY)
+		_bend(side[0] + "UpperLeg", _turn("leg" + side[1]))
+		_bend(side[0] + "LowerLeg", _turn("knee" + side[1]))
+		_bend(side[0] + "Foot", Basis.IDENTITY)
+
+
+func _turn(joint: String) -> Basis:
+	return Basis.from_euler(_pose[joint] * (PI / 180.0))
+
+
+## Gira um osso como body.pose_bone, misturado ao ciclo pelo peso do golpe.
+func _bend(bone: String, turn: Basis) -> void:
+	var skeleton := body.skeleton
+	var i := skeleton.find_bone(bone)
+	body.pose_bone(bone, turn.get_euler())
+	if _weight < 1.0:
+		skeleton.set_bone_pose_rotation(i, _cycle[i].slerp(skeleton.get_bone_pose_rotation(i), _weight))
+
+
+## Lugar de um osso, no espaço do modelo.
+func _bone_at(bone: String) -> Transform3D:
+	var skeleton := body.skeleton
+	return body.global_transform.affine_inverse() * skeleton.global_transform \
+		* skeleton.get_bone_global_pose(skeleton.find_bone(bone))
