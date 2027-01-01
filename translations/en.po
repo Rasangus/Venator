@@ -1,0 +1,440 @@
+# Textos do jogo em inglês. msgid é o texto em português, como está no código e nas cenas.
+# tests/idioma_test.gd acusa texto sem tradução ou que não cabe na tela.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# Menu
+msgid "Novo jogo"
+msgstr "New game"
+
+msgid "Continuar"
+msgstr "Continue"
+
+msgid "Opções"
+msgstr "Options"
+
+msgid "Controles"
+msgstr "Controls"
+
+msgid "Sair"
+msgstr "Quit"
+
+msgid "Sair do jogo"
+msgstr "Quit game"
+
+msgid "Menu principal"
+msgstr "Main menu"
+
+msgid "Voltar"
+msgstr "Back"
+
+msgid "Volume geral"
+msgstr "Master volume"
+
+msgid "Música"
+msgstr "Music"
+
+msgid "Efeitos"
+msgstr "Effects"
+
+msgid "Tela cheia"
+msgstr "Fullscreen"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Sim"
+msgstr "Yes"
+
+msgid "Não"
+msgstr "No"
+
+msgid "Do início da fase: %s"
+msgstr "From the start of: %s"
+
+msgid "A fase recomeça do início"
+msgstr "The level restarts from the beginning"
+
+# Lista de controles e dicas
+msgid "WASD"
+msgstr "WASD"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Espaço"
+msgstr "Space"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Roda"
+msgstr "Wheel"
+
+msgid "Clique esq."
+msgstr "Left click"
+
+msgid "Clique dir."
+msgstr "Right click"
+
+msgid "Shift + clique"
+msgstr "Shift + click"
+
+msgid "andar"
+msgstr "move"
+
+msgid "mirar"
+msgstr "aim"
+
+msgid "golpe leve"
+msgstr "light attack"
+
+msgid "golpe pesado"
+msgstr "heavy attack"
+
+msgid "aparar"
+msgstr "parry"
+
+msgid "esquivar"
+msgstr "dodge"
+
+msgid "correr"
+msgstr "run"
+
+msgid "travar mira"
+msgstr "lock on"
+
+msgid "travar a mira"
+msgstr "lock on"
+
+msgid "atirar"
+msgstr "shoot"
+
+msgid "atirar na direção do cursor"
+msgstr "shoot toward the cursor"
+
+msgid "recarregar"
+msgstr "reload"
+
+msgid "arma branca"
+msgstr "melee weapon"
+
+msgid "arma de fogo"
+msgstr "firearm"
+
+msgid "trocar de arma branca"
+msgstr "switch melee weapon"
+
+msgid "trocar de arma de fogo"
+msgstr "switch firearm"
+
+msgid "curar"
+msgstr "heal"
+
+msgid "estaca e usar"
+msgstr "stake / use"
+
+msgid "esconder"
+msgstr "hide this"
+
+msgid "todos os controles"
+msgstr "all controls"
+
+msgid "ghouls na arena"
+msgstr "ghouls in arena"
+
+msgid "trocar armadura"
+msgstr "change armor"
+
+msgid "cravar a estaca, ou ele se levanta"
+msgstr "drive the stake in, or it gets back up"
+
+msgid "começar um estágio da recarga"
+msgstr "start a reload stage"
+
+msgid "de novo, com o marcador na faixa"
+msgstr "again, with the marker in the zone"
+
+msgid "são 4 estágios, em partes ou seguidos"
+msgstr "4 stages, one at a time or in a row"
+
+# Armas
+msgid "Sabre"
+msgstr "Saber"
+
+msgid "Machado"
+msgstr "Axe"
+
+msgid "Claymore"
+msgstr "Claymore"
+
+msgid "Flintlock"
+msgstr "Flintlock"
+
+msgid "Bacamarte"
+msgstr "Blunderbuss"
+
+msgid "Revólver"
+msgstr "Revolver"
+
+msgid "Pólvora"
+msgstr "Powder"
+
+msgid "Bala"
+msgstr "Ball"
+
+msgid "Chumbo"
+msgstr "Shot"
+
+msgid "Vareta"
+msgstr "Ramrod"
+
+msgid "Cão"
+msgstr "Hammer"
+
+msgid "Abrir"
+msgstr "Open"
+
+msgid "Ejetar"
+msgstr "Eject"
+
+msgid "Carregar"
+msgstr "Load"
+
+msgid "Fechar"
+msgstr "Close"
+
+msgid "Travou!"
+msgstr "Jammed!"
+
+# Armadura e melhorias
+msgid "Sem sobretudo"
+msgstr "No overcoat"
+
+msgid "Sobretudo"
+msgstr "Overcoat"
+
+msgid "Sobretudo reforçado"
+msgstr "Reinforced overcoat"
+
+msgid "Melhorias"
+msgstr "Upgrades"
+
+msgid "Cada ponto custa %d amostras"
+msgstr "Each point costs %d samples"
+
+msgid "melhorar"
+msgstr "upgrade"
+
+msgid "sair"
+msgstr "leave"
+
+msgid "Vida"
+msgstr "Vitality"
+
+msgid "Vigor"
+msgstr "Endurance"
+
+msgid "Força"
+msgstr "Strength"
+
+msgid "Agilidade"
+msgstr "Agility"
+
+msgid "Vida máxima"
+msgstr "Max health"
+
+msgid "Fôlego máximo"
+msgstr "Max stamina"
+
+msgid "Dano corpo a corpo"
+msgstr "Melee damage"
+
+msgid "Stun corpo a corpo"
+msgstr "Melee stun"
+
+msgid "Dano de tiro"
+msgstr "Gun damage"
+
+msgid "Stun de tiro"
+msgstr "Gun stun"
+
+# Fases
+msgid "Ponte Carlos"
+msgstr "Charles Bridge"
+
+msgid "Cidade"
+msgstr "Old Town"
+
+msgid "Cidade Velha"
+msgstr "Old Town"
+
+msgid "Hospital"
+msgstr "Hospital"
+
+msgid "Praga, século XIX"
+msgstr "Prague, 19th century"
+
+msgid "Onde a praga começou"
+msgstr "Where the plague began"
+
+msgid "Lobisomem"
+msgstr "Werewolf"
+
+# Usar com E
+msgid "Usar"
+msgstr "Use"
+
+msgid "Estaca"
+msgstr "Stake"
+
+msgid "Acender a fogueira"
+msgstr "Light the bonfire"
+
+msgid "Descansar"
+msgstr "Rest"
+
+msgid "Pegar flintlock"
+msgstr "Take flintlock"
+
+msgid "Pegar machado"
+msgstr "Take axe"
+
+msgid "Pegar bacamarte"
+msgstr "Take blunderbuss"
+
+msgid "Pegar revólver"
+msgstr "Take revolver"
+
+msgid "Pegar a chave"
+msgstr "Take the key"
+
+msgid "Pegar o frasco"
+msgstr "Take the vial"
+
+msgid "Recuperar amostras"
+msgstr "Recover samples"
+
+msgid "Recuperar 1 amostra"
+msgstr "Recover 1 sample"
+
+msgid "Recuperar %d amostras"
+msgstr "Recover %d samples"
+
+msgid "Examinar as tábuas"
+msgstr "Examine the planks"
+
+msgid "Quebrar as tábuas"
+msgstr "Break the planks"
+
+msgid "Examinar o portão"
+msgstr "Examine the gate"
+
+msgid "Abrir o portão"
+msgstr "Open the gate"
+
+msgid "Abrir com a chave"
+msgstr "Open with the key"
+
+msgid "Entrar no hospital"
+msgstr "Enter the hospital"
+
+# Avisos
+msgid "Matteo caiu"
+msgstr "Matteo has fallen"
+
+msgid "Fogueira acesa"
+msgstr "Bonfire lit"
+
+msgid "Se Matteo cair, volta para cá"
+msgstr "If Matteo falls, he returns here"
+
+msgid "Amostra de ghoul"
+msgstr "Ghoul sample"
+
+msgid "%d melhoram uma habilidade na fogueira"
+msgstr "%d of them raise a skill at a bonfire"
+
+msgid "1 amostra ficou onde Matteo caiu"
+msgstr "1 sample was left where Matteo fell"
+
+msgid "%d amostras ficaram onde Matteo caiu"
+msgstr "%d samples were left where Matteo fell"
+
+msgid "Morrer de novo antes de voltar lá as perde"
+msgstr "Die again before reaching them and they are lost"
+
+msgid "Amostras recuperadas"
+msgstr "Samples recovered"
+
+msgid "Matteo sofre 25% menos dano"
+msgstr "Matteo takes 25% less damage"
+
+msgid "Um tiro, depois quatro estágios de recarga"
+msgstr "One shot, then a four-stage reload"
+
+msgid "O portão se abriu"
+msgstr "The gate has opened"
+
+msgid "Lento, desequilibra mais e quebra tábuas"
+msgstr "Slow, staggers more and breaks planks"
+
+msgid "Devastador de perto, fraco de longe"
+msgstr "Devastating up close, weak at range"
+
+msgid "Chave do hospital"
+msgstr "Hospital key"
+
+msgid "Abre o portão ao norte da praça"
+msgstr "Opens the gate north of the square"
+
+msgid "Frasco"
+msgstr "Vial"
+
+msgid "Matteo agora leva %d curas"
+msgstr "Matteo now carries %d heals"
+
+msgid "Tábuas bem pregadas. Um machado daria conta"
+msgstr "Firmly nailed planks. An axe would do it"
+
+msgid "Trancado. A chave deve estar na cidade"
+msgstr "Locked. The key must be somewhere in town"
+
+msgid "Não abre deste lado"
+msgstr "Does not open from this side"
+
+msgid "Ainda há ghouls no pátio"
+msgstr "There are still ghouls in the courtyard"
+
+msgid "Seis tiros antes de recarregar"
+msgstr "Six shots before reloading"
+
+msgid "Chave do pátio"
+msgstr "Courtyard key"
+
+msgid "Abre o portão do corredor"
+msgstr "Opens the corridor gate"
+
+msgid "Trancado. Algo respira do outro lado"
+msgstr "Locked. Something breathes on the other side"
+
+msgid "Pelo do lobisomem: 40% menos dano"
+msgstr "Werewolf fur: 40% less damage"
+
+msgid "O portão da mansão se abriu"
+msgstr "The mansion gate has opened"
+
+msgid "Fim do hospital por enquanto"
+msgstr "End of the hospital for now"
+
+msgid "E recomeça"
+msgstr "E to restart"
+
+# Arena de teste
+msgid "Praga respira"
+msgstr "Prague breathes"
+
+msgid "1, 2 ou 3 escolhem quantos ghouls vêm agora"
+msgstr "1, 2 or 3 choose how many ghouls come next"

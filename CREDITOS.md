@@ -40,3 +40,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Sistema de melhorias com amostras: código, painel, ícone, frascos no chão e testes (regras e números de Ramon) |
 | 01/01/2027 | Claude (Claude Code) | Menu principal, opções, pausa e jogo salvo |
 | 01/01/2027 | Claude (Claude Code) | Efeitos sonoros refeitos: escolha, mistura e tratamento das gravações em código; sons de amostras, melhoria e menu |
+| 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |

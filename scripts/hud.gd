@@ -1,6 +1,7 @@
 class_name Hud
 extends Control
 ## Interface em pixels do jogo: barras, mira travada, avisos e lista de controles.
+## Os textos chegam em português e são traduzidos ao desenhar (ver translations/en.po).
 
 const INK := Color("0b0c14")
 const FRAME := Color("94704f")
@@ -212,12 +213,12 @@ func draw_icon(icon: String, at: Vector2) -> void:
 
 ## Armas na mão, balas e estágios de recarga já concluídos.
 func _draw_weapons() -> void:
-	_text(text_font, Vector2(8, size.y - 27), player.weapon.name, TEXT_SIZE, TEXT)
+	_text(text_font, Vector2(8, size.y - 27), tr(player.weapon.name), TEXT_SIZE, TEXT)
 	var gun := player.gun
 	if gun == null:
 		return
 	var color := LIFE_LOST if player.gun_denied > 0.0 else TEXT
-	_text(text_font, Vector2(8, size.y - 17), gun.data.name, TEXT_SIZE, color)
+	_text(text_font, Vector2(8, size.y - 17), tr(gun.data.name), TEXT_SIZE, color)
 	if gun.stage > 0 or gun.ammo == 0:
 		_pips(Vector2(8, size.y - 12), gun)
 	else:
@@ -241,7 +242,7 @@ func _draw_reload() -> void:
 	var width := 64.0
 	var at := _on_screen(player.global_position + Vector3.UP * 2.3) + Vector2(-width / 2, -10)
 	var jammed := gun.jam_time > 0.0
-	_text(text_font, at + Vector2(width / 2, -4), "Travou!" if jammed else gun.stage_name(), TEXT_SIZE,
+	_text(text_font, at + Vector2(width / 2, -4), tr("Travou!" if jammed else gun.stage_name()), TEXT_SIZE,
 		LIFE_LOST if jammed else TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_rect(Rect2(at, Vector2(width, 6)).grow(1), INK)
 	draw_rect(Rect2(at, Vector2(width, 6)), LIFE if jammed else Color("3b3f52"))
@@ -260,7 +261,7 @@ func _draw_armor() -> void:
 		if i < player.armor:
 			draw_rect(Rect2(at + Vector2(1, 1), Vector2(5, 4)), MUTED)
 			draw_rect(Rect2(at + Vector2(2, 5), Vector2(3, 1)), MUTED)
-	_text(text_font, Vector2(28, 45), Player.ARMORS[player.armor].name, TEXT_SIZE, TEXT)
+	_text(text_font, Vector2(28, 45), tr(Player.ARMORS[player.armor].name), TEXT_SIZE, TEXT)
 
 
 func _draw_enemies() -> void:
@@ -281,14 +282,14 @@ func _draw_enemies() -> void:
 		if ghoul == player.lock_target:
 			_draw_reticle(ghoul)
 		if ghoul == prompt and player.state != Player.State.STAKE:
-			_key_prompt(at + Vector2(0, 16), "E", "Estaca")
+			_key_prompt(at + Vector2(0, 16), "E", tr("Estaca"))
 
 
 ## Nome, vida e postura do chefe, embaixo.
 func _draw_boss() -> void:
 	var width := floorf(size.x * 0.5)
 	var at := Vector2(floorf((size.x - width) / 2), size.y - 14)
-	_text(text_font, at + Vector2(0, -3), boss_name, TEXT_SIZE, TEXT)
+	_text(text_font, at + Vector2(0, -3), tr(boss_name), TEXT_SIZE, TEXT)
 	_bar(Rect2(at, Vector2(width, 5)), boss.health / boss.max_health, LIFE, _lagged_boss)
 	if boss.posture > 1.0:
 		_bar(Rect2(at + Vector2(0, 6), Vector2(width, 1)), boss.posture / boss.max_posture, POSTURE)
@@ -325,19 +326,21 @@ func _key_prompt(at: Vector2, key: String, label: String) -> void:
 func _draw_nearby() -> void:
 	var stage := player.get_parent() as Stage
 	if stage and stage.nearby:
-		_key_prompt(_on_screen(stage.nearby.global_position) + Vector2(0, 24), "E", stage.nearby.label)
+		_key_prompt(_on_screen(stage.nearby.global_position) + Vector2(0, 24), "E", tr(stage.nearby.label))
 
 
 func _draw_hints() -> void:
 	for i in hints.size():
 		var line := hints[i]
-		var key_width := text_font.get_string_size(line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
-		var width := key_width + 5 + text_font.get_string_size(line.label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		var key := tr(line.key)
+		var label := tr(line.label)
+		var key_width := text_font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
+		var width := key_width + 5 + text_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
 		var at := Vector2(floorf((size.x - width) / 2), _bottom() - 12 - (hints.size() - i) * 14)
 		draw_rect(Rect2(at, Vector2(width, 11)).grow(2), Color(INK, 0.75))
 		draw_rect(Rect2(at, Vector2(key_width, 11)), STAMINA if line.done else POSTURE)
-		draw_string(text_font, at + Vector2(3, 9), line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
-		_text(text_font, at + Vector2(key_width + 5, 9), line.label, TEXT_SIZE, MUTED if line.done else TEXT)
+		draw_string(text_font, at + Vector2(3, 9), key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
+		_text(text_font, at + Vector2(key_width + 5, 9), label, TEXT_SIZE, MUTED if line.done else TEXT)
 
 
 func _draw_controls() -> void:
@@ -348,8 +351,8 @@ func _draw_controls() -> void:
 	draw_rect(box, Color(INK, 0.75))
 	for i in controls.size():
 		var y := box.position.y + 9 + i * line
-		draw_string(text_font, Vector2(box.position.x + 5, y), controls[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
-		draw_string(text_font, Vector2(box.position.x + 54, y), controls[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
+		draw_string(text_font, Vector2(box.position.x + 5, y), tr(controls[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
+		draw_string(text_font, Vector2(box.position.x + 54, y), tr(controls[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
 
 
 func _draw_cursor() -> void:
@@ -366,17 +369,20 @@ func _draw_zone() -> void:
 	var shown := minf(_zone.time, ZONE_TIME - _zone.time) / ZONE_FADE
 	var alpha := ceilf(clampf(shown, 0.0, 1.0) * 5.0) / 5.0
 	var at := Vector2(size.x / 2, floorf(size.y * 0.3))
-	_text(title_font, at, _zone.name, TITLE_SIZE, Color(TEXT, alpha), HORIZONTAL_ALIGNMENT_CENTER)
-	var half := floorf(title_font.get_string_size(_zone.name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x / 2) + 8
+	var zone_name := tr(_zone.name)
+	_text(title_font, at, zone_name, TITLE_SIZE, Color(TEXT, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	var half := floorf(title_font.get_string_size(zone_name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x / 2) + 8
 	draw_rect(Rect2(floorf(at.x) - half, at.y + 8, half * 2, 1), Color(FRAME, alpha))
-	_text(text_font, at + Vector2(0, 21), _zone.detail, TEXT_SIZE, Color(MUTED, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	_text(text_font, at + Vector2(0, 21), tr(_zone.detail), TEXT_SIZE, Color(MUTED, alpha), HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_notice(notice: Dictionary) -> void:
 	var icon: Array = ICONS.get(notice.icon, [])
 	var left := 22.0 if icon else 6.0
 	var width := 0.0
-	for line: String in [notice.text, notice.detail]:
+	var text := tr(notice.text)
+	var detail := tr(notice.detail)
+	for line: String in [text, detail]:
 		width = maxf(width, text_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
 	var height := 24.0 if notice.detail else 15.0
 	var box := Rect2(floorf((size.x - width - left - 6) / 2), _bottom() - 16 - height, ceilf(width + left + 6), height)
@@ -384,14 +390,14 @@ func _draw_notice(notice: Dictionary) -> void:
 	draw_rect(box, INK)
 	if icon:
 		draw_icon(notice.icon, box.position + Vector2(5, floorf((height - 12) / 2)))
-	_text(text_font, box.position + Vector2(left, 11), notice.text, TEXT_SIZE, TEXT)
-	_text(text_font, box.position + Vector2(left, 20), notice.detail, TEXT_SIZE, MUTED)
+	_text(text_font, box.position + Vector2(left, 11), text, TEXT_SIZE, TEXT)
+	_text(text_font, box.position + Vector2(left, 20), detail, TEXT_SIZE, MUTED)
 
 
 func _draw_death() -> void:
 	var middle := floorf(size.y * 0.42)
 	draw_rect(Rect2(0, middle - 28, size.x, 42), Color(INK, 0.8))
-	_text(title_font, Vector2(size.x / 2, middle + 4), death_text, TITLE_SIZE, LIFE, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(title_font, Vector2(size.x / 2, middle + 4), tr(death_text), TITLE_SIZE, LIFE, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _bar(rect: Rect2, ratio: float, color: Color, lagged := 0.0) -> void:
