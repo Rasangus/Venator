@@ -4,6 +4,13 @@ extends Fighter
 
 signal died
 
+## Níveis de armadura: nome e parte do dano que passa.
+const ARMORS: Array[Dictionary] = [
+	{"name": "Sem sobretudo", "damage": 1.0},
+	{"name": "Sobretudo", "damage": 0.75},
+	{"name": "Sobretudo reforçado", "damage": 0.6},
+]
+
 enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD }
 
 @export var camera_rig: CameraRig
@@ -71,6 +78,12 @@ var weapon := {}
 var gun: Gun
 ## Tempo restante do aviso de arma vazia ou aberta.
 var gun_denied := 0.0
+## Índice em ARMORS. Não se perde ao morrer.
+var armor := 0:
+	set(level):
+		armor = clampi(level, 0, ARMORS.size() - 1)
+		if is_node_ready():
+			_show_armor()
 var controls_enabled := true
 ## Ponto do chão sob o cursor.
 var cursor := Vector3.ZERO
@@ -109,6 +122,7 @@ func _ready() -> void:
 	if not guns_found.is_empty():
 		equip_gun(guns_found[0])
 	_update_hands()
+	_show_armor()
 
 
 func _physics_process(delta: float) -> void:
@@ -557,7 +571,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		Fx.burst(get_parent(), global_position + Vector3.UP * 1.25 + facing() * 0.6, Fx.SPARK, 22, 6.0, facing() + Vector3.UP)
 		return HitResult.PARRIED
 
-	health = maxf(0.0, health - attack.damage)
+	health = maxf(0.0, health - attack.damage * ARMORS[armor].damage)
 	_invulnerable = 0.55
 	_buffer = ""
 	freeze(0.08)
@@ -573,6 +587,11 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	else:
 		_enter(State.HURT, "hurt")
 	return HitResult.HIT
+
+
+func _show_armor() -> void:
+	if model.body.has_method("set_armor"):
+		model.body.set_armor(armor)
 
 
 # --- Fôlego ---
