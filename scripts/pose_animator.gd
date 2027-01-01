@@ -14,6 +14,8 @@ const JOINTS := {
 const BLEND_SPEED := 16.0
 
 var phase := 0.0
+## Poses que substituem as da locomoção, conforme a arma na mão.
+var carry := {}
 var _nodes := {}
 var _pose := {}
 var _from := {}
@@ -54,6 +56,7 @@ func stop() -> void:
 func advance(delta: float, motion: Vector3) -> void:
 	_time += delta
 	var target := _locomotion(delta, motion)
+	target.merge(carry, true)
 	var blend := 1.0 - exp(-BLEND_SPEED * delta)
 	var animated := _sample()
 	for joint: String in _pose:

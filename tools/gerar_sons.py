@@ -91,5 +91,30 @@ def main():
     save("postura", noise(0.5, 900, 6000) * decay(0.5, 22) + np.sin(sweep(0.5, 320, 70)) * decay(0.5, 9), 0.9)
     save("sem_folego", np.sin(2 * np.pi * 110 * t(0.12)) * decay(0.12, 28), 0.3)
 
+    # Armas de fogo e recarga.
+    def shot(d, low, k, lo, hi):
+        return (np.sin(sweep(d, low, 32)) * decay(d, k) + 1.3 * noise(d, lo, hi) * decay(d, k * 1.6, 0.0005)
+                + 0.25 * noise(d, 150, 900) * decay(d, 4, 0.02))
+
+    def clicks(d, *hits):
+        """Estalos metálicos: (instante, frequência, volume)."""
+        x = np.zeros(int(SR * d))
+        for at, f, a in hits:
+            n = len(x) - int(at * SR)
+            s = np.arange(n) / SR
+            x[-n:] += a * (np.sin(2 * np.pi * f * s) + 0.6 * np.sin(2 * np.pi * f * 2.76 * s)) * np.exp(-s * 70)
+        return x + 0.04 * noise(d, 1500, 6000) * np.abs(x).max()
+
+    save("tiro_flintlock", shot(0.7, 150, 12, 300, 5000), 0.9)
+    save("tiro_bacamarte", shot(1.1, 110, 7, 120, 3200), 1.0)
+    save("tiro_revolver", shot(0.5, 190, 17, 500, 7000), 0.85)
+    save("clique_vazio", clicks(0.12, (0, 1500, 1)), 0.35)
+    save("recarga_inicio", clicks(0.2, (0, 900, 0.6), (0.08, 1200, 1)), 0.35)
+    save("recarga_acerto", clicks(0.3, (0, 1700, 1), (0.05, 2550, 0.9)), 0.6)
+    save("recarga_fim", clicks(0.2, (0, 1100, 1)), 0.4)
+    save("recarga_erro", np.sin(sweep(0.3, 170, 90)) * decay(0.3, 12) + clicks(0.3, (0, 480, 1), (0.07, 430, 0.8)), 0.6)
+    save("recarga_pronta", clicks(0.4, (0, 1300, 0.8), (0.09, 1950, 1), (0.18, 2600, 1)), 0.65)
+    save("troca_arma", noise(0.18, 1800, 6500) * bump(0.18, 0.06, 0.035) + 0.3 * clicks(0.18, (0.08, 1400, 1)), 0.35)
+
 
 main()

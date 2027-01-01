@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/aco.tres" id="1_aco"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="2_ferro"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="3_latao"]
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="4_madeira"]
+
+[sub_resource type="BoxMesh" id="Coronha"]
+size = Vector3(0.06, 0.2, 0.085)
+
+[sub_resource type="BoxMesh" id="Pomo"]
+size = Vector3(0.075, 0.06, 0.09)
+
+[sub_resource type="BoxMesh" id="Fuste"]
+size = Vector3(0.06, 0.36, 0.06)
+
+[sub_resource type="BoxMesh" id="Cano"]
+size = Vector3(0.05, 0.5, 0.05)
+
+[sub_resource type="BoxMesh" id="Boca"]
+size = Vector3(0.065, 0.04, 0.065)
+
+[sub_resource type="BoxMesh" id="Cao"]
+size = Vector3(0.03, 0.09, 0.04)
+
+[node name="Flintlock" type="Node3D"]
+
+[node name="Coronha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.57358, 0.81915, 0, -0.81915, 0.57358, 0, -0.02, 0.05)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("Coronha")
+
+[node name="Pomo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.57358, 0.81915, 0, -0.81915, 0.57358, 0, -0.1, 0.13)
+material_override = ExtResource("3_latao")
+mesh = SubResource("Pomo")
+
+[node name="Fuste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.02)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("Fuste")
+
+[node name="Cano" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, -0.035)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Cano")
+
+[node name="Boca" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, -0.035)
+material_override = ExtResource("3_latao")
+mesh = SubResource("Boca")
+
+[node name="Cao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, -0.42262, 0, 0.42262, 0.90631, 0.045, 0.06, -0.05)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("Cao")
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, -0.035)

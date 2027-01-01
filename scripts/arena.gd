@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_stake"):
 		Ghoul.stake_rule = not Ghoul.stake_rule
 		if hud:
-			hud.notify_short("Estaca ligada" if Ghoul.stake_rule else "Estaca desligada: o sabre mata")
+			hud.notify_short("Estaca ligada" if Ghoul.stake_rule else "Estaca desligada: as armas matam")
 	if restart_in > 0.0:
 		restart_in -= delta
 		if restart_in <= 0.0:

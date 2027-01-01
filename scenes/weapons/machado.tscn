@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/aco.tres" id="1_aco"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="3_ferro"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="4_latao"]
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="5_madeira"]
+
+[sub_resource type="BoxMesh" id="Cabo"]
+size = Vector3(0.055, 1.15, 0.06)
+
+[sub_resource type="BoxMesh" id="Pomo"]
+size = Vector3(0.07, 0.16, 0.075)
+
+[sub_resource type="BoxMesh" id="Anel"]
+size = Vector3(0.075, 0.05, 0.085)
+
+[sub_resource type="BoxMesh" id="Olho"]
+size = Vector3(0.085, 0.2, 0.13)
+
+[sub_resource type="BoxMesh" id="Folha"]
+size = Vector3(0.06, 0.26, 0.16)
+
+[sub_resource type="BoxMesh" id="Folha2"]
+size = Vector3(0.045, 0.4, 0.1)
+
+[sub_resource type="BoxMesh" id="FioAlto"]
+size = Vector3(0.035, 0.14, 0.09)
+
+[sub_resource type="BoxMesh" id="FioBaixo"]
+size = Vector3(0.035, 0.16, 0.09)
+
+[sub_resource type="BoxMesh" id="Espigao"]
+size = Vector3(0.05, 0.08, 0.16)
+
+[node name="Machado" type="Node3D"]
+
+[node name="Cabo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+material_override = ExtResource("5_madeira")
+mesh = SubResource("Cabo")
+
+[node name="Pomo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("Pomo")
+
+[node name="Anel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+material_override = ExtResource("4_latao")
+mesh = SubResource("Anel")
+
+[node name="Olho" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+material_override = ExtResource("3_ferro")
+mesh = SubResource("Olho")
+
+[node name="Folha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.13)
+material_override = ExtResource("3_ferro")
+mesh = SubResource("Folha")
+
+[node name="Folha2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, -0.25)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Folha2")
+
+[node name="FioAlto" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, -0.42262, 0, 0.42262, 0.90631, 0, 1, -0.27)
+material_override = ExtResource("1_aco")
+mesh = SubResource("FioAlto")
+
+[node name="FioBaixo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, 0.42262, 0, -0.42262, 0.90631, 0, 0.61, -0.27)
+material_override = ExtResource("1_aco")
+mesh = SubResource("FioBaixo")
+
+[node name="Espigao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0.13)
+material_override = ExtResource("3_ferro")
+mesh = SubResource("Espigao")

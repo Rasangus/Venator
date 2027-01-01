@@ -348,6 +348,10 @@ visible = false
 material_override = ExtResource("7_fulsm")
 mesh = SubResource("CylinderMesh_3v2ag")
 
+[node name="Gun" type="Node3D" parent="Model/Torso/ArmL/Elbow"]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, -0.29, -0.06)
+visible = false
+
 [node name="ArmR" type="Node3D" parent="Model/Torso" unique_id=1803071952]
 transform = Transform3D(0.99254614, -0.12186935, 0, 0.12186935, 0.99254614, 0, 0, 0, 1, 0.28, 0.48, 0)
 

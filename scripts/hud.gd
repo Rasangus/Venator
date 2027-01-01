@@ -19,7 +19,8 @@ const TITLE_SIZE := 42
 const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
-	["Shift", "correr"], ["Q", "travar mira"], ["R", "curar"], ["E", "estaca"],
+	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
+	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca"],
 	["1 2 3", "ghouls na arena"], ["T", "com ou sem estaca"], ["F1", "esconder"],
 ]
 
@@ -58,6 +59,9 @@ func _draw() -> void:
 		return
 	_draw_status()
 	_draw_enemies()
+	_draw_weapons()
+	if player.state == Player.State.RELOAD:
+		_draw_reload()
 	if show_controls:
 		_draw_controls()
 	_draw_cursor()
@@ -77,6 +81,49 @@ func _draw_status() -> void:
 		draw_rect(Rect2(at + Vector2(0, 2), Vector2(7, 7)), INK)
 		if i < player.heals:
 			draw_rect(Rect2(at + Vector2(1, 3), Vector2(5, 5)), VIAL)
+
+
+## Armas na mão, balas e estágios de recarga já concluídos.
+func _draw_weapons() -> void:
+	_text(text_font, Vector2(8, size.y - 27), player.weapon.name, TEXT_SIZE, TEXT)
+	var gun := player.gun
+	if gun == null:
+		return
+	var color := LIFE_LOST if player.gun_denied > 0.0 else TEXT
+	_text(text_font, Vector2(8, size.y - 17), gun.data.name, TEXT_SIZE, color)
+	if gun.stage > 0 or gun.ammo == 0:
+		_pips(Vector2(8, size.y - 12), gun)
+	else:
+		for i: int in gun.data.capacity:
+			var at := Vector2(8 + i * 5, size.y - 13)
+			draw_rect(Rect2(at, Vector2(3, 5)).grow(1), INK)
+			if i < gun.ammo:
+				draw_rect(Rect2(at, Vector2(3, 5)), POSTURE)
+
+
+func _pips(at: Vector2, gun: Gun) -> void:
+	for i: int in gun.data.stages.size():
+		var pip := Rect2(at + Vector2(i * 10, 0), Vector2(8, 3))
+		draw_rect(pip.grow(1), INK)
+		draw_rect(pip, STAMINA if i < gun.stage else Color(MUTED, 0.35))
+
+
+## Barra do estágio sobre Matteo: apertar com o marcador dentro da faixa conclui na hora.
+func _draw_reload() -> void:
+	var gun := player.gun
+	var width := 64.0
+	var at := _on_screen(player.global_position + Vector3.UP * 2.3) + Vector2(-width / 2, -10)
+	var jammed := gun.jam_time > 0.0
+	_text(text_font, at + Vector2(width / 2, -4), "Travou!" if jammed else gun.stage_name(), TEXT_SIZE,
+		LIFE_LOST if jammed else TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(at, Vector2(width, 6)).grow(1), INK)
+	draw_rect(Rect2(at, Vector2(width, 6)), LIFE if jammed else Color("3b3f52"))
+	if not gun.missed:
+		draw_rect(Rect2(at + Vector2(floorf(width * gun.zone_start), 0), Vector2(ceilf(width * gun.data.zone), 6)), POSTURE)
+	var marker := Rect2(at + Vector2(floorf((width - 2) * gun.progress), -2), Vector2(2, 10))
+	draw_rect(marker.grow(1), INK)
+	draw_rect(marker, TEXT)
+	_pips(at + Vector2(width / 2 - 19, 11), gun)
 
 
 func _draw_enemies() -> void:
