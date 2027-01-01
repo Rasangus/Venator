@@ -39,7 +39,8 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora.
 - Para matar Matteo por código, use `player.die()`; com `die("fall")`, ele se debate na queda e a câmera para.
 - Ghouls mortos com a estaca ficam no chão até Matteo descansar ou renascer (`Encounter.reset`).
-- `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
+- `tools/gerar_sons.py`: monta os efeitos sonoros a partir das gravações de `tools/fontes_sons/` (precisa de ffmpeg, numpy e scipy). `python3 tools/gerar_sons.py passo` refaz só um.
+- `scripts/sfx.gd`: efeitos. `Sfx.play(nó, "acerto")` sorteia entre `acerto.wav`, `acerto_2.wav`...; tudo sai no canal `Efeitos`. Ambientes são `.ogg` e não têm notas nem pingos.
 - `scripts/music.gd`: música. `Music.play("lobisomem")` troca a faixa com fusão; o volume de cada uma fica em `TRACKS`. Cada fase escolhe a sua em `music`, no nó raiz.
 - `tools/gerar_musicas.py`: recria as faixas de `music/`. O que instalar está no começo do arquivo.
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.

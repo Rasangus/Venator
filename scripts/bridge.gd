@@ -134,7 +134,7 @@ func _on_first_ghouls(encounter: Encounter) -> void:
 func _on_flintlock() -> void:
 	player.guns_found.append("flintlock")
 	player.equip_gun("flintlock")
-	Sfx.play(player, "recarga_pronta")
+	Sfx.play(player, "item")
 	notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
 	_teach("shoot", [["F", "atirar na direção do cursor", _doing(Player.State.SHOOT)]], 40.0)
 

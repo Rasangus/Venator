@@ -38,7 +38,7 @@ func start() -> void:
 func _on_axe() -> void:
 	player.melee_found.append("machado")
 	player.equip_melee("machado")
-	Sfx.play(player, "recarga_pronta")
+	Sfx.play(player, "item")
 	_planks.label = "Quebrar as tábuas"
 	notice("Machado", "Lento, desequilibra mais e quebra tábuas", "machado")
 	hint([["Roda", "trocar de arma branca", func() -> bool: return player.weapon.id != "machado"]], 25.0)
@@ -47,7 +47,7 @@ func _on_axe() -> void:
 func _on_blunderbuss() -> void:
 	player.guns_found.append("bacamarte")
 	player.equip_gun("bacamarte")
-	Sfx.play(player, "recarga_pronta")
+	Sfx.play(player, "item")
 	notice("Bacamarte", "Devastador de perto, fraco de longe", "bacamarte")
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT],
 		["X", "trocar de arma de fogo", func() -> bool: return player.gun.id != "bacamarte"]], 25.0)
@@ -56,7 +56,7 @@ func _on_blunderbuss() -> void:
 func _on_key() -> void:
 	has_key = true
 	_hospital_gate.label = "Abrir com a chave"
-	Sfx.play(player, "recarga_acerto")
+	Sfx.play(player, "item")
 	notice("Chave do hospital", "Abre o portão ao norte da praça", "chave")
 	_ambush.wake()
 

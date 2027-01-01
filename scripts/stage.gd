@@ -38,6 +38,7 @@ func _ready() -> void:
 				node.used.connect(_on_bonfire_used.bind(node))
 	var wind := AudioStreamPlayer.new()
 	wind.stream = Sfx.looped(ambience)
+	wind.bus = Sfx.BUS
 	wind.volume_db = -12.0
 	add_child(wind)
 	wind.play()
