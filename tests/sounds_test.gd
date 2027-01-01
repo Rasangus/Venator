@@ -46,6 +46,13 @@ func _run() -> void:
 	for id: String in ["rio_noite", "cidade_noite", "hospital_noite", "fogueira"]:
 		var loop := Sfx.looped(id)
 		_check(loop.loop and loop.get_length() >= 20.0, "%s repete a cada %.0f s" % [id, loop.get_length()])
+	var main: Node = load("res://scenes/ponte.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var matteo: Player = main.get_node("WorldView/World").player
+	var ear := matteo.get_viewport().get_audio_listener_3d()
+	_check(ear != null and ear.global_position.distance_to(matteo.global_position) < CameraRig.EAR_DISTANCE + 2.0,
+		"o jogo escuta de perto de Matteo, e não da câmera")
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
 	quit(1 if failures else 0)
 

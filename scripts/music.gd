@@ -7,9 +7,9 @@ extends Node
 ## Nos chefes o volume é maior: na exploração a música só acompanha o rio e os passos.
 const TRACKS := {
 	"menu": {"loop": 18.4138, "volume": -5.0},
-	"exploracao": {"loop": 15.6, "volume": -7.0},
-	"lobisomem": {"loop": 15.4737, "volume": -6.0},
-	"vampiro": {"loop": 19.3333, "volume": -6.0},
+	"exploracao": {"loop": 15.6, "volume": -9.0},
+	"lobisomem": {"loop": 15.4737, "volume": -9.0},
+	"vampiro": {"loop": 19.3333, "volume": -9.0},
 }
 const SILENCE := -60.0
 

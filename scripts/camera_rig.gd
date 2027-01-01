@@ -4,6 +4,8 @@ extends Node3D
 
 ## Maior tremor, em pixels da imagem. A borda extra de Main precisa cobri-lo.
 const MAX_SHAKE := 4.0
+## Distância do ponto de escuta até Matteo. Ouvir da câmera, a 60 m, deixava os efeitos 17 dB abaixo do certo e abafados.
+const EAR_DISTANCE := 12.0
 
 @export var target: Node3D
 @export var follow_speed := 9.0
@@ -30,6 +32,10 @@ var _trauma := 0.0
 
 func _ready() -> void:
 	target.add_to_group("player")
+	var ear := AudioListener3D.new()
+	ear.position.z = EAR_DISTANCE
+	add_child(ear)
+	ear.make_current()
 	snap_to_target()
 
 

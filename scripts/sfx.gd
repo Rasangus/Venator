@@ -15,7 +15,9 @@ static func play(at: Node3D, sound: String, volume_db := 0.0, pitch_range := 0.0
 	player.stream = _pick(sound)
 	player.bus = BUS
 	player.volume_db = volume_db
-	player.unit_size = 8.0
+	# Volume cheio junto de Matteo; cai com a distância, sem abafar.
+	player.unit_size = CameraRig.EAR_DISTANCE
+	player.attenuation_filter_cutoff_hz = 20500.0
 	player.pitch_scale = randf_range(1.0 - pitch_range, 1.0 + pitch_range)
 	player.finished.connect(player.queue_free)
 	at.get_parent().add_child(player)
