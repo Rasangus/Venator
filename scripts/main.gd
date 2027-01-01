@@ -1,17 +1,28 @@
 extends Node
 ## Renderiza o mundo em baixa resolução e amplia com pixels inteiros.
 
-## Borda extra que esconde o deslocamento fino da tela.
-const MARGIN := 1
+## Borda extra que esconde o deslocamento fino da tela e o tremor de impacto.
+const MARGIN := 6
 
 ## Altura aproximada da imagem em pixels. Menor = pixels maiores.
 @export_range(120, 540) var target_height := 216
+
+## Cenário carregado, com os nós Player e CameraRig.
+@export var world_scene: PackedScene
 
 var pixel_scale := 1
 
 @onready var world_view: SubViewport = $WorldView
 @onready var screen: TextureRect = $Screen
+@onready var hud: Hud = $Hud
+@onready var world: Node3D = $WorldView/World
 @onready var camera_rig: CameraRig = $WorldView/World/CameraRig
+
+
+func _enter_tree() -> void:
+	var loaded := world_scene.instantiate()
+	loaded.name = "World"
+	$WorldView.add_child(loaded)
 
 
 func _ready() -> void:
@@ -19,6 +30,11 @@ func _ready() -> void:
 	screen.texture = world_view.get_texture()
 	get_viewport().size_changed.connect(_update_resolution)
 	_update_resolution()
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN # a interface desenha a mira
+	hud.player = world.get_node("Player")
+	hud.camera = camera_rig.camera
+	if world is Arena:
+		world.hud = hud
 
 
 func _update_resolution() -> void:
@@ -28,10 +44,13 @@ func _update_resolution() -> void:
 	world_view.size = low_res
 	screen.size = Vector2(low_res * pixel_scale)
 	camera_rig.set_view_height(low_res.y)
+	hud.scale = Vector2.ONE * pixel_scale
+	hud.size = (window_size / pixel_scale).floor()
 
 
 func _process(_delta: float) -> void:
 	# A câmera anda de pixel em pixel; a tela desliza a fração que falta.
-	var offset := camera_rig.pixel_offset * Vector2(-1, 1)
+	var offset := camera_rig.pixel_offset * Vector2(-1, 1) + camera_rig.shake_offset
 	screen.position = ((offset - Vector2.ONE * MARGIN) * pixel_scale).round()
+	hud.world_offset = screen.position / pixel_scale
 	camera_rig.pointer = (get_viewport().get_mouse_position() - screen.position) / pixel_scale

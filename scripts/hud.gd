@@ -1,0 +1,164 @@
+class_name Hud
+extends Control
+## Interface em pixels do jogo: barras, mira travada, avisos e lista de controles.
+
+const INK := Color("0b0c14")
+const FRAME := Color("94704f")
+const LIFE := Color("963a30")
+const LIFE_LOST := Color("e89a50")
+const STAMINA := Color("73834a")
+const POSTURE := Color("f6d08a")
+const TEXT := Color("d8dcd2")
+const MUTED := Color("a6b4bb")
+const VIAL := Color("9da362")
+
+## Tamanhos em que as fontes caem exatamente na grade de pixels.
+const TEXT_SIZE := 8
+const TITLE_SIZE := 42
+
+const CONTROLS := [
+	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
+	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
+	["Shift", "correr"], ["Q", "travar mira"], ["R", "curar"], ["E", "estaca"],
+	["1 2 3", "ghouls na arena"], ["T", "com ou sem estaca"], ["F1", "esconder"],
+]
+
+@export var title_font: Font
+@export var text_font: Font
+
+var player: Player
+var camera: Camera3D
+## Posição da imagem do mundo em relação à janela, em pixels do jogo.
+var world_offset := Vector2.ZERO
+var title := ""
+var subtitle := ""
+var note := ""
+var show_controls := true
+var _note_time := 0.0
+var _lagged_health := 1.0
+
+
+func notify_short(text: String) -> void:
+	note = text
+	_note_time = 2.5
+
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("toggle_help"):
+		show_controls = not show_controls
+	_note_time -= delta
+	if player:
+		var ratio := player.health / player.max_health
+		_lagged_health = maxf(ratio, move_toward(_lagged_health, ratio, 0.5 * delta))
+	queue_redraw()
+
+
+func _draw() -> void:
+	if player == null:
+		return
+	_draw_status()
+	_draw_enemies()
+	if show_controls:
+		_draw_controls()
+	_draw_cursor()
+	if _note_time > 0.0:
+		_text(text_font, Vector2(size.x / 2, size.y - 24), note, TEXT_SIZE, POSTURE, HORIZONTAL_ALIGNMENT_CENTER)
+	if title:
+		_banner(title, subtitle, LIFE if player.state == Player.State.DEAD else POSTURE)
+
+
+func _draw_status() -> void:
+	_bar(Rect2(8, 8, 110, 6), player.health / player.max_health, LIFE, _lagged_health)
+	var stamina_color := LIFE_LOST if player.stamina_denied > 0.0 else STAMINA
+	_bar(Rect2(8, 17, 90, 4), player.stamina / player.max_stamina, stamina_color)
+	for i in player.max_heals:
+		var at := Vector2(8 + i * 9, 25)
+		draw_rect(Rect2(at + Vector2(2, 0), Vector2(3, 2)), FRAME)
+		draw_rect(Rect2(at + Vector2(0, 2), Vector2(7, 7)), INK)
+		if i < player.heals:
+			draw_rect(Rect2(at + Vector2(1, 3), Vector2(5, 5)), VIAL)
+
+
+func _draw_enemies() -> void:
+	var prompt := player.stake_candidate()
+	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
+		# As barras ficam sob os pés, para não tampar quem está atrás.
+		var at := _on_screen(ghoul.global_position if ghoul.state != Ghoul.State.DOWN else ghoul.stake_point()) + Vector2(0, 7)
+		if ghoul.state == Ghoul.State.DOWN:
+			# Quanto falta para ele se levantar.
+			_bar(Rect2(at.x - 11, at.y, 22, 2), 1.0 - ghoul.state_time / ghoul.down_time, MUTED)
+		else:
+			if ghoul.health < ghoul.max_health or ghoul == player.lock_target:
+				_bar(Rect2(at.x - 12, at.y, 24, 2), ghoul.health / ghoul.max_health, LIFE)
+			if ghoul.posture > 1.0:
+				_bar(Rect2(at.x - 12, at.y + 3, 24, 1), ghoul.posture / ghoul.max_posture, POSTURE)
+		if ghoul == player.lock_target:
+			_draw_reticle(ghoul)
+		if ghoul == prompt and player.state != Player.State.STAKE:
+			_key_prompt(at + Vector2(0, 16), "E", "Estaca")
+
+
+func _on_screen(point: Vector3) -> Vector2:
+	return (camera.unproject_position(point) + world_offset).floor()
+
+
+func _draw_reticle(ghoul: Ghoul) -> void:
+	var at := _on_screen(ghoul.global_position + Vector3.UP * 0.9)
+	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var corner := at + side * 7
+		draw_rect(Rect2(corner, Vector2.ONE).grow(1), INK)
+		draw_rect(Rect2(corner, Vector2.ONE), TEXT)
+
+
+func _key_prompt(at: Vector2, key: String, label: String) -> void:
+	var width := text_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 15
+	var left := (at.x - width / 2.0)
+	var box := Rect2(floorf(left), at.y - 9, 11, 11)
+	draw_rect(box.grow(1), INK)
+	draw_rect(box, POSTURE)
+	draw_string(text_font, box.position + Vector2(3, 9), key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
+	_text(text_font, box.position + Vector2(15, 9), label, TEXT_SIZE, TEXT)
+
+
+func _draw_controls() -> void:
+	var line := 8
+	var height := CONTROLS.size() * line + 6
+	var box := Rect2(size.x - 124, size.y - height - 6, 118, height)
+	draw_rect(box, Color(INK, 0.75))
+	for i in CONTROLS.size():
+		var y := box.position.y + 9 + i * line
+		draw_string(text_font, Vector2(box.position.x + 5, y), CONTROLS[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
+		draw_string(text_font, Vector2(box.position.x + 54, y), CONTROLS[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
+
+
+func _draw_cursor() -> void:
+	var at := get_local_mouse_position().floor()
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var tick := Rect2(at + side * 3, Vector2.ONE).expand(at + side * 5 + Vector2.ONE).expand(at + side * 5)
+		draw_rect(tick.grow(1), INK)
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		for step in [3, 4, 5]:
+			draw_rect(Rect2(at + side * step, Vector2.ONE), TEXT)
+
+
+func _banner(big: String, small: String, color: Color) -> void:
+	var middle := floorf(size.y * 0.42)
+	draw_rect(Rect2(0, middle - 30, size.x, 58), Color(INK, 0.8))
+	_text(title_font, Vector2(size.x / 2, middle + 2), big, TITLE_SIZE, color, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(text_font, Vector2(size.x / 2, middle + 19), small, TEXT_SIZE, TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _bar(rect: Rect2, ratio: float, color: Color, lagged := 0.0) -> void:
+	draw_rect(rect.grow(1), INK)
+	if lagged > ratio:
+		draw_rect(Rect2(rect.position, Vector2(ceilf(rect.size.x * lagged), rect.size.y)), LIFE_LOST)
+	draw_rect(Rect2(rect.position, Vector2(ceilf(rect.size.x * clampf(ratio, 0, 1)), rect.size.y)), color)
+
+
+func _text(font: Font, at: Vector2, text: String, font_size: int, color: Color,
+		align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	if align == HORIZONTAL_ALIGNMENT_CENTER:
+		at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x / 2.0
+	at = at.floor()
+	draw_string(font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

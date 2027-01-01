@@ -1,0 +1,231 @@
+extends SceneTree
+## Confere as regras do combate com entradas simuladas, sem IA, e depois deixa um robô lutar.
+## godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
+
+var failures := 0
+var arena: Arena
+var player: Player
+var ghoul: Ghoul
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	seed(7)
+	arena = load("res://scenes/arena_world.tscn").instantiate()
+	root.add_child(arena)
+	await physics_frame
+	await physics_frame
+	player = arena.player
+	player.read_mouse = false
+
+	await _reset(1.6)
+	await _press("attack")
+	await _wait(30)
+	_check(ghoul.health == 82.0, "golpe leve acerta uma vez (vida %d)" % ghoul.health)
+	_check(player.stamina < 100.0, "golpe gasta fôlego")
+
+	await _reset(1.6)
+	for i in 3:
+		await _press("attack")
+		await _wait(24)
+	await _wait(20)
+	_check(ghoul.health == 37.0, "sequência de três golpes (vida %d)" % ghoul.health)
+
+	await _reset(1.8)
+	Input.action_press("sprint")
+	await _press("attack")
+	Input.action_release("sprint")
+	await _wait(60)
+	_check(ghoul.health == 58.0 and ghoul.posture > 30.0, "golpe pesado (vida %d)" % ghoul.health)
+
+	await _reset(1.8)
+	player.cursor = player.global_position + Vector3(0, 0, 5)
+	await _press("attack")
+	await _wait(30)
+	_check(ghoul.health == 100.0 and player.facing().z > 0.9, "golpe sai na direção do cursor")
+
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
+	await _wait(60)
+	_check(player.health == 82.0, "garra acerta quem fica parado (vida %d)" % player.health)
+
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
+	await _wait(28)
+	Input.action_press("move_left")
+	await _press("dodge")
+	await _wait(40)
+	Input.action_release("move_left")
+	_check(player.health == 100.0, "esquiva lateral evita a garra")
+
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
+	await _wait(29)
+	await _press("parry")
+	await _wait(16)
+	_check(player.health == 100.0 and ghoul.state == Ghoul.State.PARRIED, "aparar na hora certa")
+
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
+	await _press("parry")
+	await _wait(60)
+	_check(player.health < 100.0, "aparar cedo demais falha")
+
+	await _reset(5.0)
+	ghoul.start_attack("leap")
+	await _wait(50)
+	await _press("parry")
+	await _wait(30)
+	_check(player.health == 72.0, "salto não pode ser aparado (vida %d)" % player.health)
+
+	await _reset(1.8)
+	ghoul.posture = 60.0
+	ghoul.start_attack("swipe")
+	await _wait(29)
+	await _press("parry")
+	await _wait(40)
+	_check(ghoul.state == Ghoul.State.BROKEN and player.stake_candidate() == ghoul, "aparar quebra a postura")
+	var broken := ghoul
+	await _press("stake")
+	await _wait(150)
+	_check(not is_instance_valid(broken) and player.state == Player.State.MOVE, "estaca destrói o ghoul ajoelhado")
+
+	await _reset(1.6)
+	ghoul.health = 10.0
+	await _press("attack")
+	await _wait(40)
+	_check(ghoul.state == Ghoul.State.DOWN, "sem vida, o ghoul cai")
+	await _wait(390)
+	_check(ghoul.is_active() and ghoul.health == ghoul.rise_health, "sem estaca, ele se levanta")
+	ghoul.health = 10.0
+	player.cursor = ghoul.global_position
+	player.global_position = ghoul.global_position + Vector3(0, 0, 1.6)
+	await _press("attack")
+	await _wait(50)
+	var fallen := ghoul
+	await _press("stake")
+	await _wait(150)
+	_check(not is_instance_valid(fallen), "estaca destrói o ghoul caído")
+
+	await _reset(1.6)
+	Ghoul.stake_rule = false
+	ghoul.health = 10.0
+	fallen = ghoul
+	await _press("attack")
+	await _wait(120)
+	_check(not is_instance_valid(fallen), "com a estaca desligada, o sabre mata")
+	Ghoul.stake_rule = true
+
+	await _reset(8.0)
+	player.health = 30.0
+	await _press("heal")
+	await _wait(70)
+	_check(player.health == 75.0 and player.heals == 2, "cura recupera vida e gasta um frasco")
+	await _press("lock_on")
+	_check(player.lock_target == ghoul, "Q trava no ghoul")
+	await _press("lock_on")
+	_check(player.lock_target == null, "Q de novo solta")
+
+	await _reset(1.8)
+	player.health = 5.0
+	ghoul.start_attack("swipe")
+	await _wait(60)
+	_check(player.state == Player.State.DEAD, "Matteo morre sem vida")
+	await _wait(260)
+	_check(player.state == Player.State.MOVE and player.health == 100.0, "a luta recomeça")
+
+	for count: int in [1, 3]:
+		await _bot_fight(count)
+	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
+	quit(1 if failures else 0)
+
+
+## Um jogador razoável: trava, apara ou esquiva quando vê o ataque e revida.
+func _bot_fight(count: int) -> void:
+	arena.ghoul_count = count
+	arena.start()
+	await _wait(2)
+	var frames := 0
+	var hits_taken := 0
+	var last_health := player.health
+	var attacks := 0
+	var seen := {}
+	while arena.restart_in < 0.0 and frames < 60 * 90:
+		frames += 1
+		await physics_frame
+		if player.health < last_health:
+			hits_taken += 1
+		last_health = player.health
+		var near := player._find_lock(player.global_position)
+		for other: Ghoul in get_nodes_in_group("ghouls"):
+			if other.state == Ghoul.State.ATTACK and not seen.has([other, frames - roundi(other.state_time * 60)]):
+				if other.state_time < 0.02:
+					attacks += 1
+		var move := Vector2.ZERO
+		if player.stake_candidate():
+			_tap("stake")
+		elif near:
+			player.cursor = near.global_position
+			var distance := player.flat_to(near.global_position).length()
+			var threat := near.state == Ghoul.State.ATTACK
+			if threat and near.attack_name == "leap" and absf(near.state_time - 0.8) < 0.01:
+				_tap("dodge")
+			elif threat and near.attack_name != "leap" and near.state_time > 0.47 and near.state_time < 0.5 and randf() < 0.6:
+				_tap("parry")
+			elif distance > 2.1:
+				var to := player.flat_to(near.global_position).normalized().rotated(Vector3.UP, -player.camera_rig.rotation.y)
+				move = Vector2(to.x, to.z)
+			elif not threat and player.stamina > 30.0 and frames % 20 == 0:
+				_tap("attack")
+		_steer(move)
+	_steer(Vector2.ZERO)
+	var won := player.state != Player.State.DEAD and arena.restart_in >= 0.0
+	print("robô   %d ghoul(s): %s em %.0f s, %d ataques, %d golpes sofridos, vida %d" % [
+		count, "venceu" if won else ("morreu" if arena.restart_in >= 0.0 else "TEMPO ESGOTADO"), frames / 60.0, attacks, hits_taken, player.health])
+	_check(arena.restart_in >= 0.0, "luta contra %d termina" % count)
+
+
+func _steer(move: Vector2) -> void:
+	for pair: Array in [["move_left", -move.x], ["move_right", move.x], ["move_forward", -move.y], ["move_back", move.y]]:
+		if pair[1] > 0.05:
+			Input.action_press(pair[0], pair[1])
+		else:
+			Input.action_release(pair[0])
+
+
+func _reset(distance: float) -> void:
+	arena.ghoul_count = 1
+	arena.start()
+	ghoul = get_first_node_in_group("ghouls")
+	ghoul.ai_enabled = false
+	ghoul.global_position = player.global_position + Vector3(0, 0, -distance)
+	ghoul.face(Vector3.BACK)
+	ghoul.reset_physics_interpolation()
+	player.face(Vector3.FORWARD)
+	player.cursor = ghoul.global_position
+	await _wait(4)
+
+
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await physics_frame
+	await physics_frame
+	Input.action_release(action)
+
+
+func _press(action: String) -> void:
+	await _tap(action)
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+
+
+func _check(ok: bool, label: String) -> void:
+	print(("ok     " if ok else "FALHA  ") + label)
+	if not ok:
+		failures += 1

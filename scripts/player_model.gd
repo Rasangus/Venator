@@ -1,33 +1,62 @@
-extends Node3D
-## Animação provisória por código, até entrarem modelo e animações definitivos.
+extends PoseAnimator
+## Matteo: sabre na mão direita, estaca e frasco na esquerda, e o sobretudo que segue as pernas.
 
-@export var stride_length := 2.6
+const COAT_FOLLOW := 0.8
 
-var _phase := 0.0
-var _move := 0.0
+## Inclinação do sobretudo, com atraso: frente e trás de cada lado, em radianos.
+var _coat := {"FL": 0.0, "FR": 0.0, "BL": 0.0, "BR": 0.0}
+var _speed := 0.0
 
-@onready var body: CharacterBody3D = owner
-@onready var torso: Node3D = $Torso
-@onready var cape: Node3D = $Torso/Cape
-@onready var arms: Array[Node3D] = [$Torso/ArmL, $Torso/ArmR]
-@onready var legs: Array[Node3D] = [$LegL, $LegR]
-@onready var knees: Array[Node3D] = [$LegL/Knee, $LegR/Knee]
-@onready var _torso_y := torso.position.y
+@onready var sword: Node3D = $Sword
+@onready var stake: Node3D = $Estaca
+@onready var flask: Node3D = $Frasco
 
 
-func _physics_process(delta: float) -> void:
-	var real := body.get_real_velocity()
-	var speed := Vector2(real.x, real.z).length()
-	_move = move_toward(_move, clampf(speed / 4.2, 0.0, 1.5), 6.0 * delta)
-	_phase = wrapf(_phase + TAU * speed / stride_length * delta, 0.0, TAU)
+func _ready() -> void:
+	# O sabre do modelo pronto dá lugar ao do combate, que cada golpe gira.
+	body.find_child("MaoDireita").hide()
+	super()
 
-	var breath := sin(Time.get_ticks_msec() * 0.002) * 0.012
-	torso.position.y = _torso_y + breath + absf(cos(_phase)) * 0.05 * _move
-	torso.rotation.x = -0.14 * _move
-	cape.rotation.x = -0.12 - 0.5 * _move - sin(_phase * 2.0) * 0.06 * _move
-	for i in 2:
-		var side := 1.0 if i == 0 else -1.0
-		var swing := sin(_phase) * side
-		legs[i].rotation.x = swing * 0.65 * _move
-		knees[i].rotation.x = -maxf(0.0, cos(_phase) * side) * 1.1 * _move
-		arms[i].rotation.x = -swing * 0.55 * _move
+
+func play(clip: Array, hold := false) -> void:
+	super(clip, hold)
+	flask.visible = clip == PlayerMoves.CLIPS["heal"]
+
+
+func stop() -> void:
+	super()
+	flask.visible = false
+
+
+func advance(delta: float, motion: Vector3) -> void:
+	_speed = lerpf(_speed, Vector2(motion.x, motion.z).length(), 1.0 - exp(-8.0 * delta))
+	super(delta, motion)
+
+
+func _secondary(delta: float) -> void:
+	var blend := 1.0 - exp(-14.0 * delta) if delta > 0.0 else 1.0
+	var hips := _turn("Hips").inverse()
+	for s: String in SIDES:
+		# Coxa à frente levanta a aba da frente; coxa atrás, a de trás.
+		var thigh := (_turn("Hips") * _turn(SIDES[s] + "UpperLeg")).get_euler().x
+		var wind := minf(_speed, 10.0) * 0.045
+		for corner: String in ["F", "B"]:
+			var key := corner + s.to_upper()
+			var goal := maxf(0.0, thigh) * COAT_FOLLOW if corner == "F" else minf(0.0, thigh) * COAT_FOLLOW - wind
+			_coat[key] = lerpf(_coat[key], goal, blend)
+			# O pano pende na vertical mesmo com o quadril inclinado.
+			_set_turn("Coat%s1" % key, hips * Basis(Vector3.RIGHT, _coat[key]))
+			_set_turn("Coat%s2" % key, Basis(Vector3.RIGHT, (goal - _coat[key]) * 0.6 - _coat[key] * 0.25))
+
+
+func _place_props() -> void:
+	var right := hand_transform("r")
+	var grip := _basis("sword")
+	sword.transform = Transform3D(right.basis * grip, right.origin)
+	# O pulso acompanha metade do giro da lâmina; o resto é folga da empunhadura.
+	var wrist := (grip * Basis(Vector3.RIGHT, PI / 2)).get_rotation_quaternion()
+	var down: Basis = _arm_down["r"]
+	_set_turn("RightHand", down.inverse() * Basis(Quaternion.IDENTITY.slerp(wrist, 0.5)) * down)
+	var left := hand_transform("l")
+	stake.transform = Transform3D(left.basis, left.origin)
+	flask.transform = Transform3D(left.basis, left.origin)

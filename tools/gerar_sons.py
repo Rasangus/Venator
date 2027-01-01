@@ -1,0 +1,95 @@
+"""Gera os efeitos sonoros provisórios em sounds/. Uso: python3 tools/gerar_sons.py"""
+import wave
+from pathlib import Path
+
+import numpy as np
+
+SR = 44100
+OUT = Path(__file__).resolve().parent.parent / "sounds"
+rng = np.random.default_rng(1)
+
+
+def t(d):
+    return np.arange(int(SR * d)) / SR
+
+
+def noise(d, lo, hi):
+    """Ruído limitado a uma faixa de frequências (Hz)."""
+    n = int(SR * d)
+    spec = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    spec *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
+    x = np.fft.irfft(spec, n)
+    return x / np.abs(x).max()
+
+
+def sweep(d, f0, f1):
+    f = f0 * (f1 / f0) ** (t(d) / d)
+    return np.cumsum(f) / SR * 2 * np.pi
+
+
+def decay(d, k, attack=0.002):
+    x = t(d)
+    return np.minimum(x / attack, 1) * np.exp(-x * k)
+
+
+def bump(d, peak, width):
+    return np.exp(-((t(d) - peak) / width) ** 2)
+
+
+def voice(d, f0, f1, rough, formants):
+    """Dente de serra áspero passado por formantes: rosnados e gritos."""
+    wobble = np.interp(t(d), np.linspace(0, d, int(d * 45) + 2), rng.uniform(-1, 1, int(d * 45) + 2))
+    f = f0 * (f1 / f0) ** (t(d) / d) * (1 + rough * wobble)
+    saw = (np.cumsum(f) / SR) % 1 * 2 - 1
+    src = saw + 0.35 * rng.standard_normal(len(saw))
+    spec = np.fft.rfft(src)
+    fr = np.fft.rfftfreq(len(src), 1 / SR)
+    shape = sum(a * np.exp(-((fr - c) / w) ** 2) for c, w, a in formants)
+    x = np.fft.irfft(spec * shape, len(src))
+    return np.tanh(2.5 * x / np.abs(x).max())
+
+
+def save(name, x, peak=0.8):
+    x = x * np.minimum(1, (len(x) - np.arange(len(x))) / (0.01 * SR))
+    x = (x / np.abs(x).max() * peak * 32767).astype("<i2")
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(x.tobytes())
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    save("corte_leve", noise(0.22, 1400, 5200) * bump(0.22, 0.07, 0.045), 0.45)
+    save("corte_pesado", noise(0.38, 500, 2600) * bump(0.38, 0.14, 0.08), 0.6)
+    save("acerto", np.sin(sweep(0.22, 190, 55)) * decay(0.22, 22)
+         + 0.7 * noise(0.22, 300, 3000) * decay(0.22, 45), 0.8)
+    save("acerto_pesado", np.sin(sweep(0.4, 150, 38)) * decay(0.4, 11)
+         + 0.8 * noise(0.4, 200, 2400) * decay(0.4, 26), 0.95)
+    ring = sum(a * np.sin(2 * np.pi * f * t(0.9)) * np.exp(-t(0.9) * k) for f, a, k in
+               [(1870, 1, 6), (2790, .8, 8), (4130, .6, 11), (5480, .5, 15), (7350, .3, 22)])
+    save("aparar", ring + 1.5 * noise(0.9, 2500, 9000) * decay(0.9, 60), 0.8)
+    save("aparar_gesto", noise(0.16, 2200, 7000) * bump(0.16, 0.05, 0.03), 0.25)
+    save("esquiva", noise(0.3, 250, 1300) * bump(0.3, 0.09, 0.07), 0.45)
+    save("passo", noise(0.09, 120, 900) * decay(0.09, 55), 0.28)
+    save("matteo_ferido", np.sin(sweep(0.3, 130, 50)) * decay(0.3, 14)
+         + 0.6 * voice(0.3, 165, 105, 0.05, [(600, 150, 1), (1100, 200, .6)]) * decay(0.3, 11, 0.01), 0.8)
+    gulp = sum(np.sin(sweep(0.7, 260 + 60 * i, 520 + 60 * i)) * bump(0.7, 0.1 + 0.2 * i, 0.035) for i in range(3))
+    save("cura", gulp, 0.5)
+    chime = sum(np.sin(2 * np.pi * f * t(0.8)) * decay(0.8, 5, 0.03) for f in (523, 659, 784))
+    save("cura_efeito", chime, 0.3)
+    save("estaca", np.sin(sweep(0.35, 240, 45)) * decay(0.35, 14)
+         + noise(0.35, 700, 3800) * decay(0.35, 50), 0.95)
+    save("cinzas", noise(1.2, 300, 3500) * bump(1.2, 0.25, 0.3)
+         + 0.4 * voice(1.2, 420, 130, 0.12, [(700, 200, 1), (1700, 300, .7)]) * decay(1.2, 4, 0.02), 0.6)
+    save("queda", np.sin(sweep(0.3, 100, 40)) * decay(0.3, 16) + 0.5 * noise(0.3, 80, 700) * decay(0.3, 22), 0.6)
+    save("ghoul_rosnado", voice(0.55, 82, 118, 0.2, [(420, 130, 1), (950, 200, .6)]) * bump(0.55, 0.28, 0.2), 0.55)
+    save("ghoul_grito", voice(0.7, 340, 720, 0.14, [(1100, 260, 1), (2600, 400, .8)]) * bump(0.7, 0.35, 0.25), 0.55)
+    save("ghoul_ferido", voice(0.28, 290, 170, 0.14, [(800, 220, 1), (1900, 300, .6)]) * decay(0.28, 11, 0.008), 0.5)
+    save("postura", noise(0.5, 900, 6000) * decay(0.5, 22) + np.sin(sweep(0.5, 320, 70)) * decay(0.5, 9), 0.9)
+    save("sem_folego", np.sin(2 * np.pi * 110 * t(0.12)) * decay(0.12, 28), 0.3)
+
+
+main()

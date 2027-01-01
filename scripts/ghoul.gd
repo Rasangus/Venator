@@ -1,0 +1,392 @@
+class_name Ghoul
+extends Fighter
+## Ghoul comum: cerca, avança e ataca em turnos com os outros. Cai com a vida zerada e volta
+## a se levantar, a menos que receba a estaca.
+
+signal destroyed
+
+enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING }
+
+## Regra da estaca. Desligada, o ghoul morre com a vida zerada.
+static var stake_rule := true
+
+@export var target: Player
+
+@export_group("Comportamento")
+@export var run_speed := 4.9
+@export var circle_speed := 1.7
+@export var circle_distance := 3.4
+## Pausa entre ataques, sorteada neste intervalo.
+@export var attack_pause := Vector2(0.5, 1.5)
+## Quantos podem atacar ao mesmo tempo.
+@export var max_attackers := 1
+
+@export_group("Resistência")
+@export var max_posture := 100.0
+@export var posture_regen := 14.0
+@export var broken_time := 3.2
+@export var broken_damage := 1.5
+@export var parry_posture := 60.0
+@export var down_time := 5.0
+@export var rise_health := 45.0
+
+const FLINCH_TIME := 0.4
+const PARRIED_TIME := 1.1
+const HOP_TIME := 0.45
+const RISE_TIME := 0.95
+
+var state := State.CHASE
+var posture := 0.0
+var attack_name := ""
+var ai_enabled := true
+
+var _attack := {}
+var _hit_index := -1
+var _hit_done := false
+var _wait := 1.0
+var _circle_side := 1.0
+var _flinches := 0
+var _flinch_memory := 0.0
+var _posture_wait := 0.0
+var _held := false
+var _detour := 0.0
+var _eyes_idle := preload("res://art/materials/olho_ghoul.tres")
+var _eyes_danger := preload("res://art/materials/olho_ghoul_perigo.tres")
+var _danger_flash := Fx.flat(Color("963a30"))
+
+@onready var eyes: MeshInstance3D = $Model/Olhos/Malha
+
+
+func _ready() -> void:
+	super()
+	add_to_group("ghouls")
+	_circle_side = 1.0 if randf() < 0.5 else -1.0
+	_wait = randf_range(0.6, 1.4)
+
+
+func _physics_process(delta: float) -> void:
+	if _update_freeze(delta):
+		return
+	state_time += delta
+	_flinch_memory -= delta
+	if _flinch_memory <= 0.0:
+		_flinches = 0
+	_posture_wait -= delta
+	if _posture_wait <= 0.0 and state != State.BROKEN:
+		posture = maxf(0.0, posture - posture_regen * delta)
+
+	match state:
+		State.CHASE: _process_chase(delta)
+		State.ATTACK: _process_attack(delta)
+		State.FLINCH: _process_stunned(FLINCH_TIME, delta)
+		State.PARRIED: _process_stunned(PARRIED_TIME, delta)
+		State.HOP: _process_hop(delta)
+		State.BROKEN: _process_broken(delta)
+		State.DOWN: _process_down(delta)
+		State.RISE: _process_rise(delta)
+		State.DYING: _process_dying(delta)
+	_animate(delta)
+
+
+# --- Consultas ---
+
+## Em pé e capaz de lutar.
+func is_active() -> bool:
+	return state not in [State.DOWN, State.DYING]
+
+
+func is_gone() -> bool:
+	return state == State.DYING
+
+
+func can_be_staked() -> bool:
+	return stake_rule and not _held and (state == State.BROKEN or (state == State.DOWN and state_time > 0.4))
+
+
+## O peito, que fica fora do centro quando ele está caído.
+func stake_point() -> Vector3:
+	if state == State.DOWN:
+		return global_position - facing() * 0.5
+	return global_position
+
+
+# --- Estados ---
+
+func _enter(next: State, clip := "") -> void:
+	state = next
+	state_time = 0.0
+	eyes.material_override = _eyes_idle
+	if clip:
+		model.play(GhoulMoves.CLIPS[clip])
+	else:
+		model.stop()
+
+
+func _process_chase(delta: float) -> void:
+	_wait -= delta
+	if not ai_enabled or not is_instance_valid(target) or target.state == Player.State.DEAD:
+		_move_body(Vector3.ZERO, 20.0, delta)
+		return
+	var offset := flat_to(target.global_position)
+	var distance := offset.length()
+	var toward := offset.normalized()
+	turn_to(toward, 9.0, delta)
+
+	var may_attack := _wait <= 0.0 and _attackers() < max_attackers and not target.state == Player.State.STAKE
+	if may_attack and not wall_between(target.global_position):
+		if distance < 2.3:
+			start_attack("double" if randf() < 0.4 else "swipe")
+			return
+		if distance > 4.0 and distance < 6.5 and randf() < 1.6 * delta:
+			start_attack("leap")
+			return
+
+	var wanted := Vector3.ZERO
+	if may_attack or distance > circle_distance + 1.5:
+		wanted = _around_walls(toward) * run_speed
+	else:
+		# Espera a vez rondando o alvo.
+		if randf() < 0.4 * delta:
+			_circle_side = -_circle_side
+		var side := toward.cross(Vector3.UP) * _circle_side
+		wanted = side * circle_speed + toward * clampf(distance - circle_distance, -1.0, 1.0) * circle_speed * 1.3
+	_move_body(wanted + _separation(), 22.0, delta)
+
+
+func start_attack(new_attack: String) -> void:
+	attack_name = new_attack
+	_attack = GhoulMoves.ATTACKS[new_attack]
+	_hit_index = -1
+	_hit_done = false
+	_enter(State.ATTACK, new_attack)
+	Sfx.play(self, _attack.sound)
+	if not _attack.parryable:
+		eyes.material_override = _eyes_danger
+
+
+func _process_attack(delta: float) -> void:
+	var toward := flat_to(target.global_position)
+	for span: Array in _attack.track:
+		if state_time >= span[0] and state_time < span[1]:
+			turn_to(toward, 9.0, delta)
+	var speed := 0.0
+	for span: Array in _attack.moves:
+		if state_time >= span[0] and state_time < span[1]:
+			speed = span[2]
+	# Não empurra o alvo nem passa do ponto.
+	if attack_name != "leap" and toward.length() < 1.1:
+		speed = 0.0
+	_move_body(facing() * speed, 120.0, delta)
+	# Pisca em vermelho enquanto arma um golpe que não pode ser aparado.
+	if not _attack.parryable and state_time < _attack.hits[0][0] and fmod(state_time, 0.2) < delta:
+		model.flash(_danger_flash, 0.1)
+
+	for i: int in _attack.hits.size():
+		var span: Array = _attack.hits[i]
+		if state_time < span[0] or state_time >= span[1]:
+			continue
+		if i != _hit_index:
+			_hit_index = i
+			_hit_done = false
+			Sfx.play(self, "corte_leve", -4.0)
+		if not _hit_done and reaches(target, _attack.reach, _attack.arc):
+			match target.take_hit(self, _attack):
+				HitResult.HIT:
+					_hit_done = true
+					freeze(0.08)
+				HitResult.PARRIED:
+					_on_parried()
+					return
+	if state_time >= _attack.total:
+		_rest()
+
+
+func _rest() -> void:
+	_wait = randf_range(attack_pause.x, attack_pause.y)
+	_enter(State.CHASE)
+
+
+func _process_stunned(duration: float, delta: float) -> void:
+	_move_body(Vector3.ZERO, 30.0, delta)
+	if state_time < duration:
+		return
+	if state == State.FLINCH and _flinches >= 3:
+		# Não aceita apanhar parado: salta para trás e revida logo.
+		_flinches = 0
+		_enter(State.HOP, "hop")
+	else:
+		_wait = randf_range(0.1, 0.6)
+		_enter(State.CHASE)
+
+
+func _process_hop(delta: float) -> void:
+	_move_body(-facing() * (8.0 if state_time < 0.3 else 0.0), 90.0, delta)
+	if state_time >= HOP_TIME:
+		_wait = 0.1
+		_enter(State.CHASE)
+
+
+func _process_broken(delta: float) -> void:
+	_move_body(Vector3.ZERO, 30.0, delta)
+	if state_time >= broken_time and not _held:
+		posture = 0.0
+		_rest()
+
+
+func _process_down(delta: float) -> void:
+	_move_body(Vector3.ZERO, 14.0, delta)
+	if _held:
+		return
+	# Treme antes de voltar.
+	if state_time > down_time - 1.2:
+		model.rotation.z = sin(state_time * 50.0) * 0.03
+	if state_time >= down_time:
+		health = rise_health
+		posture = 0.0
+		_set_solid(true)
+		_enter(State.RISE, "rise")
+		Sfx.play(self, "ghoul_grito")
+
+
+func _process_rise(delta: float) -> void:
+	_move_body(Vector3.ZERO, 30.0, delta)
+	if state_time >= RISE_TIME:
+		_wait = 0.3
+		_enter(State.CHASE)
+
+
+func _process_dying(delta: float) -> void:
+	_move_body(Vector3.ZERO, 30.0, delta)
+	if state_time > 0.5:
+		model.scale = Vector3.ONE * maxf(0.01, 1.0 - (state_time - 0.5) / 0.5)
+	if state_time >= 1.0:
+		destroyed.emit()
+		queue_free()
+
+
+# --- Golpes recebidos ---
+
+func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
+	if not is_active() or _held:
+		return HitResult.EVADED
+	var away := -flat_to(attacker.global_position).normalized()
+	health -= attack.damage * (broken_damage if state == State.BROKEN else 1.0)
+	_posture_wait = 2.5
+	freeze(attack.stop)
+	model.flash(_hit_flash)
+	Sfx.play(self, "acerto_pesado" if attack.heavy else "acerto")
+	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD,
+		26 if attack.heavy else 14, 6.0 if attack.heavy else 4.0, away + Vector3.UP * 0.7)
+	if health <= 0.0:
+		health = 0.0
+		push(away * attack.push)
+		_fall()
+		return HitResult.HIT
+	if state == State.BROKEN:
+		return HitResult.HIT
+	posture += attack.posture
+	if posture >= max_posture:
+		_break()
+		return HitResult.HIT
+	# No meio do próprio ataque, só o golpe pesado interrompe.
+	var committed: bool = state == State.ATTACK and state_time > _attack.hits[0][0] - 0.25
+	if attack.heavy or not (committed or state in [State.HOP, State.RISE, State.PARRIED]):
+		push(away * attack.push)
+		_flinches += 1
+		_flinch_memory = 2.0
+		_enter(State.FLINCH, "flinch")
+		Sfx.play(self, "ghoul_ferido")
+	return HitResult.HIT
+
+
+func _on_parried() -> void:
+	freeze(0.12)
+	push(-facing() * 3.5)
+	posture += parry_posture
+	_posture_wait = 3.0
+	if posture >= max_posture:
+		_break()
+	else:
+		_enter(State.PARRIED, "parried")
+
+
+func _break() -> void:
+	posture = max_posture
+	_enter(State.BROKEN, "broken")
+	Sfx.play(self, "postura")
+	Fx.burst(get_parent(), global_position + Vector3.UP * 1.3, Fx.SPARK, 20, 5.0)
+
+
+func _fall() -> void:
+	_set_solid(false)
+	Sfx.play(self, "queda")
+	if stake_rule:
+		_enter(State.DOWN, "down")
+	else:
+		model.play(GhoulMoves.CLIPS["down"])
+		_die()
+
+
+## Fica imóvel enquanto Matteo prepara a estaca.
+func hold_for_stake() -> void:
+	_held = true
+
+
+func stake() -> void:
+	health = 0.0
+	_set_solid(false)
+	Sfx.play(self, "estaca")
+	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.BLOOD, 26, 5.0)
+	model.play(GhoulMoves.CLIPS["staked"], true)
+	_die()
+
+
+func _die() -> void:
+	state = State.DYING
+	state_time = 0.0
+	remove_from_group("ghouls")
+	Sfx.play(self, "cinzas")
+	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 40, 2.6, Vector3.UP, 0.09, 1.2)
+
+
+func _set_solid(solid: bool) -> void:
+	collision_layer = 4 if solid else 0
+	collision_mask = 7 if solid else 1
+
+
+# --- Movimento em grupo ---
+
+func _attackers() -> int:
+	var count := 0
+	for other: Ghoul in get_tree().get_nodes_in_group("ghouls"):
+		if other != self and other.state == State.ATTACK:
+			count += 1
+	return count
+
+
+func _separation() -> Vector3:
+	var result := Vector3.ZERO
+	for other: Ghoul in get_tree().get_nodes_in_group("ghouls"):
+		var offset := flat_to(other.global_position)
+		if other != self and offset.length() < 2.2:
+			result -= offset.normalized() * (2.2 - offset.length())
+	return result
+
+
+## Desvia de colunas e postes: testa a frente e, se houver parede, abre o ângulo.
+func _around_walls(direction: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var from := global_position + Vector3.UP * 0.6
+	for angle: float in [0.0, 30.0, 60.0, 90.0, 120.0]:
+		for side: float in [signf(_detour) if _detour else 1.0, -signf(_detour) if _detour else -1.0]:
+			var tried := direction.rotated(Vector3.UP, deg_to_rad(angle * side))
+			var across := tried.cross(Vector3.UP) * 0.4
+			var clear := true
+			for edge: Vector3 in [-across, across]:
+				var query := PhysicsRayQueryParameters3D.create(from + edge, from + edge + tried * 1.8, WALLS)
+				clear = clear and space.intersect_ray(query).is_empty()
+			if clear:
+				# Mantém o lado escolhido até a frente ficar livre.
+				_detour = angle * side
+				return tried
+	return direction

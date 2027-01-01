@@ -32,10 +32,10 @@ func _run() -> void:
 		_check(_bone(model, "LeftToes").z < _bone(model, "LeftFoot").z, file + ": frente em Z-")
 		_check(_bone(model, "RightHand").x > 0.0, file + ": mão direita em X+")
 		# Perna para a frente e braço direito para baixo, com os sinais de Node3D.rotation.
-		model.pose_bone("LeftUpperLeg", Vector3(PI / 2, 0, 0))
-		_check(_bone(model, "LeftFoot").z < -0.5, file + ": pose_bone leva a perna à frente")
-		model.pose_bone("RightUpperArm", Vector3(0, 0, -PI / 2))
-		_check(_bone(model, "RightHand").y < _bone(model, "RightUpperArm").y - 0.3, file + ": pose_bone abaixa o braço")
+		model.turn_bone(model.skeleton.find_bone("LeftUpperLeg"), Basis(Vector3.RIGHT, PI / 2))
+		_check(_bone(model, "LeftFoot").z < -0.5, file + ": turn_bone leva a perna à frente")
+		model.turn_bone(model.skeleton.find_bone("RightUpperArm"), Basis(Vector3.BACK, -PI / 2))
+		_check(_bone(model, "RightHand").y < _bone(model, "RightUpperArm").y - 0.3, file + ": turn_bone abaixa o braço")
 		if file in WEAPONS:
 			var weapon: Node3D = model.find_child(WEAPONS[file], true, false)
 			await process_frame

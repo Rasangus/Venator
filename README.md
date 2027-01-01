@@ -8,11 +8,28 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Ação | Tecla |
 |---|---|
 | Andar | WASD |
+| Mirar | Mouse |
+| Golpe leve (até 3 em sequência) | Clique esquerdo |
+| Golpe pesado | Shift + clique esquerdo |
+| Aparar | Clique direito |
+| Esquivar | Espaço |
 | Correr | Shift |
+| Travar e soltar a mira | Q ou clique do meio |
+| Curar | R |
+| Cravar a estaca em ghoul caído ou ajoelhado | E |
+| Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
+| Ligar ou desligar a regra da estaca | T |
+| Esconder os controles | F1 |
+
+F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `scenes/main.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
 - `scenes/player.tscn`: velocidades no nó `Player`.
+- `scripts/player_moves.gd`: armas, com dano, alcance, tempos e animações de cada golpe.
+- `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
+- Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
+- `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
 - `scenes/camera_rig.tscn`: `texel` aproxima ou afasta a câmera; o contorno fica no material de `Outline`.
 - Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
@@ -27,5 +44,6 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 ```
 godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . -s tests/characters_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
