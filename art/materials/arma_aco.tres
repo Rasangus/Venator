@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/character.gdshader" id="1"]
+
+[sub_resource type="Gradient" id="Cor"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.6627451, 0.7058824, 0.7411765, 1)
+
+[sub_resource type="GradientTexture2D" id="Textura"]
+gradient = SubResource("Cor")
+width = 1
+height = 1
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/colors = SubResource("Textura")

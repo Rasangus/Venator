@@ -19,9 +19,11 @@ const TITLE_SIZE := 42
 const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
-	["Shift", "correr"], ["Q", "travar mira"], ["R", "curar"], ["E", "estaca"],
-	["1 2 3", "ghouls na arena"], ["T", "trocar armadura"], ["F1", "esconder"],
+	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
+	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca e usar"],
+	["F1", "esconder"],
 ]
+const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
 @export var text_font: Font
@@ -33,6 +35,10 @@ var world_offset := Vector2.ZERO
 var title := ""
 var subtitle := ""
 var show_controls := true
+## Linhas de dica, preenchidas pela fase (ver Stage.hint).
+var hints: Array[Dictionary] = []
+## Escurecimento da tela, de 0 a 1.
+var fade := 0.0
 var _lagged_health := 1.0
 
 
@@ -51,9 +57,18 @@ func _draw() -> void:
 	_draw_status()
 	_draw_armor()
 	_draw_enemies()
+	_draw_weapons()
+	if player.state == Player.State.RELOAD:
+		_draw_reload()
 	if show_controls:
 		_draw_controls()
+	_draw_nearby()
+	if title.is_empty():
+		_draw_hints()
 	_draw_cursor()
+	if fade > 0.0:
+		# Em degraus, como o resto da imagem.
+		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, ceilf(fade * 5.0) / 5.0))
 	if title:
 		_banner(title, subtitle, LIFE if player.state == Player.State.DEAD else POSTURE)
 
@@ -68,6 +83,49 @@ func _draw_status() -> void:
 		draw_rect(Rect2(at + Vector2(0, 2), Vector2(7, 7)), INK)
 		if i < player.heals:
 			draw_rect(Rect2(at + Vector2(1, 3), Vector2(5, 5)), VIAL)
+
+
+## Armas na mão, balas e estágios de recarga já concluídos.
+func _draw_weapons() -> void:
+	_text(text_font, Vector2(8, size.y - 27), player.weapon.name, TEXT_SIZE, TEXT)
+	var gun := player.gun
+	if gun == null:
+		return
+	var color := LIFE_LOST if player.gun_denied > 0.0 else TEXT
+	_text(text_font, Vector2(8, size.y - 17), gun.data.name, TEXT_SIZE, color)
+	if gun.stage > 0 or gun.ammo == 0:
+		_pips(Vector2(8, size.y - 12), gun)
+	else:
+		for i: int in gun.data.capacity:
+			var at := Vector2(8 + i * 5, size.y - 13)
+			draw_rect(Rect2(at, Vector2(3, 5)).grow(1), INK)
+			if i < gun.ammo:
+				draw_rect(Rect2(at, Vector2(3, 5)), POSTURE)
+
+
+func _pips(at: Vector2, gun: Gun) -> void:
+	for i: int in gun.data.stages.size():
+		var pip := Rect2(at + Vector2(i * 10, 0), Vector2(8, 3))
+		draw_rect(pip.grow(1), INK)
+		draw_rect(pip, STAMINA if i < gun.stage else Color(MUTED, 0.35))
+
+
+## Barra do estágio sobre Matteo: apertar com o marcador dentro da faixa conclui na hora.
+func _draw_reload() -> void:
+	var gun := player.gun
+	var width := 64.0
+	var at := _on_screen(player.global_position + Vector3.UP * 2.3) + Vector2(-width / 2, -10)
+	var jammed := gun.jam_time > 0.0
+	_text(text_font, at + Vector2(width / 2, -4), "Travou!" if jammed else gun.stage_name(), TEXT_SIZE,
+		LIFE_LOST if jammed else TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(at, Vector2(width, 6)).grow(1), INK)
+	draw_rect(Rect2(at, Vector2(width, 6)), LIFE if jammed else Color("3b3f52"))
+	if not gun.missed:
+		draw_rect(Rect2(at + Vector2(floorf(width * gun.zone_start), 0), Vector2(ceilf(width * gun.data.zone), 6)), POSTURE)
+	var marker := Rect2(at + Vector2(floorf((width - 2) * gun.progress), -2), Vector2(2, 10))
+	draw_rect(marker.grow(1), INK)
+	draw_rect(marker, TEXT)
+	_pips(at + Vector2(width / 2 - 19, 11), gun)
 
 
 func _draw_armor() -> void:
@@ -121,15 +179,35 @@ func _key_prompt(at: Vector2, key: String, label: String) -> void:
 	_text(text_font, box.position + Vector2(15, 9), label, TEXT_SIZE, TEXT)
 
 
+## O que o E usa agora: fogueira ou item.
+func _draw_nearby() -> void:
+	var stage := player.get_parent() as Stage
+	if stage and stage.nearby:
+		_key_prompt(_on_screen(stage.nearby.global_position) + Vector2(0, 24), "E", stage.nearby.label)
+
+
+func _draw_hints() -> void:
+	for i in hints.size():
+		var line := hints[i]
+		var key_width := text_font.get_string_size(line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
+		var width := key_width + 5 + text_font.get_string_size(line.label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		var at := Vector2(floorf((size.x - width) / 2), size.y - 12 - (hints.size() - i) * 14)
+		draw_rect(Rect2(at, Vector2(width, 11)).grow(2), Color(INK, 0.75))
+		draw_rect(Rect2(at, Vector2(key_width, 11)), STAMINA if line.done else POSTURE)
+		draw_string(text_font, at + Vector2(3, 9), line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
+		_text(text_font, at + Vector2(key_width + 5, 9), line.label, TEXT_SIZE, MUTED if line.done else TEXT)
+
+
 func _draw_controls() -> void:
+	var controls := CONTROLS + (ARENA_CONTROLS if player.get_parent() is Arena else [])
 	var line := 8
-	var height := CONTROLS.size() * line + 6
-	var box := Rect2(size.x - 124, size.y - height - 6, 118, height)
+	var height := controls.size() * line + 6
+	var box := Rect2(size.x - 130, size.y - height - 6, 124, height)
 	draw_rect(box, Color(INK, 0.75))
-	for i in CONTROLS.size():
+	for i in controls.size():
 		var y := box.position.y + 9 + i * line
-		draw_string(text_font, Vector2(box.position.x + 5, y), CONTROLS[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
-		draw_string(text_font, Vector2(box.position.x + 54, y), CONTROLS[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
+		draw_string(text_font, Vector2(box.position.x + 5, y), controls[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
+		draw_string(text_font, Vector2(box.position.x + 54, y), controls[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
 
 
 func _draw_cursor() -> void:

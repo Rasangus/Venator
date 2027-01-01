@@ -12,3 +12,11 @@ static func play(at: Node3D, sound: String, volume_db := 0.0, pitch_range := 0.0
 	at.get_parent().add_child(player)
 	player.global_position = at.global_position + Vector3.UP
 	player.play()
+
+
+## Versão sem fim de um som de sounds/, para ambiente.
+static func looped(sound: String) -> AudioStreamWAV:
+	var stream: AudioStreamWAV = load("res://sounds/%s.wav" % sound).duplicate()
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+	return stream

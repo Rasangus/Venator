@@ -15,18 +15,24 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Esquivar | Espaço |
 | Correr | Shift |
 | Travar e soltar a mira | Q ou clique do meio |
-| Curar | R |
-| Cravar a estaca em ghoul caído ou ajoelhado | E |
+| Atirar | F |
+| Recarregar: começa um estágio; de novo, com o marcador na faixa, conclui na hora | R |
+| Trocar de arma branca | Roda do mouse |
+| Trocar de arma de fogo | X |
+| Curar | C |
+| Cravar a estaca em ghoul caído ou ajoelhado; usar fogueira e itens | E |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
 | Esconder os controles | F1 |
 
-F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `scenes/main.tscn` (F6 com ela aberta).
+F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
 - `scenes/player.tscn`: velocidades no nó `Player`.
 - `scripts/player_moves.gd`: armas, com dano, alcance, tempos e animações de cada golpe.
+- `scripts/gun.gd`: armas de fogo, com dano, alcance e a recarga (duração, faixa de acerto e tempo travado).
+- `scenes/weapons/`: modelo de cada arma, com a empunhadura na origem. `melee_found` e `guns_found`, no nó `Player`, dizem quais Matteo já achou.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
 - `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
@@ -36,6 +42,12 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 - Parâmetro global `character_fill`: luz própria dos personagens, para aparecerem no escuro.
 - Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
 - `art/palette.png`: as cores permitidas na imagem, um pixel por cor.
+
+## Fases
+- `scenes/ponte_world.tscn`: cenário, inimigos e itens da Ponte Carlos. `scripts/bridge.gd` tem as dicas, o sobretudo, a flintlock e o portão.
+- `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
+- Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
+- Fogueira e itens são `Interactable`, usados com E.
 
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
@@ -50,6 +62,8 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 ```
 godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```

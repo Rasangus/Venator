@@ -13,6 +13,7 @@ collision_layer = 4
 collision_mask = 7
 floor_snap_length = 0.35
 script = ExtResource("1")
+max_health = 160.0
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)

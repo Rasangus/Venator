@@ -32,6 +32,22 @@ static func burst(parent: Node3D, at: Vector3, color: Color, amount := 14, speed
 	parent.add_child(particles)
 
 
+## Risco claro que a bala deixa por um instante.
+static func tracer(parent: Node3D, from: Vector3, to: Vector3) -> void:
+	var line := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.05, 0.05, maxf(from.distance_to(to), 0.05))
+	mesh.material = flat(SPARK)
+	line.mesh = mesh
+	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	line.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	parent.add_child(line)
+	line.look_at_from_position((from + to) * 0.5, to)
+	var fade := line.create_tween()
+	fade.tween_property(line, "scale", Vector3(0.1, 0.1, 1.0), 0.1)
+	fade.tween_callback(line.queue_free)
+
+
 static func flat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

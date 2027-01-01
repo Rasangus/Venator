@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/lampiao.tscn" id="1_lampiao"]
+[ext_resource type="Material" path="res://art/materials/janela.tres" id="2_janela"]
+
+[node name="LampiaoApagado" instance=ExtResource("1_lampiao")]
+
+[node name="Vidro" parent="."]
+material_override = ExtResource("2_janela")
+
+[node name="Luz" parent="."]
+visible = false

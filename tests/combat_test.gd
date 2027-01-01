@@ -104,6 +104,13 @@ func _run() -> void:
 
 	await _reset(1.8)
 	ghoul.start_attack("swipe")
+	await _wait(18)
+	await _press("parry")
+	await _wait(27)
+	_check(player.health == 100.0 and ghoul.state == Ghoul.State.PARRIED, "aparar com folga antes do golpe")
+
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
 	await _press("parry")
 	await _wait(60)
 	_check(player.health < 100.0, "aparar cedo demais falha")
@@ -116,7 +123,7 @@ func _run() -> void:
 	_check(player.health == 72.0, "salto não pode ser aparado (vida %d)" % player.health)
 
 	await _reset(1.8)
-	ghoul.posture = 60.0
+	ghoul.posture = 80.0
 	ghoul.start_attack("swipe")
 	await _wait(29)
 	await _press("parry")
@@ -229,6 +236,7 @@ func _reset(distance: float) -> void:
 	arena.start()
 	ghoul = get_first_node_in_group("ghouls")
 	ghoul.ai_enabled = false
+	ghoul.health = 100.0 # valor redondo, para conferir o dano de cada golpe
 	ghoul.global_position = player.global_position + Vector3(0, 0, -distance)
 	ghoul.face(Vector3.BACK)
 	ghoul.reset_physics_interpolation()
