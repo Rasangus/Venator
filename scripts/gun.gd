@@ -125,5 +125,6 @@ func hit_at(distance: float) -> Dictionary:
 	var hit := data.duplicate()
 	for key: String in ["damage", "posture", "push"]:
 		hit[key] = data[key] * scale
+	hit.shot = true
 	hit.heavy = data.heavy and scale > 0.5
 	return hit

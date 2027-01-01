@@ -149,6 +149,30 @@ func _run() -> void:
 		await _wait(30)
 	_check(ghoul.health == 4.0 and player.gun.ammo == 3, "revólver: 3 tiros de 32, sobram 3 balas (vida %d)" % ghoul.health)
 
+	# Tiro no aviso vermelho: stun em dobro, que interrompe o golpe.
+	for test: Array in [["leap", "flintlock", 60.0, true], ["swipe", "flintlock", 30.0, false], ["leap", "revolver", 30.0, false]]:
+		await _reset(5.0)
+		player.equip_gun(test[1])
+		ghoul.start_attack(test[0])
+		await _wait(12)
+		await _press("shoot")
+		while player.state == Player.State.SHOOT and not player._done:
+			await physics_frame
+		_check(is_equal_approx(ghoul.posture, test[2]) and (ghoul.state == Ghoul.State.FLINCH) == test[3],
+			"%s durante %s: stun %d%s" % [test[1], test[0], ghoul.posture, ", interrompe" if test[3] else ""])
+	await _reset(2.0)
+	ghoul.start_attack("leap")
+	await _wait(5)
+	ghoul.take_hit(player, PlayerMoves.WEAPONS.sabre.attacks.light1)
+	_check(is_equal_approx(ghoul.posture, 12.0), "arma branca no aviso não dobra")
+	await _reset(5.0)
+	player.equip_gun("revolver")
+	ghoul.start_attack("leap")
+	await _wait(44)
+	for i in 2:
+		ghoul.take_hit(player, player.gun.hit_at(5.0))
+	_check(ghoul.state == Ghoul.State.FLINCH, "dois tiros de revólver no aviso interrompem até no fim do preparo")
+
 	# Recarga: acertar a faixa, esperar e errar.
 	var fast := await _reload_stage("flintlock", "hit")
 	var slow := await _reload_stage("flintlock", "wait")
@@ -278,6 +302,11 @@ func _take_shots() -> void:
 		player._start_shoot()
 		await _wait(roundi(Gun.TABLE[id].fire * 60) + 1)
 		await _shot(id + "_tiro")
+		await _reset(3.0)
+		ghoul.start_attack("leap")
+		player._start_shoot()
+		await _wait(roundi(Gun.TABLE[id].fire * 60) + 5)
+		await _shot(id + "_aviso")
 		await _reset(6.0)
 		player.gun.ammo = 0
 		player.gun.stage = 2
