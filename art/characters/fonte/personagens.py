@@ -126,9 +126,9 @@ def spring_skirt(prefix, amount):
 
 def matteo():
     COAT, TRIM, LINING = "1b1d25", "08090e", "4a1a22"
-    VEST, SHIRT, LEATHER, BELT = "5a3222", "26232c", "42312a", "6b4528"
+    VEST, SHIRT, LEATHER, BELT = "5a3222", "0b0c12", "42312a", "6b4528"
     BRASS, SKIN, SHADE, HAIR = "b48a45", "c99a7e", "9c735d", "35241e"
-    COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "2c2a33", "40322b", "1b171b", "c01820"
+    COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "090a10", "40322b", "1b171b", "c01820"
     j = dict(hips=(0, 0, 1.0), spine=(0, 0, 1.12), chest=(0, .01, 1.3), neck=(0, .02, 1.56), head=(0, 0, 1.63),
              top=(0, 0, 1.86), clav=(.04, .01, 1.5), shoulder=(.2, .015, 1.5), elbow=(.42, .025, 1.5),
              wrist=(.63, .015, 1.5), knuckle=(.74, .015, 1.5), tip=(.85, .015, 1.48), hip=(.1, 0, .97),
@@ -228,10 +228,12 @@ def matteo():
         m.tube([((s * .6, .015, 1.5), .045, .042, L + "LowerArm", LEATHER), ((s * .64, .015, 1.5), .036, .032, L + "Hand", LEATHER)], axis="x", n=6)
         hand(m, s, (.625, .015, 1.5), 1.1, LEATHER)
         # pernas e botas
-        m.tube([((s * .085, 0, .99), .088, .105, "Hips", PANTS), ((s * .1, 0, .9), .09, .105, L + "UpperLeg", PANTS),
-                ((s * .12, -.01, .6), .07, .08, L + "UpperLeg", PANTS), ((s * .125, -.012, .53), .066, .076, mix(L + "UpperLeg", L + "LowerLeg", .5), PANTS),
-                ((s * .128, -.005, .46), .065, .074, L + "LowerLeg", PANTS), ((s * .133, .005, .33), .08, .088, L + "LowerLeg", PANTS),
-                ((s * .133, .005, .3), .06, .066, L + "LowerLeg", PANTS)], n=6)
+        # lateral cinza-escura: no breu, a calça preta sumiria inteira
+        pants = lambda a, s=s: COAT if (a < 180) == (s > 0) and 50 < min(a, 360 - a) < 130 else PANTS
+        m.tube([((s * .085, 0, .99), .088, .105, "Hips", pants), ((s * .1, 0, .9), .09, .105, L + "UpperLeg", pants),
+                ((s * .12, -.01, .6), .07, .08, L + "UpperLeg", pants), ((s * .125, -.012, .53), .066, .076, mix(L + "UpperLeg", L + "LowerLeg", .5), pants),
+                ((s * .128, -.005, .46), .065, .074, L + "LowerLeg", pants), ((s * .133, .005, .33), .08, .088, L + "LowerLeg", pants),
+                ((s * .133, .005, .3), .06, .066, L + "LowerLeg", pants)], n=6)
         m.tube([((s * .133, .005, .335), .068, .075, L + "LowerLeg", BOOT), ((s * .137, .012, .2), .06, .068, L + "LowerLeg", BOOT),
                 ((s * .14, .015, .09), .058, .078, L + "Foot", BOOT)], n=6)
         for z in (.3, .2):
@@ -244,12 +246,12 @@ def matteo():
         part.box((.14, y, 1.57), (.08, .05, .05), "Chest", BRASS, rot=(0, 28, 0))
         part.box((-.207, y, .917), (.06, .045, .06), "Chest", BRASS, rot=(0, 28, 0))
     # camisa de padre: mangas justas, punhos brancos, correia da bainha e bolsas no cinto
-    SLEEVE = "34313f"
+    sleeve = lambda a: COAT if min(a, 360 - a) < 30 else SHIRT  # dorso do braço, pelo mesmo motivo da calça
     for s in (1, -1):
         L = side(s)
-        shirt.tube([((s * .1, .012, 1.47), .07, .065, L + "Shoulder", SLEEVE), ((s * .19, .015, 1.495), .072, .07, mix(L + "Shoulder", L + "UpperArm", .6), SLEEVE),
-                    ((s * .27, .018, 1.5), .062, .06, L + "UpperArm", SLEEVE), ((s * .38, .023, 1.5), .05, .05, L + "UpperArm", SLEEVE),
-                    ((s * .42, .025, 1.5), .052, .052, mix(L + "UpperArm", L + "LowerArm", .5), SLEEVE), ((s * .47, .023, 1.5), .053, .053, L + "LowerArm", SLEEVE),
+        shirt.tube([((s * .1, .012, 1.47), .07, .065, L + "Shoulder", sleeve), ((s * .19, .015, 1.495), .072, .07, mix(L + "Shoulder", L + "UpperArm", .6), sleeve),
+                    ((s * .27, .018, 1.5), .062, .06, L + "UpperArm", sleeve), ((s * .38, .023, 1.5), .05, .05, L + "UpperArm", sleeve),
+                    ((s * .42, .025, 1.5), .052, .052, mix(L + "UpperArm", L + "LowerArm", .5), sleeve), ((s * .47, .023, 1.5), .053, .053, L + "LowerArm", sleeve),
                     ((s * .575, .018, 1.5), .044, .044, L + "LowerArm", COLLAR), ((s * .61, .016, 1.5), .05, .05, L + "LowerArm", COLLAR)], axis="x", n=6)
         shirt.box((s * .185, .02, 1.04), (.06, .1, .1), "Hips", LEATHER)
         shirt.box((s * .195, .02, 1.075), (.055, .11, .035), "Hips", BELT)
