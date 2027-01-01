@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/arma_madeira.tres" id="1"]
+
+[sub_resource type="CylinderMesh" id="Estaca"]
+top_radius = 0.045
+bottom_radius = 0.008
+height = 0.5
+radial_segments = 5
+rings = 0
+
+[node name="Estaca" type="MeshInstance3D"]
+material_override = ExtResource("1")
+mesh = SubResource("Estaca")

@@ -143,7 +143,9 @@ def main():
         i = int(at * SR)
         crack[i:i + len(snap)] += size * snap
     save("madeira_quebra", crack, 0.85)
-
+    bubbles = sum(np.sin(sweep(1.3, f, f * 1.7)) * bump(1.3, c, 0.05) for f, c in ((210, .42), (300, .58), (250, .75), (360, .9)))
+    save("queda_agua", np.sin(sweep(1.3, 120, 40)) * decay(1.3, 9) + 1.4 * noise(1.3, 250, 3500) * decay(1.3, 5, 0.01)
+         + 0.35 * bubbles, 0.85)
 
 
 def chime_low():

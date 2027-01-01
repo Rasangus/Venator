@@ -1,12 +1,7 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_qw567"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="1"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_qw567")
-shader_parameter/albedo = Color(0.16470589, 0.27058825, 0.3764706, 1)
-shader_parameter/emission = null
-shader_parameter/emission_strength = null
-shader_parameter/building = false
-shader_parameter/reveal_radius = null
+shader = ExtResource("1")

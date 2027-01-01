@@ -173,11 +173,43 @@ const CLIPS := {
 		[1.0, "io", {"torso": Vector3.ZERO, "arm_l": Vector3(10, 0, -7), "elbow_l": Vector3(12, 0, 0), "pos": Vector3.ZERO,
 			"leg_l": Vector3.ZERO, "knee_l": Vector3.ZERO, "leg_r": Vector3.ZERO, "knee_r": Vector3.ZERO}],
 	],
+	# Cambaleia com a mão no peito, cai de joelhos, solta a arma e tomba para a frente.
 	"death": [
-		[0.5, "out", {"pos": Vector3(0, -0.42, 0), "torso": Vector3(-20, 10, 0), "arm_r": Vector3(10, 0, 20), "arm_l": Vector3(30, 0, -10),
-			"leg_l": Vector3(5, 0, 0), "knee_l": Vector3(-92, 0, 0), "leg_r": Vector3(5, 0, 0), "knee_r": Vector3(-92, 0, 0), "root": Vector3.ZERO}],
-		[1.1, "in", {"root": Vector3(-88, 0, 0), "pos": Vector3(0, 0.14, 0.5), "torso": Vector3(-6, 10, 0),
-			"arm_r": Vector3(120, 0, 30), "arm_l": Vector3(80, 0, -40), "knee_l": Vector3(-20, 0, 0), "knee_r": Vector3(-10, 0, 0)}],
+		[0.14, "out", {"torso": Vector3(24, 14, 0), "head": Vector3(26, 0, 0), "arm_r": Vector3(-16, 0, 46), "arm_l": Vector3(20, 0, -46), "elbow_r": Vector3(24, 0, 0),
+			"elbow_l": Vector3(30, 0, 0), "leg_l": Vector3(-24, 0, 0), "knee_l": Vector3(-18, 0, 0), "leg_r": Vector3(22, 0, 0), "knee_r": Vector3(-30, 0, 0), "root": Vector3.ZERO, "pos": Vector3.ZERO}],
+		[0.55, "io", {"torso": Vector3(-30, -10, 0), "head": Vector3(-16, 0, 0), "arm_l": Vector3(44, -38, 0), "elbow_l": Vector3(104, 0, 0), "arm_r": Vector3(14, 0, 20), "elbow_r": Vector3(18, 0, 0),
+			"leg_l": Vector3(26, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(-6, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
+		[0.92, "in", {"pos": Vector3(0, -0.42, 0), "torso": Vector3(-12, 6, 0), "head": Vector3(-30, 0, 6), "arm_r": Vector3(4, 0, 14), "elbow_r": Vector3(10, 0, 0),
+			"leg_l": Vector3(5, 0, 0), "knee_l": Vector3(-94, 0, 0), "leg_r": Vector3(5, 0, 0), "knee_r": Vector3(-94, 0, 0)}],
+		[1.4, "io", {"torso": Vector3(8, 8, 6), "head": Vector3(22, 0, 10), "arm_l": Vector3(8, 0, -14), "elbow_l": Vector3(16, 0, 0), "root": Vector3.ZERO, "pos": Vector3(0, -0.42, 0),
+			"knee_l": Vector3(-94, 0, 0), "knee_r": Vector3(-94, 0, 0)}],
+		[1.84, "in", {"root": Vector3(-88, 0, 0), "pos": Vector3(0, 0.14, 0.5), "torso": Vector3(-4, 12, 0), "head": Vector3(8, 52, 0),
+			"arm_r": Vector3(128, 0, 34), "elbow_r": Vector3(24, 0, 0), "arm_l": Vector3(26, 0, -38), "elbow_l": Vector3(34, 0, 0),
+			"leg_l": Vector3(4, 0, -6), "knee_l": Vector3(-34, 0, 0), "leg_r": Vector3(-2, 0, 8), "knee_r": Vector3(-22, 0, 0)}],
+		[1.94, "out", {"pos": Vector3(0, 0.19, 0.5), "knee_l": Vector3(-44, 0, 0), "knee_r": Vector3(-30, 0, 0)}],
+		[2.1, "in", {"pos": Vector3(0, 0.14, 0.5), "knee_l": Vector3(-10, 0, 0), "knee_r": Vector3(-4, 0, 0)}],
+	],
+	# Queda em um buraco: braços e pernas se debatem enquanto o corpo tomba.
+	"fall": [
+		[0.18, "out", {"root": Vector3(-24, 0, 0), "pos": Vector3.ZERO, "torso": Vector3(14, 0, 0), "head": Vector3(20, 0, 0), "arm_l": Vector3(150, 0, -40), "arm_r": Vector3(120, 0, 60), "elbow_l": Vector3(20, 0, 0), "elbow_r": Vector3(20, 0, 0),
+			"leg_l": Vector3(50, 0, 0), "knee_l": Vector3(-60, 0, 0), "leg_r": Vector3(-20, 0, 0), "knee_r": Vector3(-50, 0, 0)}],
+		[0.42, "io", {"arm_l": Vector3(70, 0, -80), "arm_r": Vector3(170, 0, 30), "leg_l": Vector3(-20, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(56, 0, 0), "knee_r": Vector3(-70, 0, 0)}],
+		[0.66, "io", {"arm_l": Vector3(170, 0, -30), "arm_r": Vector3(70, 0, 80), "leg_l": Vector3(56, 0, 0), "knee_l": Vector3(-70, 0, 0), "leg_r": Vector3(-20, 0, 0), "knee_r": Vector3(-40, 0, 0)}],
+		[0.9, "io", {"arm_l": Vector3(70, 0, -80), "arm_r": Vector3(170, 0, 30), "leg_l": Vector3(-20, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(56, 0, 0), "knee_r": Vector3(-70, 0, 0)}],
+		[1.3, "io", {"root": Vector3(-120, 0, 0), "arm_l": Vector3(160, 0, -40), "arm_r": Vector3(80, 0, 70)}],
+	],
+	# Renasce ajoelhado, apoiado na arma; ergue a cabeça e se levanta.
+	"wake": [
+		[0.0, "lin", {"root": Vector3.ZERO, "pos": Vector3(0, -0.36, 0), "torso": Vector3(-38, 0, 0), "head": Vector3(-24, 0, 0), "arm_l": Vector3(34, 0, -6), "elbow_l": Vector3(40, 0, 0),
+			"arm_r": Vector3(58, -6, 0), "elbow_r": Vector3(26, 0, 0), "sword": Vector3(-226, 0, 0),
+			"leg_l": Vector3(84, 0, 0), "knee_l": Vector3(-88, 0, 0), "leg_r": Vector3(-8, 0, 0), "knee_r": Vector3(-78, 0, 0)}],
+		[0.6, "lin", {"torso": Vector3(-34, 0, 0), "head": Vector3(-18, 0, 0), "pos": Vector3(0, -0.36, 0), "sword": Vector3(-226, 0, 0), "leg_l": Vector3(84, 0, 0), "knee_l": Vector3(-88, 0, 0),
+			"leg_r": Vector3(-8, 0, 0), "knee_r": Vector3(-78, 0, 0), "arm_r": Vector3(58, -6, 0)}],
+		[0.95, "io", {"torso": Vector3(-26, 0, 0), "head": Vector3(22, 0, 0)}],
+		[1.4, "io", {"torso": Vector3(-22, 0, 0), "head": Vector3(8, 0, 0), "pos": Vector3(0, -0.1, 0), "leg_l": Vector3(40, 0, 0), "knee_l": Vector3(-52, 0, 0), "leg_r": Vector3(-16, 0, 0), "knee_r": Vector3(-30, 0, 0),
+			"sword": Vector3(-170, 0, 0), "arm_r": Vector3(40, 0, 6), "arm_l": Vector3(16, 0, -10), "elbow_l": Vector3(24, 0, 0)}],
+		[1.75, "io", {"torso": Vector3(-2, 0, 0), "head": Vector3.ZERO, "pos": Vector3.ZERO, "leg_l": Vector3(8, 0, 0), "knee_l": Vector3(-12, 0, 0), "leg_r": Vector3(-6, 0, 0), "knee_r": Vector3(-10, 0, 0),
+			"sword": Vector3(-90, 0, 0), "arm_r": Vector3(14, 0, 8)}],
 	],
 	# Machadada do ombro direito para baixo.
 	"axe1": [

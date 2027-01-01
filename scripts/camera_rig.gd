@@ -17,6 +17,9 @@ var pointer := Vector2.ZERO
 ## Tremor de impacto, em pixels inteiros da imagem. Main o aplica na tela.
 var shake_offset := Vector2.ZERO
 
+## Parada onde está, sem seguir o alvo.
+var hold := false
+
 var _focus := Vector3.ZERO
 ## Distância do alvo até a câmera, em pixels inteiros da imagem.
 var _lag := Vector2.ZERO
@@ -57,8 +60,9 @@ func _process(delta: float) -> void:
 	var reach := _trauma * MAX_SHAKE
 	shake_offset = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
 	var goal := target.get_global_transform_interpolated().origin
-	_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
-	_place(goal)
+	if not hold:
+		_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
+		_place(goal)
 	get_tree().call_group(&"pixel_snapped", &"snap_to_pixels", global_basis, texel)
 	RenderingServer.global_shader_parameter_set("player_position", goal)
 

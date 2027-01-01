@@ -92,6 +92,14 @@ const CLIPS := {
 		[0.95, "io", {"root": Vector3.ZERO, "pos": Vector3(0, -0.1, 0), "torso": Vector3(-10, 0, 0), "head": Vector3(40, 0, 0), "arm_l": Vector3(20, 0, -60), "arm_r": Vector3(20, 0, 60),
 			"leg_l": Vector3(20, 0, 0), "knee_l": Vector3(-34, 0, 0), "leg_r": Vector3(20, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
 	],
+	# Estaca com ele ajoelhado: arqueia, treme e tomba de costas.
+	"staked_kneeling": [
+		[0.1, "out", {"torso": Vector3(18, 0, 0), "head": Vector3(44, 0, 0), "arm_l": Vector3(40, 0, -60), "arm_r": Vector3(40, 0, 60), "elbow_l": Vector3(40, 0, 0), "elbow_r": Vector3(40, 0, 0), "root": Vector3.ZERO}],
+		[0.6, "io", {"torso": Vector3(8, 6, 0), "head": Vector3(30, 0, 12), "arm_l": Vector3(8, 0, -20), "arm_r": Vector3(8, 0, 24), "root": Vector3(4, 0, 0),
+			"pos": Vector3(0, -0.44, 0), "knee_l": Vector3(-98, 0, 0), "knee_r": Vector3(-98, 0, 0), "leg_l": Vector3(8, 0, 0), "leg_r": Vector3(8, 0, 0)}],
+		[1.05, "in", {"root": Vector3(88, 0, 0), "pos": Vector3(0, 0.16, -0.7), "torso": Vector3(4, 0, 0), "head": Vector3(-6, 0, 24), "arm_l": Vector3(10, 0, -74), "arm_r": Vector3(30, 0, 58),
+			"elbow_l": Vector3(20, 0, 0), "elbow_r": Vector3(44, 0, 0), "leg_l": Vector3(20, 0, -8), "knee_l": Vector3(-44, 0, 0), "leg_r": Vector3(4, 0, 10), "knee_r": Vector3(-10, 0, 0)}],
+	],
 	"staked": [
 		[0.08, "out", {"head": Vector3(40, 0, 0), "arm_l": Vector3(80, 0, -40), "arm_r": Vector3(80, 0, 40), "elbow_l": Vector3(50, 0, 0), "elbow_r": Vector3(50, 0, 0)}],
 		[0.5, "io", {"head": Vector3(-10, 0, 20), "arm_l": Vector3(10, 0, -70), "arm_r": Vector3(10, 0, 70)}],

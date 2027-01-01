@@ -10,6 +10,7 @@ const SPAWNS: Array[Vector3] = [Vector3(-5, 0, -2), Vector3(-7.5, 0, 2.5), Vecto
 var hud: Hud
 var restart_in := -1.0
 var _remaining := 0
+var _remains: Array[Ghoul] = []
 
 @onready var player: Player = $Player
 
@@ -26,13 +27,16 @@ func start() -> void:
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		ghoul.remove_from_group("ghouls")
 		ghoul.queue_free()
-	player.respawn()
+	for body in _remains:
+		body.queue_free()
+	_remains.clear()
+	player.respawn(player.state == Player.State.DEAD)
 	_remaining = ghoul_count
 	for i in ghoul_count:
 		var ghoul: Ghoul = GHOUL.instantiate()
 		ghoul.target = player
 		ghoul.position = SPAWNS[i]
-		ghoul.destroyed.connect(_on_ghoul_destroyed)
+		ghoul.destroyed.connect(_on_ghoul_destroyed.bind(ghoul))
 		add_child(ghoul)
 		ghoul.face(ghoul.flat_to(player.global_position))
 
@@ -51,7 +55,8 @@ func _physics_process(delta: float) -> void:
 			start()
 
 
-func _on_ghoul_destroyed() -> void:
+func _on_ghoul_destroyed(ghoul: Ghoul) -> void:
+	_remains.append(ghoul)
 	_remaining -= 1
 	if _remaining == 0 and player.state != Player.State.DEAD:
 		if player.armor == 0:
@@ -66,8 +71,10 @@ func _on_ghoul_destroyed() -> void:
 func _on_player_died() -> void:
 	if hud:
 		hud.clear_messages()
+	restart_in = 4.2
+	await get_tree().create_timer(Player.DEATH_TIME, false, true).timeout
+	if hud and player.state == Player.State.DEAD:
 		hud.death_text = "Matteo caiu"
-	restart_in = 3.5
 
 
 func _notice(text: String, detail: String, icon := "") -> void:

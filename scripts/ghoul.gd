@@ -3,6 +3,7 @@ extends Fighter
 ## Ghoul comum: cerca, avança e ataca em turnos com os outros. Cai com a vida zerada e volta
 ## a se levantar, a menos que receba a estaca.
 
+## Morto de vez. O corpo fica no chão.
 signal destroyed
 
 enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING }
@@ -38,6 +39,9 @@ const STUN_MEMORY := 3.0
 const PARRIED_TIME := 1.1
 const HOP_TIME := 0.45
 const RISE_TIME := 0.95
+## Depois disto o corpo já assentou e para de ser processado.
+const SETTLE_TIME := 1.5
+const CORPSE_TINT := Color("15131c")
 
 var state := State.CHASE
 var posture := 0.0
@@ -55,6 +59,7 @@ var _flinches := 0
 var _flinch_memory := 0.0
 var _posture_wait := 0.0
 var _held := false
+var _gone := false
 var _detour := 0.0
 var _path := PackedVector3Array()
 var _path_age := INF
@@ -260,11 +265,14 @@ func _process_rise(delta: float) -> void:
 
 func _process_dying(delta: float) -> void:
 	_move_body(Vector3.ZERO, 30.0, delta)
-	if state_time > 0.5:
-		model.scale = Vector3.ONE * maxf(0.01, 1.0 - (state_time - 0.5) / 0.5)
-	if state_time >= 1.0:
+	# O corpo escurece, para não parecer que ainda vai se levantar.
+	model.body.flash(0.55 * smoothstep(0.4, 1.3, state_time), CORPSE_TINT)
+	if state_time >= 1.0 and not _gone:
+		_gone = true
 		destroyed.emit()
-		queue_free()
+	if state_time >= SETTLE_TIME:
+		model.rest_for_good()
+		set_physics_process(false)
 
 
 # --- Golpes recebidos ---
@@ -343,7 +351,9 @@ func stake() -> void:
 	_set_solid(false)
 	Sfx.play(self, "estaca")
 	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.BLOOD, 26, 5.0)
-	model.play(GhoulMoves.CLIPS["staked"], true)
+	model.rotation.z = 0.0
+	model.play(GhoulMoves.CLIPS["staked" if state == State.DOWN else "staked_kneeling"], true)
+	model.add_stake()
 	_die()
 
 
@@ -351,8 +361,8 @@ func _die() -> void:
 	state = State.DYING
 	state_time = 0.0
 	remove_from_group("ghouls")
-	Sfx.play(self, "cinzas")
-	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 40, 2.6, Vector3.UP, 0.09, 1.2)
+	Sfx.play(self, "cinzas", -6.0)
+	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 10, 1.4, Vector3.UP, 0.07, 1.0)
 
 
 func _set_solid(solid: bool) -> void:
