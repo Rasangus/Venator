@@ -84,7 +84,7 @@ F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlo
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
 - No combate, `scripts/pose_animator.gd` aplica os clipes de `player_moves.gd` e `ghoul_moves.gd` ao esqueleto e mantém o pé ou joelho mais baixo no chão. As armas ficam nos nós `Model/Sword` e `Model/Gun` de `scenes/player.tscn`: empunhadura na origem, lâmina ou cano para Y+.
 - Os ossos seguem os nomes humanoides da Godot (`Hips`, `LeftUpperArm`...), então animações de outros pacotes podem ser adaptadas.
-- `matteo.tscn` tem três armaduras, trocadas por `set_armor(0..2)`: sem sobretudo, com sobretudo e com o reforço do lobisomem.
+- `matteo.tscn` tem três armaduras, trocadas por `set_armor(0..2)`: sem sobretudo, com sobretudo preto e, depois do lobisomem, com chapéu e bandana.
 - `ghoul_domestico_luta.tscn`, `lobisomem_luta.tscn` e `vampiro_luta.tscn` são os modelos prontos para lutar (nó `Model` de um `Fighter`). Ataques e clipes ficam em `domestico_moves.gd`, `lobisomem_moves.gd` e `vampiro_moves.gd`, no formato de `ghoul_moves.gd`. Na segunda fase do vampiro, esconda `Model/Sword`.
 - Andar e correr vêm de movimentos prontos em `art/animations/`. `scripts/gait.gd` escolhe e acerta o ritmo pela velocidade, e `scripts/foot_plant.gd` prende cada pé onde ele pisou. Para converter outro movimento, veja `art/animations/fonte/converter.py`.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.

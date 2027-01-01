@@ -2,7 +2,7 @@ class_name MatteoBody
 extends CharacterModel
 ## Modelo de Matteo com as peças de cada armadura.
 
-## Peças visíveis em cada nível: sem sobretudo, com sobretudo e com o reforço.
+## Peças visíveis em cada nível: sem sobretudo, com sobretudo e com chapéu e bandana ("Reforco").
 const PARTS := [["Camisa"], ["Sobretudo"], ["Sobretudo", "Reforco"]]
 
 @export_range(0, 2) var armor := 0:
@@ -17,7 +17,7 @@ func _ready() -> void:
 	_dress()
 
 
-## 0 = sem sobretudo, 1 = sobretudo, 2 = sobretudo reforçado.
+## 0 = sem sobretudo, 1 = sobretudo, 2 = sobretudo, chapéu e bandana.
 func set_armor(level: int) -> void:
 	armor = level
 

@@ -216,8 +216,8 @@ msgstr "No overcoat"
 msgid "Sobretudo"
 msgstr "Overcoat"
 
-msgid "Sobretudo reforçado"
-msgstr "Reinforced overcoat"
+msgid "Chapéu e bandana"
+msgstr "Hat and bandana"
 
 msgid "Melhorias"
 msgstr "Upgrades"
@@ -420,8 +420,8 @@ msgstr "Opens the corridor gate"
 msgid "Trancado. Algo respira do outro lado"
 msgstr "Locked. Something breathes on the other side"
 
-msgid "Pelo do lobisomem: 40% menos dano"
-msgstr "Werewolf fur: 40% less damage"
+msgid "Matteo sofre 40% menos dano"
+msgstr "Matteo takes 40% less damage"
 
 msgid "O portão da mansão se abriu"
 msgstr "The mansion gate has opened"

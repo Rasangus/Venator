@@ -30,8 +30,8 @@ const ZONE_TIME := 4.0
 ## Desenhos dos avisos, um caractere por pixel: cores em ICON_COLORS.
 const ICONS := {
 	"sobretudo": [
-		"....bbbb....", "..bbbllbbb..", ".bbbbllbbbb.", ".bb.bllb.bb.", ".bb.bbbb.bb.", ".bb.dddd.bb.",
-		".bb.bbbb.bb.", "....bbdb....", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...",
+		"....kkkk....", "..kkkllkkk..", ".kkkkllkkkk.", ".kk.kllk.kk.", ".kk.kkkk.kk.", ".kk.rrrr.kk.",
+		".kk.kkkk.kk.", "....kkrk....", "...kkkrkk...", "...kkkrkk...", "...kkkrkk...", "...kkkrkk...",
 	],
 	"flintlock": [
 		"............", "............", ".......d....", "lssssssdd...", "lssssssssd..", "..bbbbbbbb..",
@@ -49,9 +49,9 @@ const ICONS := {
 		"............", "............", "............", ".......d....", "ssssssssdd..", "ssssssssssd.",
 		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
 	],
-	"pele": [
-		"d..d....d..d", "dd.dddddd.dd", ".dddddddddd.", "..ddbbbbdd..", "..dbbbbbbd..", "..dbbllbbd..",
-		"..dbbbbbbd..", "..dbbllbbd..", "..dbbbbbbd..", ".dddbbbbddd.", ".dd.dddd.dd.", ".s...dd...s.",
+	"chapeu": [
+		"....kkkk....", "...kkkkkk...", "...kkkkkk...", "...rrrrrr...", "kkkkkkkkkkkk", ".kkkkkkkkkk.",
+		"............", "..rrrrrrrr..", "..rrrrrrrr..", "...rrrrrr...", "....rrrr....", ".....rr.....",
 	],
 	"amostra": [
 		"............", "....bbbb....", "....bbbb....", ".....ss.....", ".....ss.....", "....s..s....",
@@ -66,7 +66,7 @@ const ICONS := {
 		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
 	],
 }
-const ICON_COLORS := {"r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font

@@ -102,7 +102,7 @@ func _on_boss_defeated() -> void:
 	if player.armor < 2:
 		player.armor = 2
 		Sfx.play(player, "cura_efeito")
-		notice("Sobretudo reforçado", "Pelo do lobisomem: 40% menos dano", "pele", 5.0)
+		notice("Chapéu e bandana", "Matteo sofre 40% menos dano", "chapeu", 5.0)
 	notice("O portão da mansão se abriu")
 
 
