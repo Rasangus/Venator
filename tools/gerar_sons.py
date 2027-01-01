@@ -506,6 +506,36 @@ def vampiro_sangue(i):
                     (rec("splash-1", 0.03, 0.4, semi=-9, hi=3500), 0.5), (thump(0.3, 150, 60, 14), 0.7)), 0.22, 1.0)
 
 
+# Fogo grego e cruz.
+
+@sound(-20.0, 2)
+def arremesso(i):
+    return room(mix((air(0.4, 0.12, 0.08, 260, 1100), 1.0), (rec("cloth4", 0.02, 0.36, semi=-1 - i), 0.5), (rec("matchstick-5", semi=-3), 0.3)), 0.1, 0.5)
+
+
+@sound(-11.5, 2)
+def fogo_grego(i):
+    """O pote quebra, a explosão abre e o óleo pega fogo."""
+    roar = band(white(2.0), 70, 900) * env(2.0, (0, 0), (0.12, 1), (0.6, 0.5), (2.0, 0))
+    return room(drive(mix((rec("ice-3", semi=-3 - i, lo=500), 0.6), (rec("lowFrequency_explosion_000", 0.1, semi=3 - i), 1.0, 0.02),
+                          (rec("explosionCrunch_002", 0, 1.2, semi=-3, fade=0.8), 0.7, 0.02), (thump(0.9, 120, 32, 5), 1.2, 0.02),
+                          (roar / np.abs(roar).max(), 0.7, 0.05), (rec("campfire-2", 0, 2.0, lo=80, fade=1.2), 0.5, 0.2)), 2.2), 0.4, 1.8, 2400)
+
+
+@sound(-12.5)
+def cruz(_):
+    """Clarão da cruz: coro grave que se abre de uma vez, com um golpe de ar."""
+    burst = band(white(1.0), 300, 5000) * env(1.0, (0, 0), (0.03, 1), (0.25, 0.3), (1.0, 0))
+    return room(drive(mix((pad(1.8, (110, 164.8, 220, 329.6), 1600, 0.04, 1.5), 1.0), (burst / np.abs(burst).max(), 0.7),
+                          (thump(0.8, 130, 40, 6), 1.1), (rec("ground_slam-2", semi=-2), 0.5)), 1.6), 0.45, 2.2, 3000)
+
+
+@sound(-24.0)
+def cruz_pronta(_):
+    """A cruz recarregou: sopro grave e curto, sem toque agudo."""
+    return room(mix((pad(0.9, (110, 164.8), 700, 0.2, 0.6), 1.0), (rec("breath-2", semi=-7, hi=2000), 0.25)), 0.25, 1.0, 1800)
+
+
 # Itens, amostras e menu.
 
 @sound(-20.0)

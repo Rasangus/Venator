@@ -42,6 +42,8 @@ func _ready() -> void:
 			interactables.append(node)
 			if node is Bonfire:
 				node.used.connect(_on_bonfire_used.bind(node))
+			elif node is Pickup and node.relic:
+				node.used.connect(_on_relic_found.bind(node))
 	var wind := AudioStreamPlayer.new()
 	wind.stream = Sfx.looped(ambience)
 	wind.bus = Sfx.BUS
@@ -222,6 +224,27 @@ func _improve() -> void:
 		await get_tree().physics_frame
 	player.controls_enabled = true
 	busy = false
+
+
+# --- Fogo grego e cruz ---
+
+func _on_relic_found(item: Pickup) -> void:
+	var first := item.relic not in player.relics_found
+	player.gain_relic(item.relic)
+	if has_method("show_item"):
+		# A cena de pegar o item já toca o som.
+		await call("show_item", item.relic, item)
+	else:
+		Sfx.play(player, "item")
+	if item.relic == "cruz":
+		notice("Cruz", "Fere muito quem está à frente e recarrega sozinha", "cruz")
+		if first:
+			hint([["V", "erguer a cruz", func() -> bool: return player.state == Player.State.CROSS]], 40.0)
+	elif first:
+		notice("Fogo grego", "Atordoa e incendeia. Descansar repõe", "fogo_grego")
+		hint([["G", "jogar fogo grego no cursor", func() -> bool: return player.state == Player.State.THROW]], 40.0)
+	else:
+		notice("Fogo grego", tr("Matteo agora leva %d") % player.max_fires, "fogo_grego")
 
 
 # --- Textos ---

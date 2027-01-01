@@ -187,3 +187,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	if _in_mist:
 		return HitResult.EVADED
 	return super(attacker, attack)
+
+
+func _can_burn() -> bool:
+	return super() and not _in_mist

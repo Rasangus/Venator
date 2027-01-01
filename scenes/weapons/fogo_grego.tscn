@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/arma_couro.tres" id="barro"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="latao"]
+[ext_resource type="Material" path="res://art/materials/fogo_laranja.tres" id="fogo"]
+
+[sub_resource type="CylinderMesh" id="Base"]
+top_radius = 0.15
+bottom_radius = 0.08
+height = 0.14
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Ombro"]
+top_radius = 0.07
+bottom_radius = 0.15
+height = 0.12
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Boca"]
+top_radius = 0.09
+bottom_radius = 0.07
+height = 0.05
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Faixa"]
+top_radius = 0.158
+bottom_radius = 0.158
+height = 0.03
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Pavio"]
+size = Vector3(0.05, 0.1, 0.05)
+
+[node name="FogoGrego" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+material_override = ExtResource("barro")
+mesh = SubResource("Base")
+
+[node name="Faixa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Faixa")
+
+[node name="Ombro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = ExtResource("barro")
+mesh = SubResource("Ombro")
+
+[node name="Boca" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Boca")
+
+[node name="Pavio" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+material_override = ExtResource("fogo")
+mesh = SubResource("Pavio")

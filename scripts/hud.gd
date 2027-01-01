@@ -21,7 +21,8 @@ const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
-	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca e usar"],
+	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"],
+	["G", "fogo grego"], ["V", "cruz"], ["E", "estaca e usar"],
 	["F1", "esconder"],
 ]
 ## Entrada do nome da zona: aparece, fica e some, em segundos.
@@ -65,6 +66,14 @@ const ICONS := {
 		"............", "....bbbb....", "....bbbb....", ".....ss.....", ".....ss.....", "....s..s....",
 		"....s..s....", "....srrs....", "....srrs....", "....srrs....", "....srrs....", ".....ss.....",
 	],
+	"fogo_grego": [
+		"......o.....", ".....olo....", ".....oo.....", "....bbb.....", "....ddd.....", "...bbbbb....",
+		"..bbbbbbb...", "..blbbbbb...", "..blbbbbd...", "..bbbbbdd...", "...bbddd....", "............",
+	],
+	"cruz": [
+		".....ll.....", ".....ll.....", ".....ll.....", "..llllllll..", "..llllllll..", ".....ll.....",
+		".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", "............",
+	],
 	"chave": [
 		"............", "...lll......", "..l...l.....", "..l...l.....", "...lll......", "....l.......",
 		"....l.......", "....l.......", "....lll.....", "....l.......", "....lll.....", "............",
@@ -74,7 +83,7 @@ const ICONS := {
 		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
 	],
 }
-const ICON_COLORS := {"k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"o": LIFE_LOST, "k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
@@ -166,6 +175,7 @@ func _draw() -> void:
 	_draw_samples()
 	_draw_enemies()
 	_draw_weapons()
+	_draw_relics()
 	if player.state == Player.State.RELOAD:
 		_draw_reload()
 	if show_controls and not upgrades.visible:
@@ -211,12 +221,14 @@ func _draw_samples() -> void:
 	_text(text_font, Vector2(left, 20), count, TEXT_SIZE * 2, POSTURE if _samples_flash > 0.0 else TEXT)
 
 
-func draw_icon(icon: String, at: Vector2) -> void:
+## As `dark` primeiras linhas, de cima para baixo, saem apagadas.
+func draw_icon(icon: String, at: Vector2, dark := 0) -> void:
 	var rows: Array = ICONS[icon]
 	for y in rows.size():
 		for x in rows[y].length():
 			if rows[y][x] != ".":
-				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), ICON_COLORS[rows[y][x]])
+				var color: Color = ICON_COLORS[rows[y][x]]
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), color.lerp(INK, 0.7) if y < dark else color)
 
 
 ## Armas na mão, balas e estágios de recarga já concluídos.
@@ -235,6 +247,28 @@ func _draw_weapons() -> void:
 			draw_rect(Rect2(at, Vector2(3, 5)).grow(1), INK)
 			if i < gun.ammo:
 				draw_rect(Rect2(at, Vector2(3, 5)), POSTURE)
+
+
+## Fogo grego, com quantos restam, e a cruz, que se acende de baixo para cima enquanto recarrega.
+func _draw_relics() -> void:
+	var left := 8.0
+	for id: String in ["fogo_grego", "cruz"]:
+		if id not in player.relics_found:
+			continue
+		var at := Vector2(left, size.y - 53)
+		draw_rect(Rect2(at, Vector2(25, 13)).grow(2), Color(INK, 0.75))
+		var denied := player.relic_denied == id and player.relic_denied_time > 0.0
+		var count := str(player.fires)
+		var usable := player.fires > 0
+		if id == "cruz":
+			usable = player.cross_wait <= 0.0
+			count = "" if usable else str(ceili(player.cross_wait))
+			draw_icon(id, at, ceili(12.0 * player.cross_wait / Relics.CROSS.recharge))
+		else:
+			draw_icon(id, at, 0 if usable else 12)
+		_text(text_font, at + Vector2(16, 5), "V" if id == "cruz" else "G", TEXT_SIZE, POSTURE if usable else MUTED)
+		_text(text_font, at + Vector2(16, 13), count, TEXT_SIZE, LIFE_LOST if denied else TEXT)
+		left += 32.0
 
 
 func _pips(at: Vector2, gun: Gun) -> void:

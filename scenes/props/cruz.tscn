@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="pickup"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/cruz.tscn" id="item"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="pedra"]
+[ext_resource type="Material" path="res://art/materials/pedra_fuligem.tres" id="fuligem"]
+
+[sub_resource type="BoxMesh" id="Degrau"]
+size = Vector3(1.1, 0.25, 0.9)
+
+[sub_resource type="BoxMesh" id="Pedestal"]
+size = Vector3(0.6, 0.55, 0.5)
+
+[sub_resource type="BoxMesh" id="Topo"]
+size = Vector3(0.75, 0.1, 0.62)
+
+[sub_resource type="BoxShape3D" id="Solido"]
+size = Vector3(0.8, 1.2, 0.7)
+
+[node name="Cruz" type="Node3D"]
+script = ExtResource("pickup")
+relic = "cruz"
+label = "Pegar a cruz"
+radius = 2.4
+
+[node name="Degrau" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+material_override = ExtResource("fuligem")
+mesh = SubResource("Degrau")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+material_override = ExtResource("pedra")
+mesh = SubResource("Pedestal")
+
+[node name="Topo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+material_override = ExtResource("fuligem")
+mesh = SubResource("Topo")
+
+[node name="Item" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+
+[node name="Modelo" parent="Item" instance=ExtResource("item")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.1, 0)
+
+[node name="Brilho" type="OmniLight3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(1, 0.75, 0.42, 1)
+light_energy = 1.8
+omni_range = 2.6
+
+[node name="Solido" type="StaticBody3D" parent="."]
+
+[node name="Forma" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Solido")
