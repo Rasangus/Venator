@@ -1,6 +1,6 @@
 class_name Arena
 extends Node3D
-## Arena de teste do combate: cria os ghouls, recomeça a luta e liga ou desliga a regra da estaca.
+## Arena de teste do combate: cria os ghouls e recomeça a luta.
 
 const GHOUL := preload("res://scenes/ghoul.tscn")
 const SPAWNS: Array[Vector3] = [Vector3(-5, 0, -2), Vector3(-7.5, 0, 2.5), Vector3(-1, 0, -5)]
@@ -15,7 +15,6 @@ var _remaining := 0
 
 
 func _ready() -> void:
-	Ghoul.stake_rule = true
 	player.died.connect(_on_player_died)
 	start.call_deferred()
 
@@ -42,10 +41,9 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("arena_%d" % (i + 1)):
 			ghoul_count = i + 1
 			start()
-	if Input.is_action_just_pressed("toggle_stake"):
-		Ghoul.stake_rule = not Ghoul.stake_rule
-		if hud:
-			hud.notify_short("Estaca ligada" if Ghoul.stake_rule else "Estaca desligada: o sabre mata")
+	# No jogo, o nível 2 virá do lobisomem; aqui a tecla deixa comparar os três.
+	if Input.is_action_just_pressed("arena_armor"):
+		player.armor = (player.armor + 1) % Player.ARMORS.size()
 	if restart_in > 0.0:
 		restart_in -= delta
 		if restart_in <= 0.0:
@@ -55,7 +53,12 @@ func _physics_process(delta: float) -> void:
 func _on_ghoul_destroyed() -> void:
 	_remaining -= 1
 	if _remaining == 0 and player.state != Player.State.DEAD:
-		_banner("Praga respira", "1, 2 ou 3 escolhem quantos ghouls vêm agora")
+		if player.armor == 0:
+			player.armor = 1
+			Sfx.play(player, "cura_efeito")
+			_banner("Sobretudo obtido", "Matteo agora sofre 25% menos dano")
+		else:
+			_banner("Praga respira", "1, 2 ou 3 escolhem quantos ghouls vêm agora")
 		restart_in = 4.5
 
 

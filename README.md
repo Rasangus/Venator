@@ -18,7 +18,7 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Curar | R |
 | Cravar a estaca em ghoul caído ou ajoelhado | E |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
-| Ligar ou desligar a regra da estaca | T |
+| Trocar a armadura, só na arena | T |
 | Esconder os controles | F1 |
 
 F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `scenes/main.tscn` (F6 com ela aberta).
