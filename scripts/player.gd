@@ -87,7 +87,6 @@ var _buffer := ""
 var _buffer_time := 0.0
 var _stake_target: Ghoul
 var _done := false
-var _step_phase := 0.0
 
 @onready var trail: SwordTrail = $Trail
 @onready var spawn_point := global_position
@@ -96,6 +95,7 @@ var _step_phase := 0.0
 func _ready() -> void:
 	super()
 	trail.blade = model.sword
+	model.stepped.connect(_on_stepped)
 	stamina = max_stamina
 	heals = max_heals
 	_show_armor()
@@ -246,13 +246,10 @@ func _process_move(delta: float) -> void:
 	elif moving:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * (sprint_speed if sprinting else run_speed), acceleration, delta)
-	_step_sounds(delta)
 
 
-func _step_sounds(delta: float) -> void:
-	_step_phase += Vector2(velocity.x, velocity.z).length() * delta
-	if _step_phase > 1.3 and is_on_floor():
-		_step_phase = 0.0
+func _on_stepped() -> void:
+	if is_on_floor():
 		Sfx.play(self, "passo", -6.0, 0.15)
 
 

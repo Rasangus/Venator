@@ -42,6 +42,8 @@ func _run() -> void:
 			_check(weapon.global_position.distance_to(_bone(model, "RightHand")) < 0.25, file + ": arma na mão")
 		model.queue_free()
 	await _check_armor()
+	await _check_steps("player", [1.5, 4.2, 6.8])
+	await _check_steps("ghoul", [2.3, 5.8])
 	await _check_ground("player", PlayerMoves.CLIPS)
 	await _check_ground("ghoul", GhoulMoves.CLIPS)
 	await _check_ground("characters/ghoul_domestico_luta", DomesticoMoves.CLIPS)
@@ -60,6 +62,35 @@ func _check_armor() -> void:
 		_check(["Camisa", "Sobretudo", "Reforco"].all(func(part: String) -> bool:
 			return matteo.skeleton.get_node(part).visible == (part in MatteoBody.PARTS[level])), "matteo: armadura %d" % level)
 	matteo.queue_free()
+
+
+## Andando em qualquer direção, o pé apoiado não desliza.
+func _check_steps(file: String, speeds: Array) -> void:
+	for speed: float in speeds:
+		for heading: float in [0.0, 90.0, 180.0]:
+			var scene: Node3D = load("res://scenes/%s.tscn" % file).instantiate()
+			root.add_child(scene)
+			scene.set_physics_process(false)
+			var model: PoseAnimator = scene.model
+			var motion := Basis(Vector3.UP, deg_to_rad(heading)) * Vector3(0, 0, -speed)
+			var last := {}
+			var slid := 0.0
+			var count := 0
+			for i in 180:
+				scene.position += motion / 60.0
+				model.advance(1.0 / 60.0, motion)
+				for side: String in ["Left", "Right"]:
+					var at := _bone(model.body, side + "Toes")
+					if at.y - model.ground_clearance(side + "Toes") > 0.01:
+						last.erase(side)
+						continue
+					if last.has(side) and i > 30:
+						slid += Vector2(at.x - last[side].x, at.z - last[side].z).length() * 60.0
+						count += 1
+					last[side] = at
+			_check(count > 20 and slid / count < speed * 0.08, "%s: a %.1f m/s para %d graus o pé desliza %.2f m/s"
+				% [file, speed, heading, slid / maxi(count, 1)])
+			scene.free()
 
 
 ## Nos golpes, o pé ou joelho mais baixo fica no chão, salvo em saltos e quedas.

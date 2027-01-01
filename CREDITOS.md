@@ -7,6 +7,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 |---|---|---|---|
 | 01/01/2027 | Cenário, personagem provisório, shaders e paleta | Feitos para o jogo | Própria |
 | 01/01/2027 | Modelos 3D, esqueletos e ciclos de animação de Matteo, ghoul, ghoul doméstico, lobisomem e vampiro; sabre e castiçal | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 01/01/2027 | Movimentos de andar, correr e guarda (`art/animations/`), convertidos para os esqueletos do jogo | Quaternius (quaternius.com), personagem animado "Adventurer" | CC0 1.0 |
 | 01/01/2027 | Godot Engine 4.8 | godotengine.org | MIT |
 | 01/01/2027 | Golpes animados por código e efeitos sonoros (`tools/gerar_sons.py`) | Feitos para o jogo | Própria |
 | 01/01/2027 | Fonte Jacquard 12 | Google Fonts | OFL 1.1 (`art/fonts/jacquard12-OFL.txt`) |

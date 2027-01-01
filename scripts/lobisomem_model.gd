@@ -5,6 +5,11 @@ var _tail := Vector2.ZERO
 var _tail_speed := Vector2.ZERO
 
 
+func _ready() -> void:
+	own_posture = 1.0
+	super()
+
+
 func _read_cycle() -> Dictionary:
 	var cycle := super()
 	cycle["jaw"] = Vector3(-12.0 - 4.0 * sin(Time.get_ticks_msec() * 0.004), 0, 0)

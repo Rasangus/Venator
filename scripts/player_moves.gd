@@ -75,13 +75,17 @@ const CLIPS := {
 			"leg_l": Vector3(-34, 0, 0), "knee_l": Vector3(-22, 0, 0), "leg_r": Vector3(50, 0, 0), "knee_r": Vector3(-56, 0, 0)}],
 		[0.8, "out", {"torso": Vector3(-18, 84, 0), "arm_r": Vector3(70, 76, 0)}],
 	],
+	# Salto rasante: os dois pés saem do chão e ele pousa na perna da frente.
 	"dodge": [
-		[0.1, "out", {"torso": Vector3(-40, 0, 0), "pos": Vector3(0, -0.34, 0), "arm_r": Vector3(-35, 0, 22), "arm_l": Vector3(-35, 0, -22),
-			"elbow_l": Vector3(30, 0, 0), "elbow_r": Vector3(30, 0, 0),
-			"leg_l": Vector3(66, 0, 0), "knee_l": Vector3(-92, 0, 0), "leg_r": Vector3(-28, 0, 0), "knee_r": Vector3(-62, 0, 0)}],
-		[0.3, "lin", {"pos": Vector3(0, -0.28, 0), "torso": Vector3(-34, 0, 0)}],
-		[0.44, "io", {"pos": Vector3.ZERO, "torso": Vector3(-6, 0, 0), "leg_l": Vector3(10, 0, 0), "knee_l": Vector3(-14, 0, 0),
-			"leg_r": Vector3(-8, 0, 0), "knee_r": Vector3(-10, 0, 0)}],
+		[0.07, "out", {"torso": Vector3(-34, 0, 0), "head": Vector3(22, 0, 0), "pos": Vector3(0, 0.1, 0), "arm_r": Vector3(-42, 0, 26), "arm_l": Vector3(-46, 0, -28),
+			"elbow_l": Vector3(34, 0, 0), "elbow_r": Vector3(24, 0, 0), "sword": Vector3(-90, 0, 0),
+			"leg_l": Vector3(74, 0, 0), "knee_l": Vector3(-78, 0, 0), "leg_r": Vector3(-36, 0, 0), "knee_r": Vector3(-24, 0, 0)}],
+		[0.2, "lin", {"pos": Vector3(0, 0.13, 0), "torso": Vector3(-30, 0, 0), "leg_l": Vector3(62, 0, 0), "knee_l": Vector3(-44, 0, 0),
+			"leg_r": Vector3(-46, 0, 0), "knee_r": Vector3(-44, 0, 0)}],
+		[0.3, "in", {"pos": Vector3.ZERO, "torso": Vector3(-26, 0, 0), "leg_l": Vector3(44, 0, 0), "knee_l": Vector3(-52, 0, 0),
+			"leg_r": Vector3(-30, 0, 0), "knee_r": Vector3(-62, 0, 0), "arm_l": Vector3(-10, 0, -24), "arm_r": Vector3(-12, 0, 22)}],
+		[0.44, "io", {"torso": Vector3(-8, 0, 0), "head": Vector3.ZERO, "leg_l": Vector3(8, 0, 0), "knee_l": Vector3(-14, 0, 0),
+			"leg_r": Vector3(-2, 0, 0), "knee_r": Vector3(-18, 0, 0), "arm_l": Vector3(4, 0, -12), "arm_r": Vector3(6, 0, 12)}],
 	],
 	"backstep": [
 		[0.1, "out", {"torso": Vector3(-26, 0, 0), "pos": Vector3(0, 0.1, 0), "arm_r": Vector3(40, -20, 20), "arm_l": Vector3(30, 0, -35),

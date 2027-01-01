@@ -1,6 +1,8 @@
 extends PoseAnimator
 ## Matteo: arma na mão direita, estaca, frasco ou arma de fogo na esquerda, e o sobretudo que segue as pernas.
 
+const _ATTACKS := ["light1", "light2", "light3", "heavy", "axe1", "axe2", "axe_heavy", "clay1", "clay2", "clay_heavy"]
+
 @onready var stake: Node3D = $Estaca
 @onready var flask: Node3D = $Frasco
 @onready var gun: Node3D = $Gun
@@ -9,11 +11,14 @@ extends PoseAnimator
 func _ready() -> void:
 	# O sabre do modelo pronto dá lugar ao do combate, que cada golpe gira.
 	body.find_child("MaoDireita").hide()
+	stance = preload("res://art/animations/guarda.tres")
 	super()
 
 
 func play(clip: Array, hold := false) -> void:
 	super(clip, hold)
+	# Passado o corte, a arma volta aos poucos à guarda em vez de travar no ar.
+	relax = 2.5 if _ATTACKS.any(func(attack: String) -> bool: return clip == PlayerMoves.CLIPS.get(attack)) else 0.0
 	flask.visible = clip == PlayerMoves.CLIPS["heal"]
 
 
