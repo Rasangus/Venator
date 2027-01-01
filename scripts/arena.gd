@@ -21,7 +21,8 @@ func _ready() -> void:
 
 func start() -> void:
 	restart_in = -1.0
-	_banner("", "")
+	if hud:
+		hud.clear_messages()
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		ghoul.remove_from_group("ghouls")
 		ghoul.queue_free()
@@ -56,18 +57,19 @@ func _on_ghoul_destroyed() -> void:
 		if player.armor == 0:
 			player.armor = 1
 			Sfx.play(player, "cura_efeito")
-			_banner("Sobretudo obtido", "Matteo agora sofre 25% menos dano")
+			_notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
 		else:
-			_banner("Praga respira", "1, 2 ou 3 escolhem quantos ghouls vêm agora")
+			_notice("Praga respira", "1, 2 ou 3 escolhem quantos ghouls vêm agora")
 		restart_in = 4.5
 
 
 func _on_player_died() -> void:
-	_banner("Matteo caiu", "A luta recomeça em instantes")
+	if hud:
+		hud.clear_messages()
+		hud.death_text = "Matteo caiu"
 	restart_in = 3.5
 
 
-func _banner(title: String, subtitle: String) -> void:
+func _notice(text: String, detail: String, icon := "") -> void:
 	if hud:
-		hud.title = title
-		hud.subtitle = subtitle
+		hud.show_notice(text, detail, icon)

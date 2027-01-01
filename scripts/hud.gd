@@ -23,6 +23,21 @@ const CONTROLS := [
 	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca e usar"],
 	["F1", "esconder"],
 ]
+## Entrada do nome da zona: aparece, fica e some, em segundos.
+const ZONE_FADE := 0.7
+const ZONE_TIME := 4.0
+## Desenhos dos avisos, um caractere por pixel: cores em ICON_COLORS.
+const ICONS := {
+	"sobretudo": [
+		"....bbbb....", "..bbbllbbb..", ".bbbbllbbbb.", ".bb.bllb.bb.", ".bb.bbbb.bb.", ".bb.dddd.bb.",
+		".bb.bbbb.bb.", "....bbdb....", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...",
+	],
+	"flintlock": [
+		"............", "............", ".......d....", "lssssssdd...", "lssssssssd..", "..bbbbbbbb..",
+		"......d.bbb.", "......ddbbb.", ".........bbb", ".........bbb", "..........ll", "............",
+	],
+}
+const ICON_COLORS := {"b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
@@ -32,17 +47,48 @@ var player: Player
 var camera: Camera3D
 ## Posição da imagem do mundo em relação à janela, em pixels do jogo.
 var world_offset := Vector2.ZERO
-var title := ""
-var subtitle := ""
+## Texto grande da morte; vazio quando não há.
+var death_text := ""
 var show_controls := true
 ## Linhas de dica, preenchidas pela fase (ver Stage.hint).
 var hints: Array[Dictionary] = []
 ## Escurecimento da tela, de 0 a 1.
 var fade := 0.0
 var _lagged_health := 1.0
+var _zone := {}
+var _notices: Array[Dictionary] = []
+
+
+## Nome da zona em letras grandes. Só para quando Matteo entra em um lugar novo.
+func show_zone(zone_name: String, detail := "") -> void:
+	_zone = {"name": zone_name, "detail": detail, "time": 0.0}
+
+
+## Aviso pequeno embaixo, para itens obtidos e acontecimentos. Vários entram em fila.
+## `icon` é uma chave de ICONS, ou vazio.
+func show_notice(text: String, detail := "", icon := "", time := 3.5) -> void:
+	_notices.append({"text": text, "detail": detail, "icon": icon, "left": time})
+
+
+func clear_messages() -> void:
+	_zone = {}
+	_notices.clear()
+	death_text = ""
+
+
+func current_notice() -> String:
+	return _notices[0].text if _notices else ""
 
 
 func _process(delta: float) -> void:
+	if _zone:
+		_zone.time += delta
+		if _zone.time >= ZONE_TIME:
+			_zone = {}
+	if _notices:
+		_notices[0].left -= delta
+		if _notices[0].left <= 0.0:
+			_notices.pop_front()
 	if Input.is_action_just_pressed("toggle_help"):
 		show_controls = not show_controls
 	if player:
@@ -63,14 +109,18 @@ func _draw() -> void:
 	if show_controls:
 		_draw_controls()
 	_draw_nearby()
-	if title.is_empty():
+	if _notices.is_empty():
 		_draw_hints()
 	_draw_cursor()
 	if fade > 0.0:
 		# Em degraus, como o resto da imagem.
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, ceilf(fade * 5.0) / 5.0))
-	if title:
-		_banner(title, subtitle, LIFE if player.state == Player.State.DEAD else POSTURE)
+	if _zone:
+		_draw_zone()
+	if _notices:
+		_draw_notice(_notices[0])
+	if death_text:
+		_draw_death()
 
 
 func _draw_status() -> void:
@@ -220,11 +270,38 @@ func _draw_cursor() -> void:
 			draw_rect(Rect2(at + side * step, Vector2.ONE), TEXT)
 
 
-func _banner(big: String, small: String, color: Color) -> void:
+func _draw_zone() -> void:
+	var shown := minf(_zone.time, ZONE_TIME - _zone.time) / ZONE_FADE
+	var alpha := ceilf(clampf(shown, 0.0, 1.0) * 5.0) / 5.0
+	var at := Vector2(size.x / 2, floorf(size.y * 0.3))
+	_text(title_font, at, _zone.name, TITLE_SIZE, Color(TEXT, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	var half := floorf(title_font.get_string_size(_zone.name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x / 2) + 8
+	draw_rect(Rect2(floorf(at.x) - half, at.y + 8, half * 2, 1), Color(FRAME, alpha))
+	_text(text_font, at + Vector2(0, 21), _zone.detail, TEXT_SIZE, Color(MUTED, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_notice(notice: Dictionary) -> void:
+	var icon: Array = ICONS.get(notice.icon, [])
+	var left := 22.0 if icon else 6.0
+	var width := 0.0
+	for line: String in [notice.text, notice.detail]:
+		width = maxf(width, text_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
+	var height := 24.0 if notice.detail else 15.0
+	var box := Rect2(floorf((size.x - width - left - 6) / 2), size.y - 16 - height, ceilf(width + left + 6), height)
+	draw_rect(box.grow(1), FRAME)
+	draw_rect(box, INK)
+	for y in icon.size():
+		for x in icon[y].length():
+			if icon[y][x] != ".":
+				draw_rect(Rect2(box.position + Vector2(5 + x, floorf((height - 12) / 2) + y), Vector2.ONE), ICON_COLORS[icon[y][x]])
+	_text(text_font, box.position + Vector2(left, 11), notice.text, TEXT_SIZE, TEXT)
+	_text(text_font, box.position + Vector2(left, 20), notice.detail, TEXT_SIZE, MUTED)
+
+
+func _draw_death() -> void:
 	var middle := floorf(size.y * 0.42)
-	draw_rect(Rect2(0, middle - 30, size.x, 58), Color(INK, 0.8))
-	_text(title_font, Vector2(size.x / 2, middle + 2), big, TITLE_SIZE, color, HORIZONTAL_ALIGNMENT_CENTER)
-	_text(text_font, Vector2(size.x / 2, middle + 19), small, TEXT_SIZE, TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(Rect2(0, middle - 28, size.x, 42), Color(INK, 0.8))
+	_text(title_font, Vector2(size.x / 2, middle + 4), death_text, TITLE_SIZE, LIFE, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _bar(rect: Rect2, ratio: float, color: Color, lagged := 0.0) -> void:
@@ -239,5 +316,5 @@ func _text(font: Font, at: Vector2, text: String, font_size: int, color: Color,
 	if align == HORIZONTAL_ALIGNMENT_CENTER:
 		at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x / 2.0
 	at = at.floor()
-	draw_string(font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+	draw_string(font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(INK, color.a))
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

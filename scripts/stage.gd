@@ -18,7 +18,6 @@ var busy := false
 ## O que o E usaria agora.
 var nearby: Interactable
 
-var _banner_time := 0.0
 var _hint_time := 0.0
 var _hint_done := 0.0
 
@@ -47,15 +46,11 @@ func start() -> void:
 	_reset_encounters()
 	if hud:
 		hud.show_controls = false
-	announce(stage_name, stage_subtitle, 3.0)
+	enter_zone(stage_name, stage_subtitle)
 
 
 func _physics_process(delta: float) -> void:
 	_update_hint(delta)
-	if _banner_time > 0.0:
-		_banner_time -= delta
-		if _banner_time <= 0.0:
-			_set_banner("", "")
 	nearby = null if busy else _find_nearby()
 	if nearby and Input.is_action_just_pressed("stake"):
 		nearby.use()
@@ -86,13 +81,15 @@ func _on_bonfire_used(bonfire: Bonfire) -> void:
 	player.spawn_point = bonfire.global_position + Vector3(1.9, 0.1, 0)
 	if not bonfire.lit:
 		bonfire.ignite()
-		announce("Fogueira acesa", "Se Matteo cair, volta para cá", 2.5)
+		notice("Fogueira acesa", "Se Matteo cair, volta para cá")
 		return
 	_return_to_rest()
 
 
 func _on_player_died() -> void:
-	announce("Matteo caiu", "", 2.6)
+	if hud:
+		hud.clear_messages()
+		hud.death_text = "Matteo caiu"
 	busy = true
 	await get_tree().create_timer(2.6, false, true).timeout
 	_return_to_rest()
@@ -103,6 +100,8 @@ func _return_to_rest() -> void:
 	busy = true
 	player.controls_enabled = false
 	await _fade(1.0)
+	if hud:
+		hud.death_text = ""
 	_reset_encounters()
 	player.respawn()
 	await _fade(0.0)
@@ -125,15 +124,16 @@ func _fade(to: float) -> void:
 
 # --- Textos ---
 
-func announce(title: String, subtitle: String, time: float) -> void:
-	_banner_time = time
-	_set_banner(title, subtitle)
-
-
-func _set_banner(title: String, subtitle: String) -> void:
+## Nome grande na tela. Só ao entrar em uma zona nova; para o resto, use notice.
+func enter_zone(zone_name: String, detail := "") -> void:
 	if hud:
-		hud.title = title
-		hud.subtitle = subtitle
+		hud.show_zone(zone_name, detail)
+
+
+## Aviso pequeno, para item obtido ou acontecimento. Ver Hud.show_notice.
+func notice(text: String, detail := "", icon := "", time := 3.5) -> void:
+	if hud:
+		hud.show_notice(text, detail, icon, time)
 
 
 ## Mostra uma dica. Cada linha é [tecla, texto, Callable que diz se já foi feito]; a dica some
