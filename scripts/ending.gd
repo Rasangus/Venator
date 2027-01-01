@@ -28,6 +28,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_resolution)
 	_update_resolution()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	# No menu ele só tem o sobretudo; aqui já ganhou o chapéu e a bandana.
+	$WorldView/World/Matteo.armor = 2
 	Mansion.light_dawn($WorldView/World/Clima, self, 0.01)
 	Music.play("menu", 3.0)
 	var river := AudioStreamPlayer.new()
