@@ -5,19 +5,19 @@ class_name GhoulMoves
 
 const ATTACKS := {
 	"swipe": {
-		"hits": [[0.59, 0.69]], "track": [[0.0, 0.46]], "moves": [[0.48, 0.64, 7.0]], "total": 1.2,
+		"hits": [[0.59, 0.69]], "track": [[0.0, 0.46]], "moves": [[0.48, 0.64, 7.0]], "total": 1.0,
 		"damage": 18.0, "reach": 2.0, "arc": 120.0, "push": 6.0, "parryable": true,
 		"sound": "ghoul_rosnado",
 	},
 	"double": {
 		"hits": [[0.54, 0.63], [1.03, 1.13]], "track": [[0.0, 0.42], [0.62, 0.9]],
-		"moves": [[0.42, 0.58, 6.0], [0.92, 1.08, 7.5]], "total": 1.65,
+		"moves": [[0.42, 0.58, 6.0], [0.92, 1.08, 7.5]], "total": 1.42,
 		"damage": 14.0, "reach": 2.0, "arc": 120.0, "push": 4.0, "parryable": true,
 		"sound": "ghoul_rosnado",
 	},
 	# Salto: não pode ser aparado, só esquivado.
 	"leap": {
-		"hits": [[0.84, 1.14]], "track": [[0.0, 0.66]], "moves": [[0.72, 1.12, 13.0]], "total": 1.85,
+		"hits": [[0.84, 1.14]], "track": [[0.0, 0.66]], "moves": [[0.72, 1.12, 13.0]], "total": 1.55,
 		"damage": 28.0, "reach": 1.35, "arc": 200.0, "push": 10.0, "parryable": false,
 		"sound": "ghoul_grito",
 	},

@@ -46,7 +46,9 @@ const STAKE_TIME := 1.0
 const STAKE_MOMENT := 0.42
 const STAKE_RANGE := 2.4
 const LOCK_RANGE := 16.0
-## Um comando dado um pouco antes da hora espera a sua vez.
+## Velocidade para ajustar a posição no meio de um golpe.
+const ATTACK_DRIFT := 1.4
+## Um comando dado no meio de uma ação espera ela liberar; depois disso, vale por este tempo.
 const BUFFER_TIME := 0.28
 
 var state := State.MOVE
@@ -96,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - delta)
 	_update_stamina(delta)
 	_update_lock()
-	if _can_act():
+	if _can_act() or (_buffer == "dodge" and _can_dodge_out()):
 		_run_buffer()
 
 	match state:
@@ -133,7 +135,8 @@ func respawn() -> void:
 # --- Comandos ---
 
 func _read_commands(delta: float) -> void:
-	_buffer_time -= delta
+	if _can_act():
+		_buffer_time -= delta
 	if _buffer_time <= 0.0:
 		_buffer = ""
 	if not controls_enabled or state == State.DEAD:
@@ -162,6 +165,11 @@ func _can_act() -> bool:
 		State.PARRY: return state_time >= 0.34 or _done
 		State.HURT: return state_time >= 0.3
 	return false
+
+
+## A esquiva interrompe golpe, aparar e cura a qualquer momento.
+func _can_dodge_out() -> bool:
+	return state in [State.ATTACK, State.PARRY, State.HEAL]
 
 
 func _run_buffer() -> void:
@@ -254,7 +262,8 @@ func _process_attack(delta: float) -> void:
 		var target := _nearest_enemy(3.0, 60.0)
 		if target and flat_to(target.global_position).length() < 1.15:
 			speed = 0.0
-	_move_body(facing() * speed, 90.0, delta)
+	var drift := Vector3.ZERO if speed > 0.0 else _wish() * ATTACK_DRIFT
+	_move_body(facing() * speed + drift, 90.0, delta)
 
 	trail.active = state_time >= _attack.hit[0] - 0.06 and state_time < _attack.hit[1] + 0.03
 	if state_time >= _attack.hit[0] and not _done:
@@ -267,7 +276,9 @@ func _process_attack(delta: float) -> void:
 				if ghoul.take_hit(self, _attack) == HitResult.HIT:
 					freeze(_attack.stop)
 					camera_rig.shake(_attack.shake)
-	if state_time >= _attack.total:
+	# Passado o golpe, andar já tira Matteo da recuperação.
+	var walking_out: bool = state_time >= _attack.chain and _wish().length_squared() > 0.01
+	if state_time >= _attack.total or walking_out:
 		_enter(State.MOVE)
 
 

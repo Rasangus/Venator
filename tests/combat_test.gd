@@ -42,6 +42,31 @@ func _run() -> void:
 	_check(ghoul.health == 58.0 and ghoul.posture > 30.0, "golpe pesado (vida %d)" % ghoul.health)
 
 	await _reset(1.8)
+	Input.action_press("sprint")
+	await _press("attack")
+	Input.action_release("sprint")
+	await _wait(15)
+	await _press("dodge")
+	_check(player.state == Player.State.DODGE, "esquiva cancela o golpe pesado no meio")
+	await _wait(60)
+	_check(ghoul.health == 100.0, "golpe cancelado não acerta")
+
+	await _reset(1.8)
+	Input.action_press("sprint")
+	await _press("attack")
+	Input.action_release("sprint")
+	await _press("attack")
+	await _wait(75)
+	_check(ghoul.health == 40.0, "clique cedo no golpe pesado não se perde (vida %d)" % ghoul.health)
+
+	await _reset(8.0)
+	await _press("attack")
+	Input.action_press("move_left")
+	await _wait(18)
+	_check(player.state == Player.State.MOVE, "andar encerra a recuperação do golpe")
+	Input.action_release("move_left")
+
+	await _reset(1.8)
 	player.cursor = player.global_position + Vector3(0, 0, 5)
 	await _press("attack")
 	await _wait(30)
@@ -109,15 +134,6 @@ func _run() -> void:
 	await _press("stake")
 	await _wait(150)
 	_check(not is_instance_valid(fallen), "estaca destrói o ghoul caído")
-
-	await _reset(1.6)
-	Ghoul.stake_rule = false
-	ghoul.health = 10.0
-	fallen = ghoul
-	await _press("attack")
-	await _wait(120)
-	_check(not is_instance_valid(fallen), "com a estaca desligada, o sabre mata")
-	Ghoul.stake_rule = true
 
 	await _reset(8.0)
 	player.health = 30.0

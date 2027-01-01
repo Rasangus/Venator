@@ -1,6 +1,6 @@
 class_name PlayerMoves
 ## Golpes e animações de Matteo. Tempos em segundos.
-## hit = [início, fim] do corte; chain = quando o próximo golpe ou esquiva pode sair;
+## hit = [início, fim] do corte; chain = quando andar ou o próximo golpe pode sair (a esquiva sai a qualquer momento);
 ## lunge = [início, fim, velocidade] do avanço; stop = congelamento no impacto.
 
 ## Cada arma diz por qual golpe começa. Uma arma nova é uma entrada aqui, com clipes em CLIPS.
@@ -10,22 +10,22 @@ const WEAPONS := {
 		"light": "light1", "heavy": "heavy",
 		"attacks": {
 			"light1": {
-				"next": "light2", "hit": [0.14, 0.22], "chain": 0.34, "total": 0.55, "lunge": [0.08, 0.22, 5.5],
+				"next": "light2", "hit": [0.14, 0.22], "chain": 0.28, "total": 0.46, "lunge": [0.08, 0.22, 5.5],
 				"damage": 18.0, "posture": 12.0, "stamina": 14.0, "reach": 2.35, "arc": 130.0,
 				"stop": 0.06, "shake": 0.22, "push": 3.0, "sound": "corte_leve", "heavy": false,
 			},
 			"light2": {
-				"next": "light3", "hit": [0.13, 0.21], "chain": 0.34, "total": 0.55, "lunge": [0.06, 0.2, 5.5],
+				"next": "light3", "hit": [0.13, 0.21], "chain": 0.28, "total": 0.46, "lunge": [0.06, 0.2, 5.5],
 				"damage": 18.0, "posture": 12.0, "stamina": 14.0, "reach": 2.35, "arc": 130.0,
 				"stop": 0.06, "shake": 0.22, "push": 3.0, "sound": "corte_leve", "heavy": false,
 			},
 			"light3": {
-				"next": "light1", "hit": [0.25, 0.32], "chain": 0.52, "total": 0.75, "lunge": [0.14, 0.32, 7.5],
+				"next": "light1", "hit": [0.25, 0.32], "chain": 0.42, "total": 0.62, "lunge": [0.14, 0.32, 7.5],
 				"damage": 27.0, "posture": 20.0, "stamina": 18.0, "reach": 2.55, "arc": 80.0,
 				"stop": 0.09, "shake": 0.35, "push": 6.0, "sound": "corte_leve", "heavy": false,
 			},
 			"heavy": {
-				"next": "light1", "hit": [0.5, 0.6], "chain": 0.78, "total": 1.05, "lunge": [0.36, 0.56, 9.0],
+				"next": "light1", "hit": [0.5, 0.6], "chain": 0.68, "total": 0.9, "lunge": [0.36, 0.56, 9.0],
 				"damage": 42.0, "posture": 38.0, "stamina": 30.0, "reach": 2.7, "arc": 160.0,
 				"stop": 0.13, "shake": 0.6, "push": 8.0, "sound": "corte_pesado", "heavy": true,
 			},

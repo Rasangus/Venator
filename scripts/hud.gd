@@ -20,7 +20,7 @@ const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["R", "curar"], ["E", "estaca"],
-	["1 2 3", "ghouls na arena"], ["T", "com ou sem estaca"], ["F1", "esconder"],
+	["1 2 3", "ghouls na arena"], ["F1", "esconder"],
 ]
 
 @export var title_font: Font
@@ -32,21 +32,13 @@ var camera: Camera3D
 var world_offset := Vector2.ZERO
 var title := ""
 var subtitle := ""
-var note := ""
 var show_controls := true
-var _note_time := 0.0
 var _lagged_health := 1.0
-
-
-func notify_short(text: String) -> void:
-	note = text
-	_note_time = 2.5
 
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_help"):
 		show_controls = not show_controls
-	_note_time -= delta
 	if player:
 		var ratio := player.health / player.max_health
 		_lagged_health = maxf(ratio, move_toward(_lagged_health, ratio, 0.5 * delta))
@@ -61,8 +53,6 @@ func _draw() -> void:
 	if show_controls:
 		_draw_controls()
 	_draw_cursor()
-	if _note_time > 0.0:
-		_text(text_font, Vector2(size.x / 2, size.y - 24), note, TEXT_SIZE, POSTURE, HORIZONTAL_ALIGNMENT_CENTER)
 	if title:
 		_banner(title, subtitle, LIFE if player.state == Player.State.DEAD else POSTURE)
 

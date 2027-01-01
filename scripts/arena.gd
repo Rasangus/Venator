@@ -1,6 +1,6 @@
 class_name Arena
 extends Node3D
-## Arena de teste do combate: cria os ghouls, recomeça a luta e liga ou desliga a regra da estaca.
+## Arena de teste do combate: cria os ghouls e recomeça a luta.
 
 const GHOUL := preload("res://scenes/ghoul.tscn")
 const SPAWNS: Array[Vector3] = [Vector3(-5, 0, -2), Vector3(-7.5, 0, 2.5), Vector3(-1, 0, -5)]
@@ -15,7 +15,6 @@ var _remaining := 0
 
 
 func _ready() -> void:
-	Ghoul.stake_rule = true
 	player.died.connect(_on_player_died)
 	start.call_deferred()
 
@@ -42,10 +41,6 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("arena_%d" % (i + 1)):
 			ghoul_count = i + 1
 			start()
-	if Input.is_action_just_pressed("toggle_stake"):
-		Ghoul.stake_rule = not Ghoul.stake_rule
-		if hud:
-			hud.notify_short("Estaca ligada" if Ghoul.stake_rule else "Estaca desligada: o sabre mata")
 	if restart_in > 0.0:
 		restart_in -= delta
 		if restart_in <= 0.0:
