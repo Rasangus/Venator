@@ -64,5 +64,6 @@ func bone_position(bone: int) -> Vector3:
 
 ## Brilho de dano ou aviso de ataque: 0 desliga, 1 cobre o personagem inteiro.
 func flash(amount: float, color := Color.WHITE) -> void:
-	mesh.set_instance_shader_parameter("flash", amount)
-	mesh.set_instance_shader_parameter("flash_color", color)
+	for part in skeleton.find_children("*", "MeshInstance3D", false, false):
+		part.set_instance_shader_parameter("flash", amount)
+		part.set_instance_shader_parameter("flash_color", color)

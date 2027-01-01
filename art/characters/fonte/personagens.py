@@ -128,14 +128,17 @@ def matteo():
     COAT, TRIM, LINING = "35313d", "4d3c33", "1b171e"
     VEST, SHIRT, LEATHER, BELT = "5a3222", "26232c", "42312a", "6b4528"
     BRASS, SKIN, SHADE, HAIR = "b48a45", "c99a7e", "9c735d", "35241e"
-    COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "2c2a33", "40322b", "1b171b", "bcd0d4"
+    COLLAR, PANTS, BOOT, SOLE, GLASS = "e6dfd0", "2c2a33", "40322b", "1b171b", "c01820"
     j = dict(hips=(0, 0, 1.0), spine=(0, 0, 1.12), chest=(0, .01, 1.3), neck=(0, .02, 1.56), head=(0, 0, 1.63),
              top=(0, 0, 1.86), clav=(.04, .01, 1.5), shoulder=(.2, .015, 1.5), elbow=(.42, .025, 1.5),
              wrist=(.63, .015, 1.5), knuckle=(.74, .015, 1.5), tip=(.85, .015, 1.48), hip=(.1, 0, .97),
              knee=(.125, -.012, .53), ankle=(.14, .02, .1), ball=(.14, -.12, .03), toe=(.14, -.2, .03))
     top, mid, low = 1.1, .76, .42
     bones = humanoid(j, skirt_bones("Coat", "Hips", top, mid, low, (.2, .28, .35)))
-    m = Mesh()
+    m = Mesh()  # sempre visível
+    shirt = Mesh()  # só sem o sobretudo
+    c = Mesh()  # sobretudo
+    plus = Mesh()  # reforço, por cima do sobretudo
 
     # tronco: colete de couro na frente, camisa preta por baixo
     def front(a):
@@ -180,9 +183,9 @@ def matteo():
         m.box((s * .034, -.1, 1.773), (.05, .016, .013), "Head", HAIR, rot=(0, s * -14, 0))
         m.box((s * .084, .008, 1.72), (.018, .035, .05), "Head", SKIN)
         # óculos redondos
-        m.tube([((s * .036, -.112, 1.738), .033, .033, "Head", "15131a"), ((s * .036, -.1, 1.738), .033, .033, "Head", "15131a")],
+        m.tube([((s * .036, -.112, 1.738), .036, .036, "Head", "15131a"), ((s * .036, -.1, 1.738), .036, .036, "Head", "15131a")],
                axis="y", n=8)
-        m.tube([((s * .036, -.1165, 1.738), .027, .027, "Head", GLASS), ((s * .036, -.108, 1.738), .027, .027, "Head", GLASS)],
+        m.tube([((s * .036, -.1165, 1.738), .03, .03, "Head", GLASS), ((s * .036, -.108, 1.738), .03, .03, "Head", GLASS)],
                axis="y", n=8)
         m.box((s * .076, -.055, 1.742), (.008, .1, .01), "Head", "15131a")
 
@@ -197,31 +200,31 @@ def matteo():
             (1.1, .205, .155, 0, 40, const("Hips")), (.94, .25, .19, .005, 34, skirt(.94)), (.76, .29, .23, .01, 30, skirt(.76)),
             (.58, .33, .265, .015, 28, skirt(.58)), (.46, .355, .285, .02, 27, skirt(.46)), (.42, .36, .29, .02, 27, skirt(.42))]
     cols = 12
-    coat(m, rows, None, cols, lambda r, c: TRIM if r == 8 or c in (0, cols - 1) else COAT, LINING)
+    coat(c, rows, None, cols, lambda r, c: TRIM if r == 8 or c in (0, cols - 1) else COAT, LINING)
     # gola larga levantada e lapelas
     grid = []
     for z, a, b in ((1.53, .115, .105), (1.6, .125, .115), (1.655, .15, .135)):
         grid.append([((a * math.sin(math.radians(t)), .025 - b * math.cos(math.radians(t)), z - (.03 if t in (55, 305) and z > 1.6 else 0)), "Chest")
                      for t in range(55, 306, 25)])
-    m.sheet(grid, TRIM, "4a3a30", .018)
+    c.sheet(grid, TRIM, "4a3a30", .018)
     for s in (1, -1):
-        m.box((s * .13, -.14, 1.42), (.06, .03, .2), "Chest", TRIM, rot=(6, s * 20, s * 30), taper=(1.5, 1))
+        c.box((s * .13, -.14, 1.42), (.06, .03, .2), "Chest", TRIM, rot=(6, s * 20, s * 30), taper=(1.5, 1))
         L, sk = side(s), lambda a, z: skirt_weight("Coat", a if s > 0 else 360 - a, z, top, mid, low, "Hips")
         # bolsos e bolsas laterais
-        m.box((s * .262, -.085, .8), (.045, .12, .3), sk(70, .85), TRIM, rot=(0, s * -12, s * 25), taper=(.9, .9))
-        m.box((s * .232, .0, 1.04), (.07, .11, .11), "Hips", LEATHER)
-        m.box((s * .25, .0, 1.075), (.06, .12, .04), "Hips", BELT)
+        c.box((s * .262, -.085, .8), (.045, .12, .3), sk(70, .85), TRIM, rot=(0, s * -12, s * 25), taper=(.9, .9))
+        c.box((s * .232, .0, 1.04), (.07, .11, .11), "Hips", LEATHER)
+        c.box((s * .25, .0, 1.075), (.06, .12, .04), "Hips", BELT)
         if s > 0:
             for z in (.93, .8, .67):
                 r = .25 + (.94 - z) * .24
-                m.box((r * .62, -(r * .8) * .84, z), (.032, .03, .032), sk(38, z), BRASS)
+                c.box((r * .62, -(r * .8) * .84, z), (.032, .03, .032), sk(38, z), BRASS)
         # ombro, manga e punho largo
-        m.tube([((s * .12, .015, 1.475), .085, .07, L + "Shoulder", COAT), ((s * .19, .015, 1.497), .088, .082, mix(L + "Shoulder", L + "UpperArm", .6), COAT),
+        c.tube([((s * .12, .015, 1.475), .085, .07, L + "Shoulder", COAT), ((s * .19, .015, 1.497), .088, .082, mix(L + "Shoulder", L + "UpperArm", .6), COAT),
                 ((s * .27, .018, 1.5), .078, .076, L + "UpperArm", COAT), ((s * .38, .023, 1.5), .068, .068, L + "UpperArm", COAT),
                 ((s * .42, .025, 1.5), .068, .068, mix(L + "UpperArm", L + "LowerArm", .5), COAT),
                 ((s * .46, .023, 1.5), .066, .066, L + "LowerArm", COAT), ((s * .56, .018, 1.5), .064, .064, L + "LowerArm", COAT)], axis="x", n=6)
-        m.tube([((s * .5, .02, 1.5), .083, .083, L + "LowerArm", TRIM), ((s * .61, .016, 1.5), .092, .092, L + "LowerArm", TRIM)], axis="x", n=6)
-        m.box((s * .165, .015, 1.578), (.11, .06, .02), L + "Shoulder", TRIM, rot=(0, s * 12, 0))
+        c.tube([((s * .5, .02, 1.5), .083, .083, L + "LowerArm", TRIM), ((s * .61, .016, 1.5), .092, .092, L + "LowerArm", TRIM)], axis="x", n=6)
+        c.box((s * .165, .015, 1.578), (.11, .06, .02), L + "Shoulder", TRIM, rot=(0, s * 12, 0))
         m.tube([((s * .6, .015, 1.5), .045, .042, L + "LowerArm", LEATHER), ((s * .64, .015, 1.5), .036, .032, L + "Hand", LEATHER)], axis="x", n=6)
         hand(m, s, (.625, .015, 1.5), 1.1, LEATHER)
         # pernas e botas
@@ -235,14 +238,52 @@ def matteo():
             m.tube([((s * .135, .007, z), .075, .082, L + "LowerLeg", BELT), ((s * .135, .007, z + .026), .075, .082, L + "LowerLeg", BELT)], n=6)
             m.box((s * .205, -.02, z + .013), (.016, .03, .034), L + "LowerLeg", BRASS)
         boot(m, s, (.14, .02, 0), .3, .115, BOOT, SOLE)
-    # bainha nas costas, atravessada; o cabo sai pelo ombro esquerdo
-    m.box((-.035, .2, 1.24), (.065, .035, .78), "Chest", LEATHER, rot=(0, 28, 0), taper=(1.1, 1))
-    m.box((.14, .2, 1.57), (.08, .05, .05), "Chest", BRASS, rot=(0, 28, 0))
-    m.box((-.207, .2, .917), (.06, .045, .06), "Chest", BRASS, rot=(0, 28, 0))
+    # bainha nas costas, atravessada: rente à camisa ou por cima do sobretudo
+    for part, y in ((shirt, .155), (c, .2)):
+        part.box((-.035, y, 1.24), (.065, .035, .78), "Chest", LEATHER, rot=(0, 28, 0), taper=(1.1, 1))
+        part.box((.14, y, 1.57), (.08, .05, .05), "Chest", BRASS, rot=(0, 28, 0))
+        part.box((-.207, y, .917), (.06, .045, .06), "Chest", BRASS, rot=(0, 28, 0))
+    # camisa de padre: mangas justas, punhos brancos, correia da bainha e bolsas no cinto
+    SLEEVE = "34313f"
+    for s in (1, -1):
+        L = side(s)
+        shirt.tube([((s * .1, .012, 1.47), .07, .065, L + "Shoulder", SLEEVE), ((s * .19, .015, 1.495), .072, .07, mix(L + "Shoulder", L + "UpperArm", .6), SLEEVE),
+                    ((s * .27, .018, 1.5), .062, .06, L + "UpperArm", SLEEVE), ((s * .38, .023, 1.5), .05, .05, L + "UpperArm", SLEEVE),
+                    ((s * .42, .025, 1.5), .052, .052, mix(L + "UpperArm", L + "LowerArm", .5), SLEEVE), ((s * .47, .023, 1.5), .053, .053, L + "LowerArm", SLEEVE),
+                    ((s * .575, .018, 1.5), .044, .044, L + "LowerArm", COLLAR), ((s * .61, .016, 1.5), .05, .05, L + "LowerArm", COLLAR)], axis="x", n=6)
+        shirt.box((s * .185, .02, 1.04), (.06, .1, .1), "Hips", LEATHER)
+        shirt.box((s * .195, .02, 1.075), (.055, .11, .035), "Hips", BELT)
+    shirt.box((.0, -.138, 1.34), (.05, .025, .42), "Chest", BELT, rot=(-4, 28, 0))
+    # reforço: manto com a pele do lobisomem, ombreiras e braçadeiras de prata, bainha debruada
+    SILVER, SILVER_D, FUR, FUR_L = "aab4c2", "6d7688", "3d3a4c", "625e74"
+    for row, (z, rx, ry, n, size, drop) in enumerate(((1.6, .12, .1, 11, .13, .07), (1.53, .17, .13, 13, .16, .12))):
+        for i in range(n):
+            t = math.radians(38 + (360 - 76) * i / (n - 1))
+            x, y = math.sin(t), -math.cos(t)
+            k = 1 + .18 * (i % 2)
+            plus.spike((x * rx, .02 + y * ry, z), (x * (rx + size * .8 * k), .02 + y * (ry + size * .75 * k), z - drop * k), .06, "Chest",
+                       FUR_L if (i + row) % 3 == 0 else FUR, n=4, flat=.6)
+    for s in (1, -1):
+        L = side(s)
+        for x, z, w, t in ((.2, 1.6, .15, 10), (.262, 1.575, .13, 32), (.31, 1.535, .1, 52)):
+            plus.box((s * x, .015, z), (w, .21 - (x - .2) * .5, .032), mix(L + "Shoulder", L + "UpperArm", .5 if x < .25 else .85), SILVER if x != .262 else SILVER_D,
+                     rot=(0, s * t, 0), taper=(.9, .85))
+        plus.tube([((s * .505, .02, 1.5), .096, .096, L + "LowerArm", SILVER_D), ((s * .525, .02, 1.5), .1, .1, L + "LowerArm", SILVER),
+                   ((s * .6, .016, 1.5), .106, .106, L + "LowerArm", SILVER_D), ((s * .615, .016, 1.5), .106, .106, L + "LowerArm", SILVER_D)], axis="x", n=6)
+        plus.box((s * .1, -.15, 1.33), (.1, .035, .2), "Chest", SILVER, rot=(-4, 0, s * 24), taper=(1.15, 1))
+    hem = []
+    for z, a, b in ((.5, .358, .288), (.425, .37, .3)):
+        line = []
+        for k in range(13):
+            t = 27 + (360 - 54) * k / 12
+            line.append(((a * math.sin(math.radians(t)), .02 - b * math.cos(math.radians(t)), z), skirt_weight("Coat", t, z, top, mid, low, "Hips")))
+        hem.append(line)
+    plus.sheet(hem, lambda r, k: SILVER if k % 2 else SILVER_D, LINING, .01)
 
     arm = make_armature("Matteo", bones)
     m.scale_head(j["head"], 1.22)
     ob = m.build("MatteoMalha", arm)
+    parts = [shirt.build("Camisa", arm), c.build("Sobretudo", arm), plus.build("Reforco", arm)]
     stance = {"LeftUpperArm": (-8, 66, 0), "LeftLowerArm": (0, 0, -28), "LeftUpperLeg": (-10, -5, 0), "LeftLowerLeg": (16, 0, 0),
               "LeftFoot": (-6, 5, 0), "Spine": (4, 0, 0), "LeftMiddleProximal": (0, 35, 0)}
     grip = {"RightMiddleProximal": (0, -95, 0), "RightLowerArm": (0, 0, 42)}
@@ -250,7 +291,7 @@ def matteo():
     run = {**stance, **grip, "LeftUpperLeg": (0, -3, 0), "LeftLowerLeg": (4, 0, 0), "LeftFoot": (0, 3, 0)}
     animate(arm, ob, "walk-loop", 30, gait(run, 26, 50, 22, 7, 0, extra=spring_skirt("Coat", 20)), 2)
     animate(arm, ob, "run-loop", 20, gait(run, 42, 85, 34, 17, .035, extra=spring_skirt("Coat", 34)), 2)
-    return arm, ob
+    return arm, *parts, ob
 
 
 def sabre():
@@ -710,9 +751,12 @@ def main():
     save_atlas(os.path.join(OUT, "cores.png"))
     for name, obs in made.items():
         export(obs, os.path.join(OUT, name + ".glb"))
-        me = obs[-1].data
-        me.calc_loop_triangles()
-        print(f"{name:16} {len(me.loop_triangles)} triângulos")
+        total = 0
+        for ob in obs:
+            if ob.type == "MESH":
+                ob.data.calc_loop_triangles()
+                total += len(ob.data.loop_triangles)
+        print(f"{name:16} {total} triângulos")
     bpy.data.images["cores"].pack()
     for i, obs in enumerate(made.values()):
         obs[0].location.x = (i - 2) * 2.4
