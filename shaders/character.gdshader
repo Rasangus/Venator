@@ -12,6 +12,13 @@ uniform sampler2D colors : source_color, filter_nearest, repeat_disable;
 instance uniform float flash : hint_range(0.0, 1.0) = 0.0;
 instance uniform vec3 flash_color : source_color = vec3(1.0);
 
+// Encaixe na grade de pixels, em metros no mundo (ver Fighter.snap_to_pixels).
+instance uniform vec3 pixel_shift = vec3(0.0);
+
+void vertex() {
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * pixel_shift;
+}
+
 void fragment() {
 	vec3 n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	NORMAL = n.z < 0.0 ? -n : n;

@@ -1,7 +1,7 @@
 extends Node
 ## Renderiza o mundo em baixa resolução e amplia com pixels inteiros.
 
-## Borda extra que esconde o deslocamento fino da tela e o tremor de impacto.
+## Borda extra que esconde o tremor de impacto.
 const MARGIN := 6
 
 ## Altura aproximada da imagem em pixels. Menor = pixels maiores.
@@ -57,8 +57,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	# A câmera anda de pixel em pixel; a tela desliza a fração que falta.
-	var offset := camera_rig.pixel_offset * Vector2(-1, 1) + camera_rig.shake_offset
-	screen.position = ((offset - Vector2.ONE * MARGIN) * pixel_scale).round()
+	# Só pixels inteiros da imagem: a tela nunca para no meio de um.
+	screen.position = (camera_rig.shake_offset - Vector2.ONE * MARGIN) * pixel_scale
 	hud.world_offset = screen.position / pixel_scale
 	camera_rig.pointer = (get_viewport().get_mouse_position() - screen.position) / pixel_scale

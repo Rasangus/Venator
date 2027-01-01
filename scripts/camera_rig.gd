@@ -11,8 +11,6 @@ const MAX_SHAKE := 4.0
 @export var texel := 0.045
 @export var distance := 60.0
 
-## Sobra da posição que não coube na grade, em pixels da imagem. Main a aplica na tela.
-var pixel_offset := Vector2.ZERO
 ## Cursor em pixels da imagem de baixa resolução. Main o atualiza.
 var pointer := Vector2.ZERO
 
@@ -20,6 +18,8 @@ var pointer := Vector2.ZERO
 var shake_offset := Vector2.ZERO
 
 var _focus := Vector3.ZERO
+## Distância do alvo até a câmera, em pixels inteiros da imagem.
+var _lag := Vector2.ZERO
 var _trauma := 0.0
 
 @onready var camera: Camera3D = $Camera
@@ -36,7 +36,8 @@ func set_view_height(pixels: int) -> void:
 
 func snap_to_target() -> void:
 	_focus = target.global_position
-	_place()
+	_lag = Vector2.ZERO
+	_place(_focus)
 
 
 ## Ponto do cenário sob o cursor, na altura dada. Serve para mirar ataques.
@@ -57,14 +58,27 @@ func _process(delta: float) -> void:
 	shake_offset = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
 	var goal := target.get_global_transform_interpolated().origin
 	_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
-	_place()
+	_place(goal)
+	get_tree().call_group(&"pixel_snapped", &"snap_to_pixels", global_basis, texel)
 	RenderingServer.global_shader_parameter_set("player_position", goal)
 
 
-func _place() -> void:
+## Câmera e personagens andam de pixel em pixel, na mesma grade. Se um deles andasse em frações,
+## Matteo tremeria na tela e seria redesenhado a cada quadro, o que o olho vê como borrão.
+func _place(goal: Vector3) -> void:
+	var goal_px := to_pixels(goal, global_basis, texel)
+	var wanted := goal_px - to_pixels(_focus, global_basis, texel)
+	# A folga evita que a distância fique alternando entre dois valores vizinhos.
+	if absf(wanted.x - _lag.x) > 0.75:
+		_lag.x = roundf(wanted.x)
+	if absf(wanted.y - _lag.y) > 0.75:
+		_lag.y = roundf(wanted.y)
+	var place := (goal_px.round() - _lag) * texel
 	var axes := global_basis
-	var exact := Vector2(_focus.dot(axes.x), _focus.dot(axes.y)) / texel
-	var snapped_px := exact.round()
-	pixel_offset = exact - snapped_px
-	global_position = _focus - (axes.x * pixel_offset.x + axes.y * pixel_offset.y) * texel
+	global_position = axes.x * place.x + axes.y * place.y + axes.z * _focus.dot(axes.z)
 	camera.position = Vector3(0, 0, distance)
+
+
+## Posição no plano da tela, em pixels da imagem a partir da origem do mundo.
+static func to_pixels(point: Vector3, axes: Basis, pixel: float) -> Vector2:
+	return Vector2(point.dot(axes.x), point.dot(axes.y)) / pixel

@@ -19,6 +19,16 @@ var _knockback := Vector3.ZERO
 
 func _ready() -> void:
 	health = max_health
+	add_to_group(&"pixel_snapped")
+
+
+## Desenha o personagem encaixado na grade de pixels da câmera. Só muda o desenho, não a física.
+func snap_to_pixels(axes: Basis, pixel: float) -> void:
+	var exact := CameraRig.to_pixels(get_global_transform_interpolated().origin, axes, pixel)
+	var missing := (exact.round() - exact) * pixel
+	var shift := axes.x * missing.x + axes.y * missing.y
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		part.set_instance_shader_parameter(&"pixel_shift", shift)
 
 
 ## Recebe um golpe. `attack` é a entrada da tabela de golpes de quem atacou.
