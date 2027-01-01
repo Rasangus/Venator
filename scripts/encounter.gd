@@ -5,7 +5,7 @@ extends Node3D
 signal cleared
 signal woken
 
-## Criatura que nasce em cada marcador.
+## Criatura que nasce em cada marcador. O metadado `creature` (PackedScene) de um Marker3D vale mais que esta.
 @export var creature: PackedScene = preload("res://scenes/ghoul.tscn")
 ## Chefe: não desiste da luta e, vencido, não volta.
 @export var boss := false
@@ -58,7 +58,8 @@ func _clear() -> void:
 
 
 func _spawn(marker: Marker3D) -> void:
-	var ghoul: Ghoul = creature.instantiate()
+	var kind: PackedScene = marker.get_meta("creature", creature)
+	var ghoul: Ghoul = kind.instantiate()
 	ghoul.target = player
 	ghoul.ai_enabled = false
 	ghoul.position = marker.position
