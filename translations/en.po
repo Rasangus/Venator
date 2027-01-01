@@ -505,3 +505,31 @@ msgstr "Deaths: %d"
 
 msgid "Aperte qualquer tecla"
 msgstr "Press any key"
+
+# Mapa
+msgid "mapa"
+msgstr "map"
+
+msgid "ver o mapa"
+msgstr "open the map"
+
+msgid "Fogueira"
+msgstr "Bonfire"
+
+msgid "Fechado"
+msgstr "Closed"
+
+msgid "Aberto"
+msgstr "Open"
+
+msgid "Amostras"
+msgstr "Samples"
+
+msgid "fechar"
+msgstr "close"
+
+msgid "mover"
+msgstr "move"
+
+msgid "Matteo"
+msgstr "Matteo"

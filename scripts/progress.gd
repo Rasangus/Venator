@@ -18,8 +18,13 @@ static var save_path := "user://progresso.save"
 static var played := 0.0
 static var deaths := 0
 
+## O que já foi visto de cada fase (ver StageMap.memory), pela cena dela.
+static var maps := {}
+
 static var _kept := {}
 static var _saved := {}
+## Fase em que o jogo salvo desta partida recomeça; vazio enquanto ela não tem um.
+static var _phase := ""
 
 
 static func keep(player: Player) -> void:
@@ -39,6 +44,8 @@ static func keep(player: Player) -> void:
 
 static func clear() -> void:
 	_kept = {}
+	maps = {}
+	_phase = ""
 	played = 0.0
 	deaths = 0
 
@@ -74,12 +81,23 @@ static func new_game() -> void:
 ## Fim de uma fase: guarda Matteo, salva e abre a próxima.
 static func advance(player: Player, phase: String) -> void:
 	keep(player)
+	_phase = phase
+	_write()
+	_change_to(phase)
+
+
+## Atualiza só os mapas do jogo salvo, se esta partida já tem um.
+static func save_maps() -> void:
+	if _phase:
+		_write()
+
+
+static func _write() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
-		file.store_var({"phase": phase, "kept": _kept})
+		file.store_var({"phase": _phase, "kept": _kept, "maps": maps})
 	else:
 		push_warning("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
-	_change_to(phase)
 
 
 ## Vampiro vencido: mostra o final. O jogo salvo continua no início da mansão.
@@ -107,6 +125,9 @@ static func saved_name() -> String:
 ## Recomeça da fase salva. Chame load_saved antes.
 static func resume() -> void:
 	_kept = _saved.kept
+	# Jogos salvos antes do mapa não têm esta chave.
+	maps = _saved.get("maps", {})
+	_phase = _saved.phase
 	_change_to(_saved.phase)
 
 

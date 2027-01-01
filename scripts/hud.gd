@@ -22,7 +22,7 @@ const CONTROLS := [
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
 	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca e usar"],
-	["F1", "esconder"],
+	["M", "mapa"], ["F1", "esconder"],
 ]
 ## Entrada do nome da zona: aparece, fica e some, em segundos.
 const ZONE_FADE := 0.7
