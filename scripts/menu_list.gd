@@ -1,7 +1,9 @@
 class_name MenuList
 extends Control
 ## Lista de menu em pixels, usada no menu principal e na pausa. Teclado (setas ou W/S, Enter, Esc) e mouse.
-## Uma entrada é {"label", "action"} ou, para volumes, {"label", "volume"}; "note" é a linha de aviso embaixo.
+## Uma entrada é {"label", "action"} ou, para volumes, {"label", "volume"}; "note" é a linha de aviso embaixo,
+## com "note_value" no lugar do %s. "choice" devolve o valor atual, que a ação troca.
+## Os textos chegam em português e são traduzidos ao desenhar.
 
 ## Esc na primeira página.
 signal cancelled
@@ -42,7 +44,10 @@ func open_options() -> void:
 	var list: Array[Dictionary] = [{"label": "Volume geral", "volume": "geral"}, {"label": "Música", "volume": "musica"}]
 	if Settings.has_bus("efeitos"):
 		list.append({"label": "Efeitos", "volume": "efeitos"})
-	list.append({"label": "Tela cheia", "toggle": true, "action": func() -> void: Settings.set_fullscreen(not Settings.fullscreen)})
+	list.append({"label": "Tela cheia", "action": func() -> void: Settings.set_fullscreen(not Settings.fullscreen),
+		"choice": func() -> String: return "Sim" if Settings.fullscreen else "Não"})
+	list.append({"label": "Idioma", "action": Settings.next_language,
+		"choice": func() -> String: return Settings.LANGUAGES[Settings.language]})
 	list.append({"label": "Voltar", "action": back})
 	_push("Opções", list)
 
@@ -135,7 +140,7 @@ func _nudge(direction: int) -> void:
 	var entry := entries[selected]
 	if entry.has("volume"):
 		_set_volume(Settings.volumes[entry.volume] + direction)
-	elif entry.has("toggle"):
+	elif entry.has("choice"):
 		_activate()
 
 
@@ -166,12 +171,12 @@ func _row_at(at: Vector2) -> int:
 
 func _draw() -> void:
 	if heading:
-		_text(Vector2(0, 9), heading, Hud.POSTURE)
+		_text(Vector2(0, 9), tr(heading), Hud.POSTURE)
 		draw_rect(Rect2(0, 14, WIDTH, 1), Hud.FRAME)
 	if _showing_controls:
 		for i in Hud.CONTROLS.size():
-			_text(Vector2(0, 29 + i * 8), Hud.CONTROLS[i][0], Hud.POSTURE)
-			_text(Vector2(BAR_X, 29 + i * 8), Hud.CONTROLS[i][1], Hud.TEXT)
+			_text(Vector2(0, 29 + i * 8), tr(Hud.CONTROLS[i][0]), Hud.POSTURE)
+			_text(Vector2(BAR_X, 29 + i * 8), tr(Hud.CONTROLS[i][1]), Hud.TEXT)
 	for i in entries.size():
 		var entry := entries[i]
 		var y := _top() + i * ROW
@@ -180,16 +185,19 @@ func _draw() -> void:
 			# Cravo ao lado da opção, como a ponta de uma estaca.
 			for x in 4:
 				draw_rect(Rect2(-9 + x, y + 2 + x, 1, 7 - x * 2), Hud.LIFE_LOST)
-		_text(Vector2(0, y + 9), entry.label, color)
+		_text(Vector2(0, y + 9), tr(entry.label), color)
 		if entry.has("volume"):
 			for step in 10:
 				var pip := Rect2(BAR_X + step * STEP, y + 2, STEP - 2, 7)
 				draw_rect(pip.grow(1), Hud.INK)
 				draw_rect(pip, Hud.LIFE_LOST if step < Settings.volumes[entry.volume] else Color("3b3f52"))
-		elif entry.has("toggle"):
-			_text(Vector2(BAR_X, y + 9), "Sim" if Settings.fullscreen else "Não", color)
+		elif entry.has("choice"):
+			_text(Vector2(BAR_X, y + 9), tr(entry.choice.call()), color)
 	if selected < entries.size() and entries[selected].has("note"):
-		_text(Vector2(0, height() + 14), entries[selected].note, Hud.LIFE_LOST)
+		var note := tr(entries[selected].note)
+		if entries[selected].has("note_value"):
+			note = note % tr(entries[selected].note_value)
+		_text(Vector2(0, height() + 14), note, Hud.LIFE_LOST)
 	if not locked:
 		_draw_pointer(get_local_mouse_position().floor())
 

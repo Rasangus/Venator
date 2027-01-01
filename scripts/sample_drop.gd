@@ -5,12 +5,18 @@ extends Interactable
 var amount := 0:
 	set(value):
 		amount = value
-		label = "Recuperar 1 amostra" if value == 1 else "Recuperar %d amostras" % value
+		label = "Recuperar 1 amostra" if value == 1 else tr("Recuperar %d amostras") % value
 
 var _time := 0.0
 
 @onready var _light: OmniLight3D = $Brilho
 @onready var _energy := _light.light_energy
+
+
+func _notification(what: int) -> void:
+	# O número já entra no texto traduzido: refaz se o idioma mudar.
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		amount = amount
 
 
 ## Pulsa em degraus lentos, para ser achado no escuro.

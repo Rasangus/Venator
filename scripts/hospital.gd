@@ -63,7 +63,7 @@ func _on_vial() -> void:
 	player.max_heals += 1
 	player.heals += 1
 	Sfx.play(player, "cura_efeito")
-	notice("Frasco", "Matteo agora leva %d curas" % player.max_heals, "frasco")
+	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 func _on_court_gate() -> void:

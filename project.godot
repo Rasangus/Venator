@@ -572,6 +572,11 @@ phase_mansion={
 )]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/en.po")
+locale/fallback="pt"
+
 [layer_names]
 
 3d_physics/layer_1="cenario"

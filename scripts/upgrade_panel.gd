@@ -92,8 +92,8 @@ func _draw() -> void:
 	var box := _box()
 	draw_rect(box.grow(1), Hud.FRAME)
 	draw_rect(box, Hud.INK)
-	_write(box.position + Vector2(7, 17), "Melhorias", Hud.TEXT, Hud.TEXT_SIZE * 2)
-	_write(box.position + Vector2(7, 32), "Cada ponto custa %d amostras" % Player.SKILL_COST,
+	_write(box.position + Vector2(7, 17), tr("Melhorias"), Hud.TEXT, Hud.TEXT_SIZE * 2)
+	_write(box.position + Vector2(7, 32), tr("Cada ponto custa %d amostras") % Player.SKILL_COST,
 		Hud.LIFE_LOST if _denied > 0.0 else Hud.MUTED)
 
 	var affordable := player.samples >= Player.SKILL_COST
@@ -103,7 +103,7 @@ func _draw() -> void:
 		if i == selected:
 			draw_rect(row, Hud.POSTURE if _bought > 0.0 else Hud.FRAME)
 		var color := Hud.INK if i == selected else Hud.TEXT
-		_write(row.position + Vector2(5, 10), Player.SKILLS[id].name, color)
+		_write(row.position + Vector2(5, 10), tr(Player.SKILLS[id].name), color)
 		_write(Vector2(row.end.x - 5, row.position.y + 10), str(player.skills[id]), color, Hud.TEXT_SIZE, true)
 
 	# O que o próximo ponto muda.
@@ -114,11 +114,11 @@ func _draw() -> void:
 		var effect: Array = Player.SKILLS[chosen].effects[i]
 		var now := roundi(effect[1] * player.skills[chosen] * 100.0)
 		var y := top + 13 + i * 11
-		_write(Vector2(box.position.x + 7, y), effect[0], Hud.TEXT)
+		_write(Vector2(box.position.x + 7, y), tr(effect[0]), Hud.TEXT)
 		_write(Vector2(box.end.x - 7, y), "+%d%% > +%d%%" % [now, now + roundi(effect[1] * 100.0)], Hud.POSTURE, Hud.TEXT_SIZE, true)
 
-	_write(Vector2(box.position.x + 7, box.end.y - 7), "E  melhorar", Hud.TEXT if affordable else Hud.FRAME)
-	_write(Vector2(box.end.x - 7, box.end.y - 7), "Espaço  sair", Hud.TEXT, Hud.TEXT_SIZE, true)
+	_write(Vector2(box.position.x + 7, box.end.y - 7), "E  " + tr("melhorar"), Hud.TEXT if affordable else Hud.FRAME)
+	_write(Vector2(box.end.x - 7, box.end.y - 7), tr("Espaço") + "  " + tr("sair"), Hud.TEXT, Hud.TEXT_SIZE, true)
 
 
 func _write(at: Vector2, text: String, color: Color, font_size := Hud.TEXT_SIZE, from_right := false) -> void:

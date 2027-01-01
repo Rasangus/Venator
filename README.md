@@ -76,8 +76,14 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 ## Menu, pausa e jogo salvo
 - `scenes/menu_world.tscn`: o cenário do menu. `scripts/main_menu.gd` tem o título e as opções.
 - `scripts/menu_list.gd`: a lista usada no menu e na pausa, com as páginas Opções e Controles. `scripts/pause_menu.gd` não abre enquanto `Stage.busy` for verdadeiro.
-- `scripts/settings.gd`: volumes e tela cheia, em `user://opcoes.cfg`. O volume "Efeitos" só aparece se existir um canal de áudio com esse nome.
+- `scripts/settings.gd`: volumes, tela cheia e idioma, em `user://opcoes.cfg`. O volume "Efeitos" só aparece se existir um canal de áudio com esse nome.
 - Chegar a uma fase nova salva em `user://progresso.save` (`Progress.advance`); "Continuar" recomeça do início dela. O que `Progress.keep` guarda vai inteiro para o arquivo. Fase nova: acrescente em `Progress.PHASES`.
+
+## Idiomas
+- Inglês é o padrão; português se escolhe em Opções > Idioma, e a escolha fica em `user://opcoes.cfg`.
+- No código e nas cenas, escreva os textos em português. `Hud`, `MenuList` e `UpgradePanel` traduzem ao desenhar, com os pares de `translations/en.po`.
+- Texto com número: `tr("Matteo agora leva %d curas") % n`, para traduzir antes de pôr o número.
+- `tests/idioma_test.gd` acusa texto sem tradução, letra que a fonte não tem e texto que não cabe na tela.
 
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
@@ -103,5 +109,6 @@ godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/idioma_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
