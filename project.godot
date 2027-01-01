@@ -401,3 +401,7 @@ player_position={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+character_fill={
+"type": "float",
+"value": 0.5
+}

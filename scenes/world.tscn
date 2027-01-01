@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/clima.tscn" id="clima"]
 [ext_resource type="Material" path="res://art/materials/calcamento.tres" id="1_lakw3"]
 [ext_resource type="Material" path="res://art/materials/rio.tres" id="2_pm21f"]
 [ext_resource type="PackedScene" path="res://scenes/props/torre_ponte.tscn" id="3_2lf6f"]
@@ -18,12 +19,6 @@
 [ext_resource type="Script" path="res://scripts/player.gd" id="16_rup4s"]
 [ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="17_4kbfs"]
 [ext_resource type="Script" path="res://scripts/camera_rig.gd" id="18_f17e3"]
-
-[sub_resource type="Environment" id="Environment_x2olw"]
-background_mode = 1
-background_color = Color(0.043137256, 0.047058824, 0.078431375, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.49803922, 0.56078434, 0.72156864, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_817gm"]
 size = Vector3(52, 1.5, 50)
@@ -48,16 +43,7 @@ size = Vector3(4.4, 8, 0.4)
 
 [node name="World" type="Node3D" unique_id=1535185312]
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=1234802980]
-environment = SubResource("Environment_x2olw")
-
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1620214650]
-transform = Transform3D(0.9396926, -0.2695155, 0.21056862, 0, 0.6156615, 0.7880107, -0.34202012, -0.7404879, 0.5785326, 0, 0, 0)
-light_color = Color(1, 0.8784314, 0.7529412, 1)
-light_energy = 1.5
-shadow_enabled = true
-directional_shadow_mode = 0
-directional_shadow_max_distance = 120.0
+[node name="Clima" parent="." instance=ExtResource("clima")]
 
 [node name="Chao" type="StaticBody3D" parent="." unique_id=1701224176]
 
