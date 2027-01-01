@@ -2,7 +2,7 @@ extends SceneTree
 ## Percorre a fase da Ponte Carlos do início ao fim com entradas simuladas.
 ## godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 ## Com -- --part=caminho, progresso ou luta, roda só uma parte (podem ir em paralelo).
-## Com -- --shots=pasta (e sem --headless), só salva imagens da fase.
+## Com -- --shots=pasta (e sem --headless), só salva imagens da fase; com --avisos, só as dos avisos na tela.
 
 const PATH: Array[Vector3] = [Vector3(0, 0, -12), Vector3(-1.8, 0, -24), Vector3(-1.8, 0, -36), Vector3(0.5, 0, -46),
 	Vector3(0.5, 0, -62), Vector3(0, 0, -70), Vector3(2.8, 0, -82), Vector3(2.8, 0, -95), Vector3(-0.6, 0, -103),
@@ -11,6 +11,7 @@ const PATH: Array[Vector3] = [Vector3(0, 0, -12), Vector3(-1.8, 0, -24), Vector3
 var failures := 0
 var shots := ""
 var part := ""
+var only_messages := false
 var main: Node
 var stage: Bridge
 var player: Player
@@ -22,6 +23,8 @@ func _initialize() -> void:
 			shots = arg.trim_prefix("--shots=")
 		elif arg.begins_with("--part="):
 			part = arg.trim_prefix("--part=")
+		elif arg == "--avisos":
+			only_messages = true
 	_run()
 
 
@@ -89,6 +92,7 @@ func _test_progress() -> void:
 	await _teleport(Vector3(-2, 0.1, -26))
 	await _wait(5)
 	await _defeat(carriage)
+	_check(main.hud.current_notice() == "Sobretudo", "item obtido sai em aviso pequeno")
 	_check(player.armor == 1, "sobretudo ao vencer os primeiros ghouls")
 
 	await _teleport(Vector3(-0.5, 0.1, -46))
@@ -121,8 +125,9 @@ func _test_progress() -> void:
 	player._invulnerable = 0.0
 	player.health = 1.0
 	player.take_hit(target.ghouls[0], GhoulMoves.ATTACKS.swipe)
-	_check(player.state == Player.State.DEAD, "Matteo cai")
+	_check(player.state == Player.State.DEAD and main.hud.death_text != "", "Matteo cai")
 	await _wait(260)
+	_check(main.hud.death_text == "", "texto da morte some")
 	_check(player.state == Player.State.MOVE and player.global_position.distance_to(stage.get_node("Fogueira").global_position) < 2.5,
 		"volta na fogueira")
 	_check(player.gun != null and player.armor == 1 and not target.awake, "armas e sobretudo ficam; ghouls voltam a dormir")
@@ -140,13 +145,24 @@ func _test_fights() -> void:
 	await _walk_to(Vector3(0, 0, -128))
 	await _walk_to(Vector3(0, 0, -137), 200)
 	await _wait(60)
-	_check(stage.finished and main.hud.title == "Ponte atravessada", "atravessar o portão encerra a fase")
+	_check(stage.finished and main.hud.current_notice() == "Fim da ponte por enquanto", "atravessar o portão encerra a fase")
 
 
 func _take_shots() -> void:
 	RenderingServer.render_loop_enabled = false
-	await _shot("inicio", Vector3(0, 0.1, 2), 20)
-	await _wait(190)
+	await _shot("inicio", Vector3(0, 0.1, 2), 90)
+	await _wait(200)
+	stage.notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
+	await _shot("item_sobretudo", Vector3(-1.5, 0.1, -36), 5)
+	main.hud.clear_messages()
+	stage.notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
+	await _shot("item_flintlock", Vector3(-1.4, 0.1, -58), 5)
+	main.hud.clear_messages()
+	main.hud.death_text = "Matteo caiu"
+	await _shot("morte", Vector3(-1.4, 0.1, -58), 5)
+	main.hud.clear_messages()
+	if only_messages:
+		return
 	await _shot("dicas", Vector3(0, 0.1, -4), 5)
 	await _shot("primeiro", Vector3(-1, 0.1, -9.2), 10)
 	await _shot("carruagem", Vector3(-1.5, 0.1, -24.8), 10)

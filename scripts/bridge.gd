@@ -83,21 +83,21 @@ func _on_first_ghouls(encounter: Encounter) -> void:
 	if player.armor == 0 and _taught.has(_first) and _taught.has(_carriage):
 		player.armor = 1
 		Sfx.play(player, "cura_efeito")
-		announce("Sobretudo obtido", "Matteo agora sofre 25% menos dano", 3.5)
+		notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
 
 
 func _on_flintlock() -> void:
 	player.guns_found.append("flintlock")
 	player.equip_gun("flintlock")
 	Sfx.play(player, "recarga_pronta")
-	announce("Flintlock obtida", "Um tiro só, depois quatro estágios de recarga", 3.0)
+	notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
 	_teach("shoot", [["F", "atirar na direção do cursor", _doing(Player.State.SHOOT)]], 40.0)
 
 
 func _on_guards_cleared() -> void:
 	if not _gate.opened:
 		_gate.open()
-		announce("Portão aberto", "A cidade espera do outro lado", 3.0)
+		notice("O portão se abriu")
 
 
 func _finish() -> void:
@@ -106,5 +106,5 @@ func _finish() -> void:
 	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
-	announce("Ponte atravessada", "A cidade vem na próxima fase.  E recomeça a ponte", INF)
+	notice("Fim da ponte por enquanto", "E recomeça", "", INF)
 	busy = false
