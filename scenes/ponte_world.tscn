@@ -19,7 +19,11 @@
 [ext_resource type="PackedScene" path="res://scenes/props/carruagem.tscn" id="17_carruagem"]
 [ext_resource type="PackedScene" path="res://scenes/props/caixotes.tscn" id="18_caixotes"]
 [ext_resource type="PackedScene" path="res://scenes/props/barricada.tscn" id="19_barricada"]
-[ext_resource type="PackedScene" path="res://scenes/props/corpo.tscn" id="20_corpo"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/operario.tscn" id="20_operario"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/cavalheiro.tscn" id="20_cavalheiro"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/dama.tscn" id="20_dama"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/velho.tscn" id="20_velho"]
+[ext_resource type="PackedScene" path="res://scenes/props/corpos/criada.tscn" id="20_criada"]
 [ext_resource type="PackedScene" path="res://scenes/props/fogueira.tscn" id="21_fogueira"]
 [ext_resource type="PackedScene" path="res://scenes/props/corpo_flintlock.tscn" id="22_corpo_flintlock"]
 [ext_resource type="Script" path="res://scripts/encounter.gd" id="23_encounter"]
@@ -761,26 +765,26 @@ transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, -3, 
 [node name="Caixotes2" parent="Objetos" instance=ExtResource("18_caixotes")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 3.4, 0, -117)
 
-[node name="Corpo" parent="Objetos" instance=ExtResource("20_corpo")]
+[node name="Corpo" parent="Objetos" instance=ExtResource("20_operario")]
 transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -1, 0, -16.9)
 
-[node name="Corpo2" parent="Objetos" instance=ExtResource("20_corpo")]
+[node name="Corpo2" parent="Objetos" instance=ExtResource("20_cavalheiro")]
 transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -2.2, 0, -33.9)
 
-[node name="Corpo3" parent="Objetos" instance=ExtResource("20_corpo")]
+[node name="Corpo3" parent="Objetos" instance=ExtResource("20_dama")]
 transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, 0.8, 0, -78.9)
 
-[node name="Corpo4" parent="Objetos" instance=ExtResource("20_corpo")]
+[node name="Corpo4" parent="Objetos" instance=ExtResource("20_velho")]
 transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 3.2, 0, -99)
 
-[node name="Corpo5" parent="Objetos" instance=ExtResource("20_corpo")]
+[node name="Corpo5" parent="Objetos" instance=ExtResource("20_criada")]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -1.6, 0, -121.8)
 
 [node name="Fogueira" parent="." instance=ExtResource("21_fogueira")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -46)
 
 [node name="Flintlock" parent="." instance=ExtResource("22_corpo_flintlock")]
-transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -2.9, 0, -58.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, -58.4)
 
 [node name="Encontros" type="Node3D" parent="."]
 
