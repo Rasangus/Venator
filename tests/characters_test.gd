@@ -41,10 +41,22 @@ func _run() -> void:
 			await process_frame
 			_check(weapon.global_position.distance_to(_bone(model, "RightHand")) < 0.25, file + ": arma na mão")
 		model.queue_free()
+	await _check_armor()
 	await _check_ground("player", PlayerMoves.CLIPS)
 	await _check_ground("ghoul", GhoulMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
+
+
+func _check_armor() -> void:
+	var matteo: MatteoBody = load("res://scenes/characters/matteo.tscn").instantiate()
+	root.add_child(matteo)
+	_check(matteo.skeleton.get_node("Camisa").visible, "matteo: começa sem o sobretudo")
+	for level in MatteoBody.PARTS.size():
+		matteo.set_armor(level)
+		_check(["Camisa", "Sobretudo", "Reforco"].all(func(part: String) -> bool:
+			return matteo.skeleton.get_node(part).visible == (part in MatteoBody.PARTS[level])), "matteo: armadura %d" % level)
+	matteo.queue_free()
 
 
 ## Nos golpes, o pé ou joelho mais baixo fica no chão, salvo em saltos e quedas.
@@ -64,7 +76,7 @@ func _check_ground(file: String, clips: Dictionary) -> void:
 			var lowest := INF
 			for side: String in ["Left", "Right"]:
 				for bone: String in PoseAnimator.GROUND:
-					lowest = minf(lowest, _bone(model.body, side + bone).y - PoseAnimator.GROUND[bone])
+					lowest = minf(lowest, _bone(model.body, side + bone).y - model.ground_clearance(side + bone))
 			worst = maxf(worst, absf(lowest))
 		_check(worst < 0.03, "%s: %s apoiado no chão (%.3f m)" % [file, clip, worst])
 	fighter.queue_free()

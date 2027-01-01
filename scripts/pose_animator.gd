@@ -8,8 +8,9 @@ extends Node3D
 const BLEND_SPEED := 16.0
 ## Quanto do giro do tronco cada osso recebe, de baixo para cima.
 const TORSO_SHARE := {"Hips": 0.25, "Spine": 0.35, "Chest": 0.4}
-## Ossos que tocam o chão e a sua folga até ele: calcanhar, bola do pé e joelho.
-const GROUND := {"Foot": 0.1, "Toes": 0.03, "LowerLeg": 0.08}
+## Ossos que tocam o chão e a folga máxima até ele: calcanhar, bola do pé e joelho.
+const GROUND := {"Foot": 0.12, "Toes": 0.06, "LowerLeg": 0.08}
+const COAT_FOLLOW := 0.8
 const SIDES := {"l": "Left", "r": "Right"}
 
 ## Poses que substituem as dos ciclos quando a arma pede outra postura.
@@ -22,6 +23,9 @@ var _time := 0.0
 var _hold := false
 var _flash := 0.0
 var _bones := {}
+var _speed := 0.0
+## Inclinação das abas do casaco, com atraso, em radianos.
+var _coat := {"FL": 0.0, "FR": 0.0, "BL": 0.0, "BR": 0.0}
 ## 1 enquanto um clipe toca: pés nivelados e cabeça voltada para a frente.
 var _acting := 0.0
 var _stride := 0.0
@@ -30,6 +34,8 @@ var _sword_idle := Vector3(-75, 0, 0)
 var _arm_down := {"l": Basis(Vector3.BACK, PI / 2), "r": Basis(Vector3.BACK, -PI / 2)}
 
 @onready var body: CharacterModel = $Corpo
+## Arma na mão direita, se houver.
+@onready var sword: Node3D = get_node_or_null(^"Sword")
 @onready var _hips_rest := body.skeleton.get_bone_rest(body.skeleton.find_bone("Hips")).origin
 
 
@@ -41,6 +47,23 @@ func _ready() -> void:
 	body.player.advance(0.0)
 	_pose = _read_cycle()
 	_apply(0.0)
+
+
+## O mesmo clipe com esquerda e direita trocadas.
+static func mirrored(clip: Array) -> Array:
+	var result := []
+	for key: Array in clip:
+		var pose := {}
+		for joint: String in key[2]:
+			var other := joint
+			if joint.ends_with("_l"):
+				other = joint.trim_suffix("_l") + "_r"
+			elif joint.ends_with("_r"):
+				other = joint.trim_suffix("_r") + "_l"
+			var value: Vector3 = key[2][joint]
+			pose[other] = Vector3(value.x, -value.y, -value.z) if joint != "pos" else Vector3(-value.x, value.y, value.z)
+		result.append([key[0], key[1], pose])
+	return result
 
 
 ## Toca um clipe a partir da pose atual. O último quadro fica parado até stop().
@@ -60,6 +83,7 @@ func stop() -> void:
 ## Avança a animação. `motion` é a velocidade no referencial do corpo (x = direita, z = trás).
 func advance(delta: float, motion: Vector3) -> void:
 	_time += delta
+	_speed = lerpf(_speed, Vector2(motion.x, motion.z).length(), 1.0 - exp(-8.0 * delta))
 	_walk(delta, motion)
 	var target := _read_cycle()
 	target.merge(carry, true)
@@ -218,11 +242,17 @@ func _place_body() -> void:
 	var lowest := INF
 	for s: String in SIDES:
 		for bone: String in GROUND:
-			lowest = minf(lowest, body.bone_position(_bones[SIDES[s] + bone]).y - GROUND[bone])
+			lowest = minf(lowest, body.bone_position(_bones[SIDES[s] + bone]).y - ground_clearance(SIDES[s] + bone))
 	var rest := body.skeleton.get_bone_global_rest(hips)
 	var parent := body.skeleton.get_bone_global_rest(body.skeleton.get_bone_parent(hips))
 	rest.origin.y -= lowest * standing
 	body.skeleton.set_bone_pose_position(hips, (parent.affine_inverse() * rest).origin)
+
+
+## Folga entre o osso e o chão quando a parte dele está apoiada.
+func ground_clearance(bone: String) -> float:
+	var kind := bone.trim_prefix("Left").trim_prefix("Right")
+	return minf(GROUND[kind], body.skeleton.get_bone_global_rest(_bones[bone]).origin.y)
 
 
 ## Roupa, mandíbula e o que mais o personagem tiver.
@@ -230,9 +260,35 @@ func _secondary(_delta: float) -> void:
 	pass
 
 
+## Abas do casaco: coxa à frente levanta a da frente; coxa atrás, a de trás.
+func _swing_coat(prefix: String, delta: float) -> void:
+	var blend := 1.0 - exp(-14.0 * delta) if delta > 0.0 else 1.0
+	var hips := _turn("Hips")
+	var wind := minf(_speed, 10.0) * 0.045
+	for s: String in SIDES:
+		var thigh := (hips * _turn(SIDES[s] + "UpperLeg")).get_euler().x
+		for corner: String in ["F", "B"]:
+			var key := corner + s.to_upper()
+			if not _bones.has(prefix + key + "1"):
+				continue
+			var goal := maxf(0.0, thigh) * COAT_FOLLOW if corner == "F" else minf(0.0, thigh) * COAT_FOLLOW - wind
+			_coat[key] = lerpf(_coat[key], goal, blend)
+			# O pano pende na vertical mesmo com o quadril inclinado.
+			_set_turn(prefix + key + "1", hips.inverse() * Basis(Vector3.RIGHT, _coat[key]))
+			_set_turn(prefix + key + "2", Basis(Vector3.RIGHT, (goal - _coat[key]) * 0.6 - _coat[key] * 0.25))
+
+
 ## Armas e outros objetos presos ao corpo.
 func _place_props() -> void:
-	pass
+	if sword == null:
+		return
+	var right := hand_transform("r")
+	var grip := _basis("sword")
+	sword.transform = Transform3D(right.basis * grip, right.origin)
+	# O pulso acompanha metade do giro da lâmina; o resto é folga da empunhadura.
+	var wrist := (grip * Basis(Vector3.RIGHT, PI / 2)).get_rotation_quaternion()
+	var down: Basis = _arm_down["r"]
+	_set_turn("RightHand", down.inverse() * Basis(Quaternion.IDENTITY.slerp(wrist, 0.5)) * down)
 
 
 ## Ponto da palma e giro do antebraço, neste nó. `side` é "l" ou "r".
