@@ -64,7 +64,7 @@ func _test_gain() -> void:
 	await _wait(100)
 	_check(player.samples == 1, "a estaca rende uma amostra, uma vez só (%d)" % player.samples)
 	var boss: Ghoul = load("res://scenes/lobisomem.tscn").instantiate()
-	_check(boss.samples == 0, "lobisomem não rende amostra")
+	_check(boss.samples == 5, "lobisomem rende cinco amostras")
 	boss.free()
 
 
