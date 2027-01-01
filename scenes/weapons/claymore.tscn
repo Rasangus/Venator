@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://art/materials/aco.tres" id="1_aco"]
-[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
-[ext_resource type="Material" path="res://art/materials/ferro.tres" id="3_ferro"]
-[ext_resource type="Material" path="res://art/materials/latao.tres" id="4_latao"]
+[ext_resource type="Material" path="res://art/materials/arma_aco.tres" id="1_aco"]
+[ext_resource type="Material" path="res://art/materials/arma_couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/arma_ferro.tres" id="3_ferro"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="4_latao"]
 
 [sub_resource type="BoxMesh" id="Cabo"]
 size = Vector3(0.05, 0.4, 0.055)

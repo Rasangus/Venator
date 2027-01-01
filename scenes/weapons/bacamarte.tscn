@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://art/materials/ferro.tres" id="1_ferro"]
-[ext_resource type="Material" path="res://art/materials/latao.tres" id="2_latao"]
-[ext_resource type="Material" path="res://art/materials/madeira.tres" id="3_madeira"]
+[ext_resource type="Material" path="res://art/materials/arma_ferro.tres" id="1_ferro"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="2_latao"]
+[ext_resource type="Material" path="res://art/materials/arma_madeira.tres" id="3_madeira"]
 
 [sub_resource type="BoxMesh" id="Coronha"]
 size = Vector3(0.07, 0.3, 0.12)
