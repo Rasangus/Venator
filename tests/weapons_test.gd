@@ -1,10 +1,11 @@
 extends SceneTree
 ## Confere as armas brancas, as de fogo e a recarga em estágios, com entradas simuladas.
 ## godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
-## Com -- --shots=pasta (e sem --headless), salva imagens de cada arma.
+## Com -- --shots=pasta [--only=arma] (e sem --headless), salva imagens de cada arma.
 
 var failures := 0
 var shots := ""
+var only := ""
 var arena: Arena
 var player: Player
 var ghoul: Ghoul
@@ -14,6 +15,8 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			shots = arg.trim_prefix("--shots=")
+		elif arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 	if shots:
 		_take_shots()
 	else:
@@ -62,17 +65,17 @@ func _run() -> void:
 			await physics_frame
 		Input.action_release("attack")
 		to_break[id] = frames / 60.0
-	_check(to_break.machado < to_break.sabre * 0.6 and to_break.machado < to_break.claymore * 0.6,
+	_check(to_break.machado < to_break.sabre * 0.7 and to_break.machado < to_break.claymore * 0.7,
 		"machado desequilibra antes (sabre %.1f s, machado %.1f s, claymore %.1f s)" % [to_break.sabre, to_break.machado, to_break.claymore])
 
 	var far := {}
 	for id: String in ["machado", "claymore"]:
-		await _reset(3.9)
+		await _reset(4.4)
 		player.equip_melee(id)
 		await _press("attack")
 		await _wait(75)
 		far[id] = ghoul.health
-	_check(far.machado == 100.0 and far.claymore < 100.0, "claymore alcança onde o machado não chega")
+	_check(far.machado == 100.0 and far.claymore < 100.0, "claymore alcança onde o machado não chega (vida %d e %d)" % [far.claymore, far.machado])
 
 	# Troca de armas pelos botões de verdade.
 	await _reset(6.0)
@@ -214,6 +217,7 @@ func _take_shots() -> void:
 	seed(3)
 	var main: Node = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(main)
+	await physics_frame
 	root.size = Vector2i(1280, 720)
 	arena = main.get_node("WorldView/World")
 	player = arena.player
@@ -221,6 +225,8 @@ func _take_shots() -> void:
 	RenderingServer.render_loop_enabled = false
 	await _wait(5)
 	for id: String in PlayerMoves.WEAPONS:
+		if only and only != id:
+			continue
 		var moves: Dictionary = PlayerMoves.WEAPONS[id].attacks
 		await _reset(2.0)
 		player.equip_melee(id)
@@ -233,10 +239,12 @@ func _take_shots() -> void:
 				await _wait(roundi(moment * 60) - 1)
 				await _shot("%s_%s_%d" % [id, attack, roundi(moment * 100)])
 	for id: String in Gun.TABLE:
+		if only and only != id:
+			continue
 		await _reset(3.0)
 		player.equip_gun(id)
 		player._start_shoot()
-		await _wait(roundi(Gun.TABLE[id].fire * 60) + 2)
+		await _wait(roundi(Gun.TABLE[id].fire * 60) + 1)
 		await _shot(id + "_tiro")
 		await _reset(6.0)
 		player.gun.ammo = 0

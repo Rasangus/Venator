@@ -26,8 +26,8 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD 
 ## Graus em torno do cursor em que o tiro se ajusta ao inimigo.
 @export var gun_assist := 14.0
 ## Nós das mãos que seguram a arma branca e a de fogo.
-@export var melee_hand := ^"Model/Torso/ArmR/Elbow/Sword"
-@export var gun_hand := ^"Model/Torso/ArmL/Elbow/Gun"
+@export var melee_hand := ^"Model/Sword"
+@export var gun_hand := ^"Model/Gun"
 
 @export_group("Fôlego")
 @export var max_stamina := 100.0
@@ -98,6 +98,7 @@ var _gun_model: Node3D
 
 func _ready() -> void:
 	super()
+	trail.blade = model.sword
 	stamina = max_stamina
 	heals = max_heals
 	for id in guns_found:
@@ -442,6 +443,7 @@ func _process_shoot(delta: float) -> void:
 
 func _fire() -> void:
 	gun.ammo -= 1
+	model.play(PlayerMoves.CLIPS["recoil"])
 	face(_aim(gun.data.range, gun_assist))
 	var direction := facing()
 	var muzzle := global_position + Vector3.UP * 1.25 + direction * 0.95
@@ -550,7 +552,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	freeze(0.08)
 	camera_rig.shake(0.55)
 	push(-toward.normalized() * attack.push)
-	model.flash(_hit_flash)
+	model.flash(HIT_FLASH)
 	Sfx.play(self, "matteo_ferido")
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD, 12, 3.5, -toward.normalized() + Vector3.UP)
 	if health <= 0.0:

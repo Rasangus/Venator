@@ -170,7 +170,7 @@ func _key_prompt(at: Vector2, key: String, label: String) -> void:
 func _draw_controls() -> void:
 	var line := 8
 	var height := CONTROLS.size() * line + 6
-	var box := Rect2(size.x - 124, size.y - height - 6, 118, height)
+	var box := Rect2(size.x - 130, size.y - height - 6, 124, height)
 	draw_rect(box, Color(INK, 0.75))
 	for i in CONTROLS.size():
 		var y := box.position.y + 9 + i * line

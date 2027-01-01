@@ -30,6 +30,9 @@ static var stake_rule := true
 @export var down_time := 5.0
 @export var rise_health := 45.0
 
+## O ghoul é pálido: o clarão branco comum mal apareceria nele.
+const PALE_FLASH := Color("f6d08a")
+const DANGER_FLASH := Color("963a30")
 const FLINCH_TIME := 0.4
 const PARRIED_TIME := 1.1
 const HOP_TIME := 0.45
@@ -50,11 +53,6 @@ var _flinch_memory := 0.0
 var _posture_wait := 0.0
 var _held := false
 var _detour := 0.0
-var _eyes_idle := preload("res://art/materials/olho_ghoul.tres")
-var _eyes_danger := preload("res://art/materials/olho_ghoul_perigo.tres")
-var _danger_flash := Fx.flat(Color("963a30"))
-
-@onready var eyes: MeshInstance3D = $Model/Torso/Head/Olhos
 
 
 func _ready() -> void:
@@ -115,7 +113,6 @@ func stake_point() -> Vector3:
 func _enter(next: State, clip := "") -> void:
 	state = next
 	state_time = 0.0
-	eyes.material_override = _eyes_idle
 	if clip:
 		model.play(GhoulMoves.CLIPS[clip])
 	else:
@@ -160,8 +157,6 @@ func start_attack(new_attack: String) -> void:
 	_hit_done = false
 	_enter(State.ATTACK, new_attack)
 	Sfx.play(self, _attack.sound)
-	if not _attack.parryable:
-		eyes.material_override = _eyes_danger
 
 
 func _process_attack(delta: float) -> void:
@@ -179,7 +174,7 @@ func _process_attack(delta: float) -> void:
 	_move_body(facing() * speed, 120.0, delta)
 	# Pisca em vermelho enquanto arma um golpe que não pode ser aparado.
 	if not _attack.parryable and state_time < _attack.hits[0][0] and fmod(state_time, 0.2) < delta:
-		model.flash(_danger_flash, 0.1)
+		model.flash(DANGER_FLASH, 0.1)
 
 	for i: int in _attack.hits.size():
 		var span: Array = _attack.hits[i]
@@ -273,7 +268,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	health -= attack.damage * (broken_damage if state == State.BROKEN else 1.0)
 	_posture_wait = 2.5
 	freeze(attack.stop)
-	model.flash(_hit_flash)
+	model.flash(PALE_FLASH)
 	Sfx.play(self, "acerto_pesado" if attack.heavy else "acerto")
 	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD,
 		26 if attack.heavy else 14, 6.0 if attack.heavy else 4.0, away + Vector3.UP * 0.7)

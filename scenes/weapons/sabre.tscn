@@ -1,63 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://art/materials/aco.tres" id="1_aco"]
-[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
-[ext_resource type="Material" path="res://art/materials/latao.tres" id="3_latao"]
-
-[sub_resource type="BoxMesh" id="Cabo"]
-size = Vector3(0.045, 0.2, 0.05)
-
-[sub_resource type="BoxMesh" id="Guarda"]
-size = Vector3(0.09, 0.04, 0.2)
-
-[sub_resource type="BoxMesh" id="Arco"]
-size = Vector3(0.03, 0.24, 0.03)
-
-[sub_resource type="BoxMesh" id="Lamina"]
-size = Vector3(0.028, 0.27, 0.085)
-
-[sub_resource type="BoxMesh" id="Lamina2"]
-size = Vector3(0.028, 0.27, 0.073)
-
-[sub_resource type="BoxMesh" id="Lamina3"]
-size = Vector3(0.028, 0.27, 0.061)
-
-[sub_resource type="BoxMesh" id="Lamina4"]
-size = Vector3(0.028, 0.27, 0.049)
+[ext_resource type="PackedScene" path="res://art/characters/sabre.glb" id="1"]
 
 [node name="Sabre" type="Node3D"]
 
-[node name="Cabo" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-material_override = ExtResource("2_couro")
-mesh = SubResource("Cabo")
-
-[node name="Guarda" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-material_override = ExtResource("3_latao")
-mesh = SubResource("Guarda")
-
-[node name="Arco" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0, -0.09)
-material_override = ExtResource("3_latao")
-mesh = SubResource("Arco")
-
-[node name="Lamina" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99756, 0.069756, 0, -0.069756, 0.99756, 0, 0.2647, -0.0087)
-material_override = ExtResource("1_aco")
-mesh = SubResource("Lamina")
-
-[node name="Lamina2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99863, -0.052336, 0, 0.052336, 0.99863, 0, 0.5092, -0.0105)
-material_override = ExtResource("1_aco")
-mesh = SubResource("Lamina2")
-
-[node name="Lamina3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.98481, -0.17365, 0, 0.17365, 0.98481, 0, 0.7522, 0.0174)
-material_override = ExtResource("1_aco")
-mesh = SubResource("Lamina3")
-
-[node name="Lamina4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9563, -0.29237, 0, 0.29237, 0.9563, 0, 0.9899, 0.0748)
-material_override = ExtResource("1_aco")
-mesh = SubResource("Lamina4")
+[node name="Modelo" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, 0, 0)
