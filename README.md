@@ -55,6 +55,7 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
 - Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
 - Texto na tela: `enter_zone()` mostra o nome grande e é só para zona nova; `notice()` é o aviso pequeno de itens e acontecimentos, com ícones em `Hud.ICONS`.
+- Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
 
 ## Personagens
@@ -73,6 +74,7 @@ godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd

@@ -2,7 +2,7 @@ extends SceneTree
 ## Percorre a fase da Ponte Carlos do início ao fim com entradas simuladas.
 ## godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 ## Com -- --part=caminho, progresso ou luta, roda só uma parte (podem ir em paralelo).
-## Com -- --shots=pasta (e sem --headless), só salva imagens da fase; com --avisos, só as dos avisos na tela.
+## Com -- --shots=pasta (e sem --headless), só salva imagens da fase; com --avisos, só as dos avisos na tela; com --only=a,b, só essas.
 
 const PATH: Array[Vector3] = [Vector3(0, 0, -12), Vector3(-1.8, 0, -24), Vector3(-1.8, 0, -36), Vector3(0.5, 0, -46),
 	Vector3(0.5, 0, -62), Vector3(0, 0, -70), Vector3(2.8, 0, -82), Vector3(2.8, 0, -95), Vector3(-0.6, 0, -103),
@@ -12,6 +12,7 @@ var failures := 0
 var shots := ""
 var part := ""
 var only_messages := false
+var only := ""
 var main: Node
 var stage: Bridge
 var player: Player
@@ -23,6 +24,8 @@ func _initialize() -> void:
 			shots = arg.trim_prefix("--shots=")
 		elif arg.begins_with("--part="):
 			part = arg.trim_prefix("--part=")
+		elif arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 		elif arg == "--avisos":
 			only_messages = true
 	_run()
@@ -73,7 +76,10 @@ func _test_path() -> void:
 	_check(player.global_position.z > -131.0, "portão fechado segura Matteo (z %.1f)" % player.global_position.z)
 	await _teleport(Vector3(2.8, 0.1, -89))
 	await _walk_to(Vector3(-4, 0, -89), 120)
-	_check(player.global_position.y > -0.5, "não cai no buraco")
+	_check(player.state == Player.State.DEAD and player.global_position.y < -4.0 and not player.visible, "cair no buraco mata Matteo no rio")
+	await _wait(260)
+	_check(player.state != Player.State.DEAD and player.visible and player.health == player.max_health
+		and player.global_position.distance_to(player.spawn_point) < 1.0, "volta ao ponto de descanso depois da queda")
 	await _teleport(Vector3(0, 0.1, 2))
 	for encounter in held:
 		encounter.process_mode = Node.PROCESS_MODE_INHERIT
@@ -177,9 +183,13 @@ func _take_shots() -> void:
 	await _shot("portao", Vector3(0, 0.1, -123), 20)
 	stage.get_node("PortaoCidade").open()
 	await _shot("saida", Vector3(0, 0.1, -128), 160)
+	await _shot("queda", Vector3(-3, -3.5, -89), 1)
+	await _shot("respingo", Vector3(-3, -4.6, -89), 45)
 
 
 func _shot(name: String, at: Vector3, frames: int) -> void:
+	if only and name not in only.split(","):
+		return
 	await _teleport(at)
 	player.health = 100.0
 	player.cursor = at + Vector3(0, 0, -4)
