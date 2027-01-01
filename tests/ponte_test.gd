@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Progress.save_path = "user://teste_ponte.save"
 	seed(5)
 	main = load("res://scenes/ponte.tscn").instantiate()
 	root.add_child(main)

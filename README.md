@@ -24,10 +24,11 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | No painel de melhorias da fogueira: escolher, melhorar, sair | W/S ou mouse, E ou clique, Espaço |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
+| Pausar (opções, controles, menu principal) | Esc |
 | Esconder os controles | F1 |
 | Ir direto para a ponte, a cidade ou o hospital (teste) | F2, F3, F4 |
 
-F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
+F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
@@ -66,6 +67,12 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
 
+## Menu, pausa e jogo salvo
+- `scenes/menu_world.tscn`: o cenário do menu. `scripts/main_menu.gd` tem o título e as opções.
+- `scripts/menu_list.gd`: a lista usada no menu e na pausa, com as páginas Opções e Controles. `scripts/pause_menu.gd` não abre enquanto `Stage.busy` for verdadeiro.
+- `scripts/settings.gd`: volumes e tela cheia, em `user://opcoes.cfg`. O volume "Efeitos" só aparece se existir um canal de áudio com esse nome.
+- Chegar a uma fase nova salva em `user://progresso.save` (`Progress.advance`); "Continuar" recomeça do início dela. O que `Progress.keep` guarda vai inteiro para o arquivo. Fase nova: acrescente em `Progress.PHASES`.
+
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
 - No combate, `scripts/pose_animator.gd` aplica os clipes de `player_moves.gd` e `ghoul_moves.gd` ao esqueleto e mantém o pé ou joelho mais baixo no chão. As armas ficam nos nós `Model/Sword` e `Model/Gun` de `scenes/player.tscn`: empunhadura na origem, lâmina ou cano para Y+.
@@ -88,5 +95,6 @@ godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
