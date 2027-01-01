@@ -103,6 +103,7 @@ func _on_guards_cleared() -> void:
 func _finish() -> void:
 	finished = true
 	busy = true
+	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
 	announce("Ponte atravessada", "A cidade vem na próxima fase.  E recomeça a ponte", INF)
