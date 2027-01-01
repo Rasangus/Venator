@@ -9,7 +9,7 @@ const HEAL := Color("9da362")
 
 
 static func burst(parent: Node3D, at: Vector3, color: Color, amount := 14, speed := 4.0,
-		direction := Vector3.UP, size := 0.07, lifetime := 0.45) -> void:
+		direction := Vector3.UP, size := 0.07, lifetime := 0.45, spread := 50.0) -> void:
 	var particles := CPUParticles3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3.ONE * size
@@ -20,7 +20,7 @@ static func burst(parent: Node3D, at: Vector3, color: Color, amount := 14, speed
 	particles.explosiveness = 0.95
 	particles.lifetime = lifetime
 	particles.direction = direction
-	particles.spread = 50.0
+	particles.spread = spread
 	particles.initial_velocity_min = speed * 0.4
 	particles.initial_velocity_max = speed
 	particles.scale_amount_min = 0.5

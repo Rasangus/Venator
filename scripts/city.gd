@@ -30,7 +30,8 @@ func _ready() -> void:
 
 func start() -> void:
 	super()
-	hud.fade = 1.0
+	if hud:
+		hud.fade = 1.0
 	_fade(0.0)
 
 

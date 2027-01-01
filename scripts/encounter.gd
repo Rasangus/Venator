@@ -23,12 +23,17 @@ const GIVE_UP_DISTANCE := 24.0
 const GIVE_UP_TIME := 3.0
 
 var _homes := {}
+## Corpos no chão; só somem quando Matteo descansa ou renasce.
+var _remains: Array[Ghoul] = []
 var _far_time := 0.0
 
 
 ## Põe os ghouls de volta nos lugares, dormentes.
 func reset() -> void:
 	_clear()
+	for body in _remains:
+		body.queue_free()
+	_remains.clear()
 	for marker in get_children():
 		if marker is Marker3D:
 			_spawn(marker)
@@ -104,6 +109,7 @@ func wake() -> void:
 func _on_destroyed(ghoul: Ghoul) -> void:
 	ghouls.erase(ghoul)
 	_homes.erase(ghoul)
+	_remains.append(ghoul)
 	if ghouls.is_empty():
 		awake = false
 		cleared.emit()

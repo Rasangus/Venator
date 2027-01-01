@@ -112,10 +112,13 @@ func _on_bonfire_used(bonfire: Bonfire) -> void:
 func _on_player_died() -> void:
 	if hud:
 		hud.clear_messages()
-		hud.death_text = "Matteo caiu"
 	busy = true
 	Music.stop(1.5)
-	await get_tree().create_timer(2.6, false, true).timeout
+	# O texto espera a queda terminar, para não cobrir o corpo.
+	await get_tree().create_timer(1.2 if player.is_falling_to_death() else Player.DEATH_TIME, false, true).timeout
+	if hud:
+		hud.death_text = "Matteo caiu"
+	await get_tree().create_timer(1.6, false, true).timeout
 	_return_to_rest()
 
 

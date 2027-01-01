@@ -8,6 +8,9 @@ extends Node3D
 ## Um pé acabou de pisar, andando.
 signal stepped
 
+const STAKE := preload("res://scenes/props/estaca.tscn")
+## Ponto do peito onde a estaca entra, a partir do osso.
+const STAKE_AT := Vector3(0.02, 0.08, 0.28)
 const BLEND_SPEED := 16.0
 ## Quanto do giro do tronco cada osso recebe, de baixo para cima.
 const TORSO_SHARE := {"Hips": 0.25, "Spine": 0.35, "Chest": 0.4}
@@ -179,6 +182,25 @@ func advance(delta: float, motion: Vector3) -> void:
 	# As pernas do clipe partem de onde elas estavam, então a entrada é imediata.
 	_legs_acting = 1.0 if animated.has("leg_l") or _hold else move_toward(_legs_acting, 0.0, delta * 6.0)
 	_apply(delta, idle)
+
+
+## Crava uma estaca no peito, que segue o corpo.
+func add_stake() -> void:
+	var chest := BoneAttachment3D.new()
+	body.skeleton.add_child(chest)
+	chest.bone_name = "Chest"
+	var stake: Node3D = STAKE.instantiate()
+	chest.add_child(stake)
+	# No esqueleto a frente é Z+; a ponta da estaca (Y-) entra no peito.
+	var at := Transform3D(Basis(Vector3.RIGHT, PI / 2), body.skeleton.get_bone_global_rest(_bones["Chest"]).origin + STAKE_AT)
+	stake.transform = body.skeleton.get_bone_global_rest(_bones["Chest"]).affine_inverse() * at
+
+
+## Para de animar e deixa o corpo como está.
+func rest_for_good() -> void:
+	_process(0.0)
+	set_process(false)
+	set_physics_process(false)
 
 
 func flash(color: Color, time := 0.07) -> void:
@@ -503,6 +525,9 @@ func _swing_coat(prefix: String, delta: float) -> void:
 			if not _bones.has(prefix + key + "1"):
 				continue
 			var goal := maxf(0.0, thigh) * COAT_FOLLOW if corner == "F" else minf(minf(0.0, thigh) * COAT_FOLLOW, behind) - wind
+			# De bruços, a aba de trás assenta sobre as pernas em vez de ficar armada no ar.
+			if corner == "B" and rotation.x < -0.9:
+				goal = 0.32
 			_coat[key] = lerpf(_coat[key], goal, blend)
 			# O pano pende na vertical mesmo com o quadril inclinado.
 			_set_turn(prefix + key + "1", hips.inverse() * Basis(Vector3.RIGHT, _coat[key]))

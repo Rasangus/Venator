@@ -2,6 +2,17 @@ extends SceneTree
 ## Joga a cena principal com entradas simuladas e confere o resultado.
 ## godot --path . --fixed-fps 60 -s tests/smoke_test.gd [-- --shots=pasta]
 
+## Avisa quando todos já se moveram no quadro, antes do desenho.
+class Probe extends Node:
+	signal drawn
+
+	func _ready() -> void:
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		drawn.emit()
+
+
 var failures := 0
 var shots := ""
 
@@ -63,6 +74,30 @@ func _run() -> void:
 		worst = maxf(worst, (grid - grid.round()).abs().length())
 	_key(KEY_D, false)
 	_check(worst < 0.02, "câmera presa à grade de pixels")
+
+	# Andando em ritmo constante, Matteo fica no mesmo pixel da tela, sem tremer.
+	_teleport(player, rig, Vector3(0, 0.1, 62))
+	_key(KEY_W, true)
+	_key(KEY_D, true)
+	await _wait(70)
+	var spots := {}
+	var phase := 0.0
+	var probe := Probe.new()
+	root.add_child(probe)
+	for i in 60:
+		await probe.drawn
+		var at := CameraRig.to_pixels(player.get_global_transform_interpolated().origin, rig.global_basis, rig.texel)
+		var eye := CameraRig.to_pixels(rig.global_position, rig.global_basis, rig.texel)
+		spots[Vector2i((at.round() - eye).round())] = true
+		var mesh: MeshInstance3D = player.find_children("*", "MeshInstance3D", true, false)[0]
+		var shift: Vector3 = mesh.get_instance_shader_parameter("pixel_shift")
+		var drawn := at + CameraRig.to_pixels(shift, rig.global_basis, rig.texel)
+		phase = maxf(phase, (drawn - drawn.round()).length())
+	_key(KEY_W, false)
+	_key(KEY_D, false)
+	probe.queue_free()
+	_check(spots.size() <= 2, "Matteo parado na tela enquanto anda (%d posições)" % spots.size())
+	_check(phase < 0.02, "Matteo encaixado na grade de pixels")
 
 	var column: Node3D = world.get_node("Objetos/Coluna")
 	_teleport(player, rig, column.global_position + Vector3(3, 0.1, 3))
