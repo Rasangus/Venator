@@ -20,7 +20,7 @@ const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["R", "curar"], ["E", "estaca"],
-	["1 2 3", "ghouls na arena"], ["F1", "esconder"],
+	["1 2 3", "ghouls na arena"], ["T", "trocar armadura"], ["F1", "esconder"],
 ]
 
 @export var title_font: Font
@@ -49,6 +49,7 @@ func _draw() -> void:
 	if player == null:
 		return
 	_draw_status()
+	_draw_armor()
 	_draw_enemies()
 	if show_controls:
 		_draw_controls()
@@ -67,6 +68,16 @@ func _draw_status() -> void:
 		draw_rect(Rect2(at + Vector2(0, 2), Vector2(7, 7)), INK)
 		if i < player.heals:
 			draw_rect(Rect2(at + Vector2(1, 3), Vector2(5, 5)), VIAL)
+
+
+func _draw_armor() -> void:
+	for i in Player.ARMORS.size() - 1:
+		var at := Vector2(8 + i * 9, 38)
+		draw_colored_polygon(PackedVector2Array([at, at + Vector2(7, 0), at + Vector2(7, 5), at + Vector2(3.5, 9), at + Vector2(0, 5)]), INK)
+		if i < player.armor:
+			draw_rect(Rect2(at + Vector2(1, 1), Vector2(5, 4)), MUTED)
+			draw_rect(Rect2(at + Vector2(2, 5), Vector2(3, 1)), MUTED)
+	_text(text_font, Vector2(28, 45), Player.ARMORS[player.armor].name, TEXT_SIZE, TEXT)
 
 
 func _draw_enemies() -> void:

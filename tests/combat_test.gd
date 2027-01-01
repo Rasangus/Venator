@@ -77,6 +77,15 @@ func _run() -> void:
 	await _wait(60)
 	_check(player.health == 82.0, "garra acerta quem fica parado (vida %d)" % player.health)
 
+	for level: int in [1, 2]:
+		await _reset(1.8)
+		player.armor = level
+		ghoul.start_attack("swipe")
+		await _wait(60)
+		_check(is_equal_approx(player.health, 100.0 - 18.0 * [1.0, 0.75, 0.6][level]),
+			"armadura nível %d reduz o dano (vida %.1f)" % [level, player.health])
+	player.armor = 0
+
 	await _reset(1.8)
 	ghoul.start_attack("swipe")
 	await _wait(28)
@@ -153,6 +162,7 @@ func _run() -> void:
 	await _wait(260)
 	_check(player.state == Player.State.MOVE and player.health == 100.0, "a luta recomeça")
 
+	player.armor = 0
 	for count: int in [1, 3]:
 		await _bot_fight(count)
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
@@ -202,6 +212,8 @@ func _bot_fight(count: int) -> void:
 	print("robô   %d ghoul(s): %s em %.0f s, %d ataques, %d golpes sofridos, vida %d" % [
 		count, "venceu" if won else ("morreu" if arena.restart_in >= 0.0 else "TEMPO ESGOTADO"), frames / 60.0, attacks, hits_taken, player.health])
 	_check(arena.restart_in >= 0.0, "luta contra %d termina" % count)
+	if won:
+		_check(player.armor == 1, "vencer dá o sobretudo")
 
 
 func _steer(move: Vector2) -> void:
