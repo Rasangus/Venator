@@ -230,6 +230,10 @@ func _test_boss() -> void:
 	var boss: Encounter = stage.get_node("Encontros/Vampiro")
 	for careful: bool in [false, true]:
 		await _teleport(BOSS)
+		await _wait(150)
+		# A vitória anterior abriu a porta do terraço: fecha, para a luta ficar no salão.
+		stage.get_node("PortaTerraco").opened = false
+		stage.get_node("PortaTerraco/Collision").disabled = false
 		await _wait(5)
 		boss.wake()
 		var vampire: Vampire = boss.ghouls[0]
