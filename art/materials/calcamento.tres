@@ -5,7 +5,7 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_mmhwj")
-shader_parameter/stone = Color(0.3372549, 0.38431373, 0.49411765, 1)
-shader_parameter/gap = Color(0.22352941, 0.25882354, 0.36078432, 1)
+shader_parameter/stone = Color(0.24, 0.28, 0.38, 1)
+shader_parameter/gap = Color(0.13, 0.155, 0.23, 1)
 shader_parameter/stone_size = null
 shader_parameter/joint_width = null

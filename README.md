@@ -32,6 +32,8 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 - `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
 - `scenes/camera_rig.tscn`: `texel` aproxima ou afasta a câmera; o contorno fica no material de `Outline`.
+- `scenes/clima.tscn`: luz da lua e luz ambiente. Instancie em cada mapa para manter o mesmo clima.
+- Parâmetro global `character_fill`: luz própria dos personagens, para aparecerem no escuro.
 - Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
 - `art/palette.png`: as cores permitidas na imagem, um pixel por cor.
 
