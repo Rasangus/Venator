@@ -103,6 +103,7 @@ func _on_guards_cleared() -> void:
 func _finish() -> void:
 	finished = true
 	busy = true
+	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
 	notice("Fim da ponte por enquanto", "E recomeça", "", INF)

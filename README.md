@@ -36,6 +36,8 @@ F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste 
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
 - `tools/gerar_sons.py`: recria os sons provisórios (precisa de numpy).
+- `scripts/music.gd`: música. `Music.play("lobisomem")` troca a faixa com fusão; o volume de cada uma fica em `TRACKS`. Cada fase escolhe a sua em `music`, no nó raiz.
+- `tools/gerar_musicas.py`: recria as faixas de `music/`. O que instalar está no começo do arquivo.
 - `scenes/main.tscn`: `target_height` no nó `Main` define o tamanho do pixel.
 - `scenes/camera_rig.tscn`: `texel` aproxima ou afasta a câmera; o contorno fica no material de `Outline`.
 - `scenes/clima.tscn`: luz da lua e luz ambiente. Instancie em cada mapa para manter o mesmo clima.
@@ -67,5 +69,6 @@ godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . -s tests/characters_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```

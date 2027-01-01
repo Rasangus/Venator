@@ -9,6 +9,8 @@ const FADE_TIME := 0.45
 @export var stage_subtitle := ""
 ## Som de ambiente em sounds/, tocado sem parar.
 @export var ambience := "rio_noite"
+## Faixa de Music.TRACKS que toca na fase; vazio = silêncio.
+@export var music := "exploracao"
 
 var hud: Hud
 var encounters: Array[Encounter] = []
@@ -44,6 +46,7 @@ func _ready() -> void:
 
 func start() -> void:
 	_reset_encounters()
+	Music.play(music)
 	if hud:
 		hud.show_controls = false
 	enter_zone(stage_name, stage_subtitle)
@@ -91,6 +94,7 @@ func _on_player_died() -> void:
 		hud.clear_messages()
 		hud.death_text = "Matteo caiu"
 	busy = true
+	Music.stop(1.5)
 	await get_tree().create_timer(2.6, false, true).timeout
 	_return_to_rest()
 
@@ -104,6 +108,7 @@ func _return_to_rest() -> void:
 		hud.death_text = ""
 	_reset_encounters()
 	player.respawn()
+	Music.play(music)
 	await _fade(0.0)
 	player.controls_enabled = true
 	busy = false
