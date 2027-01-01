@@ -37,6 +37,7 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
+- No combate, `scripts/pose_animator.gd` aplica os clipes de `player_moves.gd` e `ghoul_moves.gd` ao esqueleto e mantém o pé ou joelho mais baixo no chão. As armas ficam nos nós `Model/Sword` e `Model/Gun` de `scenes/player.tscn`: empunhadura na origem, lâmina ou cano para Y+.
 - Os ossos seguem os nomes humanoides da Godot (`Hips`, `LeftUpperArm`...), então animações de outros pacotes podem ser adaptadas.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.
 

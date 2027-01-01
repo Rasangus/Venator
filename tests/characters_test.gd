@@ -41,8 +41,33 @@ func _run() -> void:
 			await process_frame
 			_check(weapon.global_position.distance_to(_bone(model, "RightHand")) < 0.25, file + ": arma na mão")
 		model.queue_free()
+	await _check_ground("player", PlayerMoves.CLIPS)
+	await _check_ground("ghoul", GhoulMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
+
+
+## Nos golpes, o pé ou joelho mais baixo fica no chão, salvo em saltos e quedas.
+func _check_ground(file: String, clips: Dictionary) -> void:
+	var fighter: Fighter = load("res://scenes/%s.tscn" % file).instantiate()
+	root.add_child(fighter)
+	fighter.set_physics_process(false)
+	await process_frame
+	var model := fighter.model
+	for clip: String in clips:
+		var worst := 0.0
+		model.play(clips[clip])
+		for i in ceili(clips[clip][-1][0] * 60.0):
+			model.advance(1.0 / 60.0, Vector3.ZERO)
+			if absf(model._pose["root"].x) > 1.0 or model._pose["pos"].y > 0.0:
+				continue
+			var lowest := INF
+			for side: String in ["Left", "Right"]:
+				for bone: String in PoseAnimator.GROUND:
+					lowest = minf(lowest, _bone(model.body, side + bone).y - PoseAnimator.GROUND[bone])
+			worst = maxf(worst, absf(lowest))
+		_check(worst < 0.03, "%s: %s apoiado no chão (%.3f m)" % [file, clip, worst])
+	fighter.queue_free()
 
 
 func _bone(model: CharacterModel, bone: String) -> Vector3:

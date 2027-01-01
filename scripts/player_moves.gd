@@ -99,8 +99,8 @@ const CLIPS := {
 		[0.46, "io", {"torso": Vector3(0, -6, 0), "arm_r": Vector3(40, -14, 0), "sword": Vector3(-72, 0, 20)}],
 	],
 	"heal": [
-		[0.3, "io", {"arm_l": Vector3(112, -28, 0), "elbow_l": Vector3(108, 0, 0), "torso": Vector3(4, -8, 0), "sword": Vector3(-95, 0, 20)}],
-		[0.75, "io", {"torso": Vector3(16, -8, 0), "arm_l": Vector3(126, -28, 0)}],
+		[0.3, "io", {"arm_l": Vector3(74, -28, 0), "elbow_l": Vector3(112, 0, 0), "torso": Vector3(4, -8, 0), "sword": Vector3(-95, 0, 20)}],
+		[0.75, "io", {"torso": Vector3(16, -8, 0), "arm_l": Vector3(86, -28, 0)}],
 		[1.1, "io", {"torso": Vector3(0, 0, 0), "arm_l": Vector3(20, 0, -8), "elbow_l": Vector3(20, 0, 0)}],
 	],
 	"hurt": [
