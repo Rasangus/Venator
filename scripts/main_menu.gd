@@ -39,7 +39,8 @@ func _ready() -> void:
 		entries.push_front({"label": "Continuar", "action": _start.bind(Progress.resume), "note": "Do início da fase: %s" % Progress.saved_name()})
 	list.open(entries)
 	list.cancelled.connect(func() -> void: list.selected = list.entries.size() - 1)
-	Music.play("menu")
+	# Ao abrir o jogo, a raiz ainda está montando a cena e não aceita o nó da música.
+	Music.play.call_deferred("menu")
 	var river := AudioStreamPlayer.new()
 	river.stream = Sfx.looped("rio_noite")
 	river.volume_db = -18.0
