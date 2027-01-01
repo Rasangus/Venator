@@ -394,7 +394,7 @@ func _process_move(delta: float) -> void:
 
 func _on_stepped() -> void:
 	if is_on_floor():
-		Sfx.play(self, "passo", -6.0, 0.15)
+		Sfx.play(self, "passo", 0.0, 0.15)
 
 
 func _start_attack(attack_name: String) -> void:
