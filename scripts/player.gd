@@ -227,7 +227,7 @@ func gain_samples(amount: int) -> void:
 	if amount <= 0:
 		return
 	samples += amount
-	Sfx.play(self, "recarga_acerto", -8.0)
+	Sfx.play(self, "amostra")
 	samples_gained.emit()
 
 

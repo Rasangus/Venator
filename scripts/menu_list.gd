@@ -28,10 +28,7 @@ var _blip: AudioStreamPlayer
 
 func _ready() -> void:
 	_blip = AudioStreamPlayer.new()
-	_blip.stream = preload("res://sounds/clique_vazio.wav")
-	_blip.volume_db = -14.0
-	if Settings.has_bus("efeitos"):
-		_blip.bus = Settings.BUSES.efeitos
+	_blip.bus = Sfx.BUS
 	add_child(_blip)
 
 
@@ -101,7 +98,7 @@ func _input(event: InputEvent) -> void:
 					_activate()
 	elif event is InputEventKey:
 		if event.is_action_pressed("ui_cancel"):
-			_sound(0.8)
+			_sound("menu_voltar")
 			back()
 		elif event.is_action_pressed("ui_up", true) or event.is_action_pressed("move_forward", true):
 			_select(wrapi(selected - 1, 0, entries.size()))
@@ -124,13 +121,13 @@ func _input(event: InputEvent) -> void:
 
 func _select(row: int) -> void:
 	selected = row
-	_sound(1.3)
+	_sound("menu_mover")
 
 
 func _activate() -> void:
 	var entry := entries[selected]
 	if entry.has("action"):
-		_sound(0.8)
+		_sound("menu_voltar" if entry.action == back else "menu_confirmar")
 		entry.action.call()
 
 
@@ -144,11 +141,11 @@ func _nudge(direction: int) -> void:
 
 func _set_volume(value: int) -> void:
 	Settings.set_volume(entries[selected].volume, value)
-	_sound(1.0)
+	_sound("menu_mover")
 
 
-func _sound(pitch: float) -> void:
-	_blip.pitch_scale = pitch
+func _sound(id: String) -> void:
+	_blip.stream = load("res://sounds/%s.wav" % id)
 	_blip.play()
 
 

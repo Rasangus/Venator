@@ -38,6 +38,7 @@ func close() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	var before := selected
 	_denied = maxf(0.0, _denied - delta)
 	_bought = maxf(0.0, _bought - delta)
 	var count := Player.SKILLS.size()
@@ -50,9 +51,12 @@ func _process(delta: float) -> void:
 	if pointed >= 0 and (mouse != _last_mouse or Input.is_action_just_pressed("attack")):
 		selected = pointed
 	_last_mouse = mouse
+	if selected != before:
+		Sfx.play(hud.player, "menu_mover")
 	if Input.is_action_just_pressed("stake") or (pointed >= 0 and Input.is_action_just_pressed("attack")):
 		_buy()
 	elif Input.is_action_just_pressed("dodge") or Input.is_action_just_pressed("ui_cancel"):
+		Sfx.play(hud.player, "menu_voltar")
 		close()
 	queue_redraw()
 
@@ -60,7 +64,7 @@ func _process(delta: float) -> void:
 func _buy() -> void:
 	if hud.player.raise_skill(Player.SKILLS.keys()[selected]):
 		_bought = 0.4
-		Sfx.play(hud.player, "cura_efeito")
+		Sfx.play(hud.player, "melhoria")
 	else:
 		_denied = 0.4
 		Sfx.play(hud.player, "clique_vazio")
