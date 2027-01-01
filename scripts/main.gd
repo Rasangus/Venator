@@ -33,7 +33,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN # a interface desenha a mira
 	hud.player = world.get_node("Player")
 	hud.camera = camera_rig.camera
-	if world is Arena:
+	if world is Arena or world is Stage:
 		world.hud = hud
 
 

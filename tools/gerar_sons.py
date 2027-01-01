@@ -50,8 +50,8 @@ def voice(d, f0, f1, rough, formants):
     return np.tanh(2.5 * x / np.abs(x).max())
 
 
-def save(name, x, peak=0.8):
-    x = x * np.minimum(1, (len(x) - np.arange(len(x))) / (0.01 * SR))
+def save(name, x, peak=0.8, loop=False):
+    x = x if loop else x * np.minimum(1, (len(x) - np.arange(len(x))) / (0.01 * SR))
     x = (x / np.abs(x).max() * peak * 32767).astype("<i2")
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
         w.setnchannels(1)
@@ -115,6 +115,24 @@ def main():
     save("recarga_erro", np.sin(sweep(0.3, 170, 90)) * decay(0.3, 12) + clicks(0.3, (0, 480, 1), (0.07, 430, 0.8)), 0.6)
     save("recarga_pronta", clicks(0.4, (0, 1300, 0.8), (0.09, 1950, 1), (0.18, 2600, 1)), 0.65)
     save("troca_arma", noise(0.18, 1800, 6500) * bump(0.18, 0.06, 0.035) + 0.3 * clicks(0.18, (0.08, 1400, 1)), 0.35)
+
+    # Ponte. O ruído filtrado emenda no próprio começo, então serve para repetir.
+    swell = 1 + 0.35 * np.sin(2 * np.pi * t(8) / 8) + 0.2 * np.sin(2 * np.pi * t(8) * 3 / 8)
+    save("rio_noite", noise(8, 90, 420) * swell + 0.12 * noise(8, 900, 2600) * (2 - swell), 0.5, loop=True)
+    crackle = 0.25 * noise(4, 120, 700)
+    for at in rng.uniform(0, 3.9, 38):
+        pop = noise(0.05, 1200, 7000) * decay(0.05, 130) * rng.uniform(0.2, 1)
+        i = int(at * SR)
+        crackle[i:i + len(pop)] += pop
+    save("fogueira", crackle, 0.5, loop=True)
+    save("fogueira_acende", noise(0.9, 150, 1800) * bump(0.9, 0.18, 0.2) + 0.5 * chime_low(), 0.6)
+    save("portao", voice(2.2, 62, 48, 0.1, [(300, 120, 1), (760, 160, .5)]) * bump(2.2, 1.0, 0.7)
+         + 2 * np.concatenate([np.sin(sweep(0.4, 95, 38)) * decay(0.4, 12), np.zeros(len(t(2.2)) - len(t(0.4)))]), 0.7)
+
+
+
+def chime_low():
+    return sum(np.sin(2 * np.pi * f * t(0.9)) * decay(0.9, 4, 0.05) for f in (196, 294)) / 2
 
 
 main()

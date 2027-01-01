@@ -20,12 +20,12 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Trocar de arma branca | Roda do mouse |
 | Trocar de arma de fogo | X |
 | Curar | C |
-| Cravar a estaca em ghoul caído ou ajoelhado | E |
+| Cravar a estaca em ghoul caído ou ajoelhado; usar fogueira e itens | E |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
 | Esconder os controles | F1 |
 
-F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `scenes/main.tscn` (F6 com ela aberta).
+F5 abre a primeira fase, a Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
 ## Onde mexer
 - `scenes/world.tscn`: cenário. As peças ficam em `scenes/props/` e as cores em `art/materials/`.
@@ -43,6 +43,12 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 - Prédios usam `scripts/building.gd` e materiais `_predio`: abrem como maquete quando tampam o jogador.
 - `art/palette.png`: as cores permitidas na imagem, um pixel por cor.
 
+## Fases
+- `scenes/ponte_world.tscn`: cenário, inimigos e itens da Ponte Carlos. `scripts/bridge.gd` tem as dicas, o sobretudo, a flintlock e o portão.
+- `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
+- Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
+- Fogueira e itens são `Interactable`, usados com E.
+
 ## Personagens
 - `scenes/characters/*.tscn` são os modelos prontos para usar: `locomotion(velocidade)` escolhe parado, andar ou correr, e `flash()` pisca no dano. Ver `scripts/character_model.gd`.
 - No combate, `scripts/pose_animator.gd` aplica os clipes de `player_moves.gd` e `ghoul_moves.gd` ao esqueleto e mantém o pé ou joelho mais baixo no chão. As armas ficam nos nós `Model/Sword` e `Model/Gun` de `scenes/player.tscn`: empunhadura na origem, lâmina ou cano para Y+.
@@ -54,6 +60,7 @@ F5 abre a arena de teste (`scenes/arena.tscn`). O cenário da ponte está em `sc
 godot --path . --fixed-fps 60 -s tests/smoke_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
