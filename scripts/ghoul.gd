@@ -44,6 +44,8 @@ const DANGER_FLASH := Color("963a30")
 const FLINCH_TIME := 0.4
 ## Sem apanhar por este tempo, o acúmulo para o stun se perde.
 const STUN_MEMORY := 3.0
+## Quanto o stun de um tiro cresce se acertar durante o aviso vermelho.
+const WARNING_STUN := 2.0
 const PARRIED_TIME := 1.1
 const HOP_TIME := 0.45
 const RISE_TIME := 0.95
@@ -122,6 +124,11 @@ func _clips() -> Dictionary:
 ## Em pé e capaz de lutar.
 func is_active() -> bool:
 	return state not in [State.DOWN, State.DYING]
+
+
+## Vermelho: armando um golpe que não pode ser aparado. Tiros dão stun em dobro neste momento.
+func is_warning() -> bool:
+	return state == State.ATTACK and not _attack.parryable and state_time < _attack.hits[0][0]
 
 
 func is_gone() -> bool:
@@ -222,7 +229,7 @@ func _process_attack(delta: float) -> void:
 		speed = 0.0
 	_move_body(facing() * speed, 120.0, delta)
 	# Pisca em vermelho enquanto arma um golpe que não pode ser aparado.
-	if not _attack.parryable and state_time < _attack.hits[0][0] and fmod(state_time, 0.2) < delta:
+	if is_warning() and fmod(state_time, 0.2) < delta:
 		model.flash(DANGER_FLASH, 0.1)
 
 	for i: int in _attack.hits.size():
@@ -336,17 +343,21 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		return HitResult.HIT
 	if state == State.BROKEN:
 		return HitResult.HIT
-	posture += attack.posture
-	_stun += attack.posture
+	var caught: bool = attack.get("shot", false) and is_warning()
+	var stun: float = attack.posture * (WARNING_STUN if caught else 1.0)
+	if caught:
+		_show_caught(away)
+	posture += stun
+	_stun += stun
 	_stun_wait = STUN_MEMORY
 	if posture >= max_posture:
 		_break()
 		return HitResult.HIT
 	if _stun < stun_limit:
 		return HitResult.HIT
-	# No meio do próprio ataque, só o golpe pesado interrompe; o leve deixa o stun para o próximo.
+	# No meio do próprio ataque, só o golpe pesado ou o tiro no aviso interrompe; o leve deixa o stun para o próximo.
 	var committed: bool = state == State.ATTACK and state_time > _attack.hits[0][0] - 0.25
-	if attack.heavy or not (committed or state in [State.HOP, State.RISE, State.PARRIED]):
+	if attack.heavy or caught or not (committed or state in [State.HOP, State.RISE, State.PARRIED]):
 		push(away * attack.push)
 		_stun = 0.0
 		_flinches += 1
@@ -354,6 +365,14 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		_enter(State.FLINCH, "flinch")
 		Sfx.play(self, hurt_sound)
 	return HitResult.HIT
+
+
+## Retorno do tiro que pegou o inimigo no aviso vermelho.
+func _show_caught(away: Vector3) -> void:
+	model.flash(PALE_FLASH, 0.18)
+	freeze(0.14)
+	Sfx.play(self, "aparar", -2.0)
+	Fx.burst(get_parent(), global_position + Vector3.UP * 1.3, Fx.SPARK, 36, 8.0, away + Vector3.UP, 0.12, 0.5, 90.0)
 
 
 func _on_parried() -> void:
