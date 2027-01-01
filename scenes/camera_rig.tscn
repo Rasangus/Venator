@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="1_hro8h"]
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="2_kelou"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_tk1yl"]
+radius = 0.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fjbwq"]
+render_priority = 0
+shader = ExtResource("2_kelou")
+shader_parameter/outline_strength = null
+shader_parameter/crease_strength = null
+shader_parameter/depth_threshold = null
+shader_parameter/max_distance = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_cfw8p"]
+size = Vector2(2, 2)
+
+[node name="CameraRig" type="Node3D" unique_id=1408709629]
+physics_interpolation_mode = 2
+script = ExtResource("1_hro8h")
+
+[node name="Arm" type="SpringArm3D" parent="." unique_id=1638481491]
+transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 0, 0)
+shape = SubResource("SphereShape3D_tk1yl")
+spring_length = 4.6
+margin = 0.2
+
+[node name="Camera" type="Camera3D" parent="Arm" unique_id=835414415]
+current = true
+fov = 60.0
+near = 0.1
+far = 200.0
+
+[node name="Outline" type="MeshInstance3D" parent="Arm/Camera" unique_id=2004747643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+material_override = SubResource("ShaderMaterial_fjbwq")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_cfw8p")

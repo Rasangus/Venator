@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_nnxeo"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_f7aw6"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="3_yibki"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fu2pt"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_gphvb"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qhowu"]
+top_radius = 0.36
+bottom_radius = 0.36
+height = 1.0
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_l1sq4"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.1
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wk15c"]
+size = Vector3(1.9, 1.7, 1.1)
+
+[node name="Caixotes" type="StaticBody3D" unique_id=820412138]
+
+[node name="Caixa1" type="MeshInstance3D" parent="." unique_id=161943066]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0, 0.5, 0)
+material_override = ExtResource("1_nnxeo")
+mesh = SubResource("BoxMesh_fu2pt")
+
+[node name="Caixa2" type="MeshInstance3D" parent="." unique_id=1813695368]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 0.1, 1.35, 0)
+material_override = ExtResource("2_f7aw6")
+mesh = SubResource("BoxMesh_gphvb")
+
+[node name="Barril" type="MeshInstance3D" parent="." unique_id=1216471050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.5, 0.2)
+material_override = ExtResource("1_nnxeo")
+mesh = SubResource("CylinderMesh_qhowu")
+
+[node name="Aro" type="MeshInstance3D" parent="." unique_id=1584034601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.7, 0.2)
+material_override = ExtResource("3_yibki")
+mesh = SubResource("CylinderMesh_l1sq4")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1989768645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.85, 0.05)
+shape = SubResource("BoxShape3D_wk15c")

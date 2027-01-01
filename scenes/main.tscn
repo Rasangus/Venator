@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_jyhfs"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="2_tbgi4"]
+[ext_resource type="Shader" path="res://shaders/palette.gdshader" id="3_tefeu"]
+[ext_resource type="Texture2D" path="res://art/palette.png" id="4_o6xl0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tipki"]
+shader = ExtResource("3_tefeu")
+shader_parameter/palette = ExtResource("4_o6xl0")
+shader_parameter/dither_strength = null
+shader_parameter/enabled = null
+
+[node name="Main" type="Node" unique_id=979713283]
+script = ExtResource("1_jyhfs")
+
+[node name="WorldView" type="SubViewport" parent="." unique_id=1083123596]
+audio_listener_enable_3d = true
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="WorldView" unique_id=1583295625 instance=ExtResource("2_tbgi4")]
+
+[node name="Screen" type="TextureRect" parent="." unique_id=1154379109]
+texture_filter = 1
+material = SubResource("ShaderMaterial_tipki")
+mouse_filter = 2
+expand_mode = 1

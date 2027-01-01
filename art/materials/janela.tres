@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lowpoly.gdshader" id="1_pnjji"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pnjji")
+shader_parameter/albedo = Color(0.10980392, 0.13725491, 0.21960784, 1)
+shader_parameter/emission = null
+shader_parameter/emission_strength = null

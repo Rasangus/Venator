@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="1_f2tln"]
+[ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="2_h1xc0"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_07st6"]
+top_radius = 0.14
+bottom_radius = 0.26
+height = 0.5
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_e4s8h"]
+top_radius = 0.055
+bottom_radius = 0.09
+height = 2.9
+radial_segments = 5
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_7gj6r"]
+size = Vector3(0.7, 0.05, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wfhbh"]
+top_radius = 0.24
+bottom_radius = 0.14
+height = 0.5
+radial_segments = 4
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wr711"]
+top_radius = 0.02
+bottom_radius = 0.33
+height = 0.28
+radial_segments = 4
+rings = 0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ob7ri"]
+height = 3.0
+radius = 0.2
+
+[node name="Lampiao" type="StaticBody3D" unique_id=1566302070]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=92280013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = ExtResource("1_f2tln")
+mesh = SubResource("CylinderMesh_07st6")
+
+[node name="Poste" type="MeshInstance3D" parent="." unique_id=581551434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+material_override = ExtResource("1_f2tln")
+mesh = SubResource("CylinderMesh_e4s8h")
+
+[node name="Braco" type="MeshInstance3D" parent="." unique_id=1801819723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 0)
+material_override = ExtResource("1_f2tln")
+mesh = SubResource("BoxMesh_7gj6r")
+
+[node name="Vidro" type="MeshInstance3D" parent="." unique_id=655763828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+material_override = ExtResource("2_h1xc0")
+mesh = SubResource("CylinderMesh_wfhbh")
+
+[node name="Tampa" type="MeshInstance3D" parent="." unique_id=1179631721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.88, 0)
+material_override = ExtResource("1_f2tln")
+mesh = SubResource("CylinderMesh_wr711")
+
+[node name="Luz" type="OmniLight3D" parent="." unique_id=1345135583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+light_color = Color(1, 0.6901961, 0.3764706, 1)
+light_energy = 3.5
+omni_range = 9.0
+omni_attenuation = 1.2
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1516850958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_ob7ri")

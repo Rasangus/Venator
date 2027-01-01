@@ -1,0 +1,363 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/calcamento.tres" id="1_7t5mc"]
+[ext_resource type="Material" path="res://art/materials/rio.tres" id="2_lakw3"]
+[ext_resource type="PackedScene" path="res://scenes/props/torre_ponte.tscn" id="3_pm21f"]
+[ext_resource type="PackedScene" path="res://scenes/props/igreja.tscn" id="4_2lf6f"]
+[ext_resource type="PackedScene" path="res://scenes/props/casa_ocre.tscn" id="5_7iits"]
+[ext_resource type="PackedScene" path="res://scenes/props/casa_rosa.tscn" id="6_oo54l"]
+[ext_resource type="PackedScene" path="res://scenes/props/casa_verde.tscn" id="7_kpybi"]
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="8_ctatt"]
+[ext_resource type="PackedScene" path="res://scenes/props/coluna.tscn" id="9_xgqkh"]
+[ext_resource type="PackedScene" path="res://scenes/props/lampiao.tscn" id="10_munwf"]
+[ext_resource type="PackedScene" path="res://scenes/props/caixotes.tscn" id="11_ts3gi"]
+[ext_resource type="PackedScene" path="res://scenes/props/parapeito.tscn" id="12_0nbtd"]
+[ext_resource type="PackedScene" path="res://scenes/props/estatua.tscn" id="13_37qwj"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="14_navra"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="15_luhhm"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="16_fh13f"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="17_rup4s"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4kbfs"]
+sky_top_color = Color(0.13725491, 0.16470589, 0.25882354, 1)
+sky_horizon_color = Color(0.627451, 0.41568628, 0.32156864, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.13725491, 0.16470589, 0.25882354, 1)
+ground_horizon_color = Color(0.627451, 0.41568628, 0.32156864, 1)
+sun_angle_max = 2.0
+sun_curve = 0.05
+
+[sub_resource type="Sky" id="Sky_f17e3"]
+sky_material = SubResource("ProceduralSkyMaterial_4kbfs")
+
+[sub_resource type="Environment" id="Environment_x2olw"]
+background_mode = 2
+sky = SubResource("Sky_f17e3")
+ambient_light_source = 2
+ambient_light_color = Color(0.49803922, 0.56078434, 0.72156864, 1)
+ambient_light_energy = 0.75
+fog_enabled = true
+fog_light_color = Color(0.3529412, 0.2901961, 0.40784314, 1)
+fog_density = 0.009
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_817gm"]
+size = Vector3(52, 1.5, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ggc52"]
+size = Vector3(52, 1.5, 50)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l8ah6"]
+size = Vector3(11, 1.5, 70)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e75v4"]
+size = Vector3(11, 1.5, 70)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8u370"]
+size = Vector3(260, 0.2, 200)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rga7q"]
+size = Vector3(4.4, 8, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6oujy"]
+size = Vector3(4.4, 8, 0.4)
+
+[node name="World" type="Node3D" unique_id=1583295625]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1905434374]
+environment = SubResource("Environment_x2olw")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=594907247]
+transform = Transform3D(-0.76604444, 0.36868784, -0.5265408, 0, 0.81915206, 0.57357645, 0.64278764, 0.43938506, -0.62750685, 0, 0, 0)
+light_color = Color(1, 0.8235294, 0.627451, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Chao" type="StaticBody3D" parent="." unique_id=410946767]
+
+[node name="Praca" type="MeshInstance3D" parent="Chao" unique_id=1592307524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+material_override = ExtResource("1_7t5mc")
+mesh = SubResource("BoxMesh_817gm")
+
+[node name="Collision" type="CollisionShape3D" parent="Chao" unique_id=1865566287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+shape = SubResource("BoxShape3D_ggc52")
+
+[node name="Ponte" type="MeshInstance3D" parent="Chao" unique_id=706807045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 60)
+material_override = ExtResource("1_7t5mc")
+mesh = SubResource("BoxMesh_l8ah6")
+
+[node name="Collision2" type="CollisionShape3D" parent="Chao" unique_id=411026388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 60)
+shape = SubResource("BoxShape3D_e75v4")
+
+[node name="Rio" type="MeshInstance3D" parent="." unique_id=1256036923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 125)
+material_override = ExtResource("2_lakw3")
+mesh = SubResource("BoxMesh_8u370")
+
+[node name="Edificios" type="Node3D" parent="." unique_id=1497640737]
+
+[node name="TorrePonte" type="StaticBody3D" parent="Edificios" unique_id=996928164 instance=ExtResource("3_pm21f")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 23)
+
+[node name="Igreja" type="StaticBody3D" parent="Edificios" unique_id=1809534282 instance=ExtResource("4_2lf6f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -34)
+
+[node name="CasaOcre" type="StaticBody3D" parent="Edificios" unique_id=784440896 instance=ExtResource("5_7iits")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 17.500002, 0, 19.999998)
+
+[node name="CasaRosa" type="StaticBody3D" parent="Edificios" unique_id=674753185 instance=ExtResource("6_oo54l")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.000002, 0, 19.999998)
+
+[node name="CasaRosa2" type="StaticBody3D" parent="Edificios" unique_id=1684794892 instance=ExtResource("6_oo54l")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.299998, 0, 20)
+
+[node name="CasaOcre2" type="StaticBody3D" parent="Edificios" unique_id=434093845 instance=ExtResource("5_7iits")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14.799998, 0, 20.000002)
+
+[node name="CasaVerde" type="StaticBody3D" parent="Edificios" unique_id=615250026 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -22.299997, 0, 20.000002)
+
+[node name="CasaVerde2" type="StaticBody3D" parent="Edificios" unique_id=375656065 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, 17)
+
+[node name="CasaOcre3" type="StaticBody3D" parent="Edificios" unique_id=914863948 instance=ExtResource("5_7iits")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, 9.500001)
+
+[node name="CasaRosa3" type="StaticBody3D" parent="Edificios" unique_id=500105068 instance=ExtResource("6_oo54l")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, 3.000001)
+
+[node name="CasaVerde3" type="StaticBody3D" parent="Edificios" unique_id=568153283 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, -3.999999)
+
+[node name="CasaRosa4" type="StaticBody3D" parent="Edificios" unique_id=2065885116 instance=ExtResource("6_oo54l")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, -10.999999)
+
+[node name="CasaOcre4" type="StaticBody3D" parent="Edificios" unique_id=1316004170 instance=ExtResource("5_7iits")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -20, 0, -17.5)
+
+[node name="CasaVerde4" type="StaticBody3D" parent="Edificios" unique_id=1531495428 instance=ExtResource("7_kpybi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -20)
+
+[node name="CasaVerde5" type="StaticBody3D" parent="Edificios" unique_id=710020319 instance=ExtResource("7_kpybi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -20)
+
+[node name="CasaOcre5" type="StaticBody3D" parent="Edificios" unique_id=620534288 instance=ExtResource("5_7iits")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -20)
+
+[node name="CasaRosa5" type="StaticBody3D" parent="Edificios" unique_id=52108219 instance=ExtResource("6_oo54l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -20)
+
+[node name="CasaVerde6" type="StaticBody3D" parent="Edificios" unique_id=1249719692 instance=ExtResource("7_kpybi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -20)
+
+[node name="CasaRosa6" type="StaticBody3D" parent="Edificios" unique_id=833991641 instance=ExtResource("6_oo54l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -20)
+
+[node name="CasaOcre6" type="StaticBody3D" parent="Edificios" unique_id=1497601926 instance=ExtResource("5_7iits")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, -17.5)
+
+[node name="CasaVerde7" type="StaticBody3D" parent="Edificios" unique_id=724459086 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, -9.999999)
+
+[node name="CasaVerde8" type="StaticBody3D" parent="Edificios" unique_id=1049937213 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, -1.9999992)
+
+[node name="CasaOcre7" type="StaticBody3D" parent="Edificios" unique_id=1807373606 instance=ExtResource("5_7iits")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, 5.500001)
+
+[node name="CasaRosa7" type="StaticBody3D" parent="Edificios" unique_id=910280563 instance=ExtResource("6_oo54l")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, 12.000001)
+
+[node name="CasaVerde9" type="StaticBody3D" parent="Edificios" unique_id=1200824693 instance=ExtResource("7_kpybi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20, 0, 19)
+
+[node name="TorrePonte2" type="StaticBody3D" parent="Edificios" unique_id=1004447990 instance=ExtResource("3_pm21f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 95)
+
+[node name="Portao" type="StaticBody3D" parent="Edificios" unique_id=2033052364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 93)
+
+[node name="Folhas" type="MeshInstance3D" parent="Edificios/Portao" unique_id=1603074257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+material_override = ExtResource("8_ctatt")
+mesh = SubResource("BoxMesh_rga7q")
+
+[node name="Collision" type="CollisionShape3D" parent="Edificios/Portao" unique_id=504302219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("BoxShape3D_6oujy")
+
+[node name="Objetos" type="Node3D" parent="." unique_id=393505869]
+
+[node name="Coluna" type="StaticBody3D" parent="Objetos" unique_id=1205248339 instance=ExtResource("9_xgqkh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+
+[node name="Lampiao" type="StaticBody3D" parent="Objetos" unique_id=1566302070 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 15.5)
+
+[node name="Lampiao2" type="StaticBody3D" parent="Objetos" unique_id=125453170 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 15.5)
+
+[node name="Lampiao3" type="StaticBody3D" parent="Objetos" unique_id=1257225735 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -6)
+
+[node name="Lampiao4" type="StaticBody3D" parent="Objetos" unique_id=173965390 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6)
+
+[node name="Lampiao5" type="StaticBody3D" parent="Objetos" unique_id=1832417987 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 9)
+
+[node name="Lampiao6" type="StaticBody3D" parent="Objetos" unique_id=473529910 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -17)
+
+[node name="Lampiao7" type="StaticBody3D" parent="Objetos" unique_id=824516253 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 36)
+
+[node name="Lampiao8" type="StaticBody3D" parent="Objetos" unique_id=1473340793 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 52)
+
+[node name="Lampiao9" type="StaticBody3D" parent="Objetos" unique_id=975844404 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 68)
+
+[node name="Lampiao10" type="StaticBody3D" parent="Objetos" unique_id=1178407337 instance=ExtResource("10_munwf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 84)
+
+[node name="Caixotes" type="StaticBody3D" parent="Objetos" unique_id=820412138 instance=ExtResource("11_ts3gi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.5, 0, 3)
+
+[node name="Caixotes2" type="StaticBody3D" parent="Objetos" unique_id=1243993556 instance=ExtResource("11_ts3gi")]
+transform = Transform3D(-0.34202006, 0, -0.9396927, 0, 1, 0, 0.9396927, 0, -0.34202006, -16.8, 0, -12)
+
+[node name="Caixotes3" type="StaticBody3D" parent="Objetos" unique_id=763641414 instance=ExtResource("11_ts3gi")]
+transform = Transform3D(-0.9961947, 0, -0.08715581, 0, 1, 0, 0.08715581, 0, -0.9961947, -9, 0, 17.5)
+
+[node name="Parapeito" type="StaticBody3D" parent="Objetos" unique_id=2042801132 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 28.5)
+
+[node name="Parapeito2" type="StaticBody3D" parent="Objetos" unique_id=1795252280 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 28.5)
+
+[node name="Parapeito3" type="StaticBody3D" parent="Objetos" unique_id=70740791 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 33.5)
+
+[node name="Parapeito4" type="StaticBody3D" parent="Objetos" unique_id=212007114 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 33.5)
+
+[node name="Parapeito5" type="StaticBody3D" parent="Objetos" unique_id=783600380 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 38.5)
+
+[node name="Parapeito6" type="StaticBody3D" parent="Objetos" unique_id=1676464341 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 38.5)
+
+[node name="Parapeito7" type="StaticBody3D" parent="Objetos" unique_id=984781780 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 43.5)
+
+[node name="Parapeito8" type="StaticBody3D" parent="Objetos" unique_id=363506072 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 43.5)
+
+[node name="Parapeito9" type="StaticBody3D" parent="Objetos" unique_id=838027746 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 48.5)
+
+[node name="Parapeito10" type="StaticBody3D" parent="Objetos" unique_id=1861898594 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 48.5)
+
+[node name="Parapeito11" type="StaticBody3D" parent="Objetos" unique_id=727819834 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 53.5)
+
+[node name="Parapeito12" type="StaticBody3D" parent="Objetos" unique_id=1544058449 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 53.5)
+
+[node name="Parapeito13" type="StaticBody3D" parent="Objetos" unique_id=487556867 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 58.5)
+
+[node name="Parapeito14" type="StaticBody3D" parent="Objetos" unique_id=1866861068 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 58.5)
+
+[node name="Parapeito15" type="StaticBody3D" parent="Objetos" unique_id=1863960353 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 63.5)
+
+[node name="Parapeito16" type="StaticBody3D" parent="Objetos" unique_id=589798941 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 63.5)
+
+[node name="Parapeito17" type="StaticBody3D" parent="Objetos" unique_id=583825251 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 68.5)
+
+[node name="Parapeito18" type="StaticBody3D" parent="Objetos" unique_id=1181442506 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 68.5)
+
+[node name="Parapeito19" type="StaticBody3D" parent="Objetos" unique_id=1022318909 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 73.5)
+
+[node name="Parapeito20" type="StaticBody3D" parent="Objetos" unique_id=2087005524 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 73.5)
+
+[node name="Parapeito21" type="StaticBody3D" parent="Objetos" unique_id=1822577222 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 78.5)
+
+[node name="Parapeito22" type="StaticBody3D" parent="Objetos" unique_id=664460625 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 78.5)
+
+[node name="Parapeito23" type="StaticBody3D" parent="Objetos" unique_id=1903972398 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 83.5)
+
+[node name="Parapeito24" type="StaticBody3D" parent="Objetos" unique_id=1879304233 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 83.5)
+
+[node name="Parapeito25" type="StaticBody3D" parent="Objetos" unique_id=505782422 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 88.5)
+
+[node name="Parapeito26" type="StaticBody3D" parent="Objetos" unique_id=512340299 instance=ExtResource("12_0nbtd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 88.5)
+
+[node name="Estatua" type="StaticBody3D" parent="Objetos" unique_id=1759625008 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 33)
+
+[node name="Estatua2" type="StaticBody3D" parent="Objetos" unique_id=784608596 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 33)
+
+[node name="Estatua3" type="StaticBody3D" parent="Objetos" unique_id=1625119839 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 43)
+
+[node name="Estatua4" type="StaticBody3D" parent="Objetos" unique_id=731546292 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 43)
+
+[node name="Estatua5" type="StaticBody3D" parent="Objetos" unique_id=1040034387 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 53)
+
+[node name="Estatua6" type="StaticBody3D" parent="Objetos" unique_id=1706306003 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 53)
+
+[node name="Estatua7" type="StaticBody3D" parent="Objetos" unique_id=1256665010 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 63)
+
+[node name="Estatua8" type="StaticBody3D" parent="Objetos" unique_id=1209137006 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 63)
+
+[node name="Estatua9" type="StaticBody3D" parent="Objetos" unique_id=913027238 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 73)
+
+[node name="Estatua10" type="StaticBody3D" parent="Objetos" unique_id=1889093385 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 73)
+
+[node name="Estatua11" type="StaticBody3D" parent="Objetos" unique_id=421058460 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 0, 83)
+
+[node name="Estatua12" type="StaticBody3D" parent="Objetos" unique_id=1535270779 instance=ExtResource("13_37qwj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 0, 83)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2029492263 node_paths=PackedStringArray("camera_rig") instance=ExtResource("14_navra")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 80)
+collision_layer = 2
+floor_snap_length = 0.35
+script = ExtResource("15_luhhm")
+camera_rig = NodePath("../CameraRig")
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=1408709629 node_paths=PackedStringArray("target") instance=ExtResource("16_fh13f")]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 80)
+script = ExtResource("17_rup4s")
+target = NodePath("../Player")

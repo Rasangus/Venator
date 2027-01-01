@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/pedra_escura.tres" id="1_v2gd0"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="2_6p3v3"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_hbp1a"]
+size = Vector3(0.5, 1, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ej60b"]
+size = Vector3(0.7, 0.18, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4tqit"]
+size = Vector3(0.6, 2.5, 5)
+
+[node name="Parapeito" type="StaticBody3D" unique_id=2042801132]
+
+[node name="Mureta" type="MeshInstance3D" parent="." unique_id=1534677011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = ExtResource("1_v2gd0")
+mesh = SubResource("BoxMesh_hbp1a")
+
+[node name="Pingadeira" type="MeshInstance3D" parent="." unique_id=1996743537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+material_override = ExtResource("2_6p3v3")
+mesh = SubResource("BoxMesh_ej60b")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1872271654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("BoxShape3D_4tqit")
