@@ -13,6 +13,7 @@ const TRACKS := {
 	"matriarca": {"loop": 16.0, "volume": -6.0},
 	"floresta": {"loop": 17.4286, "volume": -6.0},
 	"jonathan": {"loop": 15.5238, "volume": -6.0},
+	"cacador": {"loop": 13.7419, "volume": -6.0},
 }
 const SILENCE := -60.0
 

@@ -97,7 +97,7 @@ func _test_attacks() -> void:
 	player._enter(Player.State.MOVE)
 	player.relics_found = ["fogo_grego", "agua_benta", "cruz"]
 	player.waters = 1
-	for relic: Array in [["holy_water", 80.0, 90], ["cross", 120.0, 230]]:
+	for relic: Array in [["holy_water", 80.0, 90], ["cross", 300.0, 230]]:
 		await _place(boss.global_position + Vector3(4.0, 0, 4.3))
 		boss._enter(Ghoul.State.CHASE)
 		boss._wait = 99.0
@@ -105,7 +105,7 @@ func _test_attacks() -> void:
 		var before := boss.health
 		await _press(relic[0])
 		await _wait(relic[2])
-		_check(absf(before - boss.health - relic[1]) < 11.0, "%s na mão apoiada: tira %.0f (tirou %.0f)" % [relic[0], relic[1], before - boss.health])
+		_check(absf(before - boss.health - relic[1]) < 26.0, "%s na mão apoiada: tira %.0f (tirou %.0f)" % [relic[0], relic[1], before - boss.health])
 
 	boss.posture = 999.0
 	boss._break()

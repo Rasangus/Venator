@@ -6,9 +6,8 @@ extends Node3D
 signal finished
 
 const FADE := 0.16
-## Antes disto, o E que pegou o item não pula a cena.
-const SKIP_AFTER := 0.3
-const SKIP_ACTIONS := ["stake", "dodge", "attack", "ui_accept", "ui_cancel"]
+## Segundos segurando E para pular.
+const SKIP_HOLD := 1.0
 ## Quanto a câmera enxerga para o lado dela, a partir de Matteo: o que estiver além é cortado, e
 ## uma parede no meio encurta a vista.
 const CLEAR_MOST := 9.0
@@ -29,7 +28,9 @@ var time := 0.0
 
 ## Quem se mexe na cena.
 var _actors: Array[Fighter] = []
-var _total := 0.0
+## Há quanto tempo E está apertado; só conta depois de solto, porque ele pode ter pegado o item.
+var _skip_time := 0.0
+var _released := false
 var _rig: CameraRig
 var _rig_before := Transform3D.IDENTITY
 var _near_before := 1.0
@@ -70,14 +71,20 @@ func _begin(actors: Array[Fighter]) -> void:
 
 func _advance(delta: float) -> void:
 	time += delta
-	_total += delta
+	if Input.is_action_pressed("stake"):
+		_skip_time = _skip_time + delta if _released else 0.0
+	else:
+		_released = true
+		_skip_time = 0.0
+	if _bars:
+		_bars.held = _skip_time / SKIP_HOLD
 	for actor in _actors:
 		actor.model.clear_flash(delta)
 		actor.model.advance(delta, actor.velocity.rotated(Vector3.UP, -actor.model.rotation.y))
 
 
 func _skipped() -> bool:
-	return _total > SKIP_AFTER and SKIP_ACTIONS.any(func(action: String) -> bool: return Input.is_action_just_pressed(action))
+	return _skip_time >= SKIP_HOLD
 
 
 ## O que a cena mudou e o jogo não espera.
@@ -185,6 +192,8 @@ class Bars:
 	## Escurecimento do corte e presença da frase, de 0 a 1.
 	var shade := 1.0
 	var shown := 0.0
+	## Quanto de E já foi segurado para pular, de 0 a 1.
+	var held := 0.0
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -201,12 +210,16 @@ class Bars:
 		var words := tr(line)
 		var width := hud.text_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TEXT_SIZE).x
 		_write(Vector2((size.x - width) / 2, size.y - 9), words, Color(Hud.TEXT, ceilf(shown * 5.0) / 5.0))
-		var skip := tr("pular")
+		var skip := tr("segure para pular")
 		width = hud.text_font.get_string_size(skip, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TEXT_SIZE).x
 		var key := Rect2(floorf(size.x - width - 24), 7, 11, 11)
 		draw_rect(key, Color(Hud.MUTED, 0.6))
 		_write(key.position + Vector2(3, 9), "E", Hud.INK)
-		_write(key.position + Vector2(15, 9), skip, Hud.MUTED)
+		_write(key.position + Vector2(15, 9), skip, Hud.TEXT if held > 0.0 else Hud.MUTED)
+		if held > 0.0:
+			var bar := Rect2(key.position.x, key.end.y + 2, 15 + width, 2)
+			draw_rect(bar, Color(Hud.MUTED, 0.4))
+			draw_rect(Rect2(bar.position, Vector2(ceilf(bar.size.x * minf(held, 1.0)), 2)), Hud.TEXT)
 		if shade > 0.0:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(Hud.INK, ceilf(shade * 5.0) / 5.0))
 

@@ -39,6 +39,8 @@ func _run() -> void:
 	await _test_gain()
 	await _test_panel()
 	_test_numbers()
+	await _test_growth()
+	_test_bosses()
 	await _test_loss()
 	_test_progress()
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
@@ -97,10 +99,11 @@ func _test_panel() -> void:
 func _test_numbers() -> void:
 	player.skills.forca = 2
 	player.skills.agilidade = 3
-	var hit := player._empowered({"damage": 20.0, "posture": 10.0}, "forca")
+	player.skills.mente = 2
+	var hit := player._strengthened({"damage": 20.0, "posture": 10.0})
 	_check(is_equal_approx(hit.damage, 22.0) and is_equal_approx(hit.posture, 11.0), "Força 2: +10% de dano e de stun")
-	hit = player._empowered({"damage": 20.0, "posture": 10.0}, "agilidade")
-	_check(is_equal_approx(hit.damage, 23.0) and is_equal_approx(hit.posture, 13.0), "Agilidade 3: +15% de dano e +30% de stun")
+	hit = player._sharpened({"damage": 20.0, "posture": 10.0})
+	_check(is_equal_approx(hit.damage, 23.0) and is_equal_approx(hit.posture, 12.0), "tiro: Agilidade 3 dá +15% de dano, e Mente 2, +20% de stun")
 	# Pelos golpes de verdade.
 	var ghoul: Ghoul = load("res://scenes/ghoul.tscn").instantiate()
 	ghoul.target = player
@@ -111,10 +114,10 @@ func _test_numbers() -> void:
 	player.cursor = ghoul.global_position
 	player.face(Vector3.FORWARD)
 	player.gun.ammo = 6
-	var expected := player._empowered(player.gun.hit_at(1.5), "agilidade")
+	var expected := player._sharpened(player.gun.hit_at(1.5))
 	player._fire()
 	_check(is_equal_approx(ghoul.max_health - ghoul.health, expected.damage) and is_equal_approx(ghoul.posture, expected.posture),
-		"tiro usa Agilidade (%.1f de dano)" % (ghoul.max_health - ghoul.health))
+		"tiro usa Agilidade e Mente (%.1f de dano)" % (ghoul.max_health - ghoul.health))
 	var before := ghoul.health
 	player._start_attack("light_1" if player.weapon.attacks.has("light_1") else player.weapon.light)
 	player.state_time = player._attack.hit[0]
@@ -123,6 +126,90 @@ func _test_numbers() -> void:
 	player._enter(Player.State.MOVE)
 	ghoul.remove_from_group("ghouls")
 	ghoul.queue_free()
+
+
+## O preço de cada ponto, a cura e o ritmo dos golpes, com todas as armas.
+func _test_growth() -> void:
+	var before := player.skills.duplicate()
+	player.skills.vigor = 0
+	var costs := []
+	player.samples = 5 * 10 + 10 * 10 + 15
+	while player.samples > 0:
+		costs.append(player.skill_cost("vigor"))
+		if not player.raise_skill("vigor"):
+			break
+	_check(costs.count(5) == 10 and costs.count(10) == 10 and costs[-1] == 15 and player.skills.vigor == 21,
+		"a cada 10 pontos na habilidade, o preço sobe 5 (%s)" % [costs])
+	_check(player.skill_cost("mente") == 5, "sem encarecer as outras")
+	player.skills.mente = 4
+	player.health = 10.0
+	player.heals = 1
+	await _press("heal")
+	await _wait(70)
+	_check(is_equal_approx(player.health, 10.0 + 45.0 * 1.2), "Mente 4: cura +20%% (%.1f)" % player.health)
+
+	var ghoul: Ghoul = load("res://scenes/ghoul.tscn").instantiate()
+	ghoul.target = player
+	ghoul.ai_enabled = false
+	ghoul.max_health = 100000.0
+	ghoul.stun_limit = INF
+	ghoul.max_posture = INF
+	stage.add_child(ghoul)
+	for points: int in [0, 10, 60]:
+		player.skills.agilidade = points
+		var wrong := []
+		for id: String in PlayerMoves.WEAPONS:
+			player.equip_melee(id)
+			for attack: String in player.weapon.attacks:
+				await _teleport(Vector3(0, 0.1, -46))
+				ghoul.global_position = player.global_position + Vector3(0, 0, -1.9)
+				player.cursor = ghoul.global_position
+				player.face(Vector3.FORWARD)
+				player.stamina = 100.0
+				ghoul.health = ghoul.max_health
+				player._start_attack(attack)
+				var total: float = player._attack.total / (1.0 + 0.05 * points)
+				var frames := 0
+				while player.state == Player.State.ATTACK and frames < 300:
+					await physics_frame
+					frames += 1
+				var taken := ghoul.max_health - ghoul.health
+				if absf(taken - player._attack.damage * player.bonus("forca")) > 0.1 \
+						or absf(frames / 60.0 - total - player._attack.stop) > 0.06:
+					wrong.append("%s %s: %.1f de dano, %.2f s de %.2f" % [id, attack, taken, frames / 60.0, total])
+		_check(wrong.is_empty(), "Agilidade %d: cada golpe acerta uma vez e dura o que deve %s" % [points, wrong if wrong else ""])
+	ghoul.remove_from_group("ghouls")
+	ghoul.queue_free()
+	player.equip_melee("sabre")
+	player.skills = before
+	player.apply_skills()
+
+
+func _test_bosses() -> void:
+	for file: String in ["lobisomem", "vampiro", "jonathan", "matriarca"]:
+		var boss: Boss = load("res://scenes/%s.tscn" % file).instantiate()
+		boss.target = player
+		boss.ai_enabled = false
+		stage.add_child(boss)
+		var whole := boss.max_health
+		var parries := ceilf(boss.max_posture / boss.parry_posture)
+		boss.match_level(0)
+		_check(boss.max_health == whole and boss.might == 1.0, "%s: sem pontos, como antes" % file)
+		boss.health = whole / 2
+		boss.match_level(20)
+		boss.match_level(20)
+		_check(is_equal_approx(boss.max_health, whole * 1.3) and is_equal_approx(boss.health, whole * 0.65) and is_equal_approx(boss.might, 1.15)
+			and ceilf(boss.max_posture / boss.parry_posture) == parries, "%s: nível 20 dá +30%% de vida e +15%% de dano" % file)
+		player._enter(Player.State.MOVE)
+		player._invulnerable = 0.0
+		player.health = player.max_health
+		player.armor = 0
+		player.take_hit(boss, {"damage": 20.0, "push": 0.0, "parryable": false})
+		_check(is_equal_approx(player.max_health - player.health, 23.0), "%s: o golpe pesa mais" % file)
+		boss.remove_from_group("ghouls")
+		boss.queue_free()
+	player._enter(Player.State.MOVE)
+	player.health = player.max_health
 
 
 func _test_loss() -> void:

@@ -24,7 +24,7 @@ func _run() -> void:
 		player.samples += 7
 		player.max_waters += 1
 		if stage is City:
-			stage._guards.ghouls.clear() # a porta do hospital espera os ghouls do pátio
+			stage._boss.ghouls.clear() # a porta do hospital espera a derrota do chefe
 		stage._finish()
 		var next: String = order[i + 1] if i + 1 < order.size() else Progress.ENDING
 		await _arrive(next)

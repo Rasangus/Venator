@@ -6,7 +6,7 @@
 [ext_resource type="Material" path="res://art/materials/aco.tres" id="4_aco"]
 [ext_resource type="Material" path="res://art/materials/latao.tres" id="5_latao"]
 [ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="6_lampiao_luz"]
-[ext_resource type="Material" path="res://art/materials/faixa.tres" id="7_faixa"]
+[ext_resource type="PackedScene" path="res://art/props/mancha.glb" id="7_mancha"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(9, 0.14, 1.9)
@@ -58,13 +58,7 @@ height = 0.36
 radial_segments = 6
 rings = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_11"]
-size = Vector3(1.5, 0.02, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_12"]
-size = Vector3(0.5, 0.5, 0.03)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
 size = Vector3(9, 1.3, 1.9)
 
 [node name="MesaBanquete" type="StaticBody3D"]
@@ -214,15 +208,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 material_override = ExtResource("6_lampiao_luz")
 mesh = SubResource("BoxMesh_8")
 
-[node name="Mancha" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 3, 1.07, 0.1)
-material_override = ExtResource("7_faixa")
-mesh = SubResource("BoxMesh_11")
+[node name="Mancha" parent="." instance=ExtResource("7_mancha")]
+transform = Transform3D(1.0673, 0, 0.2661, 0, 1.1, 0, -0.2661, 0, 1.0673, 3, 1.065, 0.1)
 
-[node name="Mancha2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.88, 1)
-material_override = ExtResource("7_faixa")
-mesh = SubResource("BoxMesh_12")
+[node name="Mancha2" parent="." instance=ExtResource("7_mancha")]
+transform = Transform3D(0.36, 0, 0, 0, 0, -0.36, 0, 0.36, 0, 3, 0.84, 0.985)
 
 [node name="Luz" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -232,4 +222,4 @@ omni_range = 7
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
-shape = SubResource("BoxShape3D_13")
+shape = SubResource("BoxShape3D_11")

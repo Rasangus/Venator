@@ -81,6 +81,16 @@ class Scene:
         return self.node(name, "MeshInstance3D", parent, transform=xf(pos, r),
                          material_override=self.res("Material", f"res://art/materials/{mat}.tres"), mesh=m, **props)
 
+    def model(self, name, piece, pos=(0, 0, 0), r=(0, 0, 0), scale=1, parent="."):
+        """Peça modelada de art/props/ (art/characters/fonte/cenario.py). Várias peças: uma por lugar do mapa."""
+        if not isinstance(piece, str):
+            parent = self.node(name, "Node3D", parent, transform=xf(pos, r), script=self.res("Script", "res://scripts/variant.gd"))
+            for p in piece:
+                self.model(p.capitalize(), p, scale=scale, parent=parent)
+            return
+        m = self.res("PackedScene", f"res://art/props/{piece}.glb")
+        self.put(f'[node name="{self.unique(parent, name)}" parent="{parent}" instance={m}]', {"transform": xf(pos, r, scale)})
+
     def solid(self, size, pos, r=(0, 0, 0), parent="."):
         s = self.subres("BoxShape3D", f"size = Vector3({', '.join(f(v) for v in size)})")
         self.node("Collision", "CollisionShape3D", parent, transform=xf(pos, r), shape=s)
@@ -102,7 +112,7 @@ WARM = "1, 0.85, 0.55"
 # Inimigos por letra, para os grupos.
 FOES = {"g": "ghoul", "c": "ghoul_cacador", "v": "ghoul_gargula", "s": "ghoul_sombrio", "M": "ghoul_mega",
         "d": "ghoul_domestico", "m": "ghoul_mordomo", "k": "ghoul_cozinheiro", "a": "ghoul_criada", "b": "ghoul_besteiro",
-        "lobisomem": "lobisomem", "vampiro": "vampiro"}
+        "lobisomem": "lobisomem", "linden": "linden", "vampiro": "vampiro"}
 
 
 def group(s, name, wake, spots, feeding=True, foe="g", sight=True, **extra):
@@ -578,7 +588,7 @@ def furnish(s):
     s.inst("Fogueira", "props/fogueira", (12, 0, -57))
     s.inst("Machado", "props/machado_no_cepo", (-36.3, 0, -118.5), 20)
     s.inst("Bacamarte", "props/bacamarte_na_barraca", (48.5, 0, -78.5), 0)
-    s.inst("FogueiraAlfandega", "props/fogueira", (73, 0, -66.5))
+    s.inst("FogueiraAlfandega", "props/fogueira", (75, 0, -62.5))
     s.inst("Chave", "props/corpo_chave", (87, 0, -106), -50)
     for x, z, a in ((-33, -15.5, 30), (-63.4, -103.5, 60), (89, -45, 200), (-6, -104, 40)):
         s.inst("Maleta", "props/maleta", (x, 0, z), a)
@@ -590,6 +600,10 @@ def furnish(s):
     s.inst("AguaBenta", "props/agua_benta", (-0.8, 0, -108.5))
     s.inst("FogoGrego", "props/fogo_grego", (-44.5, 0, -71))
     s.inst("FogoGregoFardos", "props/fogo_grego", (84, 0, -43.2), 180)
+
+    s.inst("FogueiraHospital", "props/fogueira", (15.6, 0, -110))
+    s.inst("Nevoa", "props/nevoa", (15.5, 0, -112))
+    s.inst("Nevoa2", "props/nevoa", (18.5, 0, -112))
 
     s.node("Encontros", "Node3D")
 
@@ -603,8 +617,8 @@ def furnish(s):
     group(s, "Viela", 7, ((32, -76, 90),))
     group(s, "Mercado", 9, ((45.5, -69, 90), (50, -71.5, 0), (43, -74.8, 120, "v")))
     group(s, "Emboscada", 8, ((39, -84.5, 200), (56, -84, 180), (38, -71, -90, "c")), ambush="true")
-    group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -104, 180)))
-    group(s, "Hospital", 10, ((17, -124, 180), (13, -122.5, 160), (21.5, -126, 200), (8, -127.5, 180, "M")), feeding=False)
+    group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -97.5, 180)))
+    group(s, "Linden", 0, ((17, -123.5, 180),), feeding=False, foe="linden", sight=False, boss="true", ambush="true")
 
     # Pátio dos livreiros.
     group(s, "Livreiros", 8, ((-25, -18, 200), (-22, -27.5, 60, "c")))

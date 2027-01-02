@@ -33,6 +33,9 @@ var relax := 0.0
 ## Postura parada pronta, no lugar do ciclo "idle" do modelo.
 var stance: MotionClip
 
+## Ritmo dos clipes. Não muda os passos.
+var pace := 1.0
+
 var _pose := {}
 var _from := {}
 var _clip: Array = []
@@ -119,7 +122,11 @@ static func mirrored(clip: Array) -> Array:
 		var pose := {}
 		for joint: String in key[2]:
 			var other := joint
-			if joint.ends_with("_l"):
+			if joint == "sword" and key[2].has("sword_l"):
+				other = "sword_l"
+			elif joint == "sword_l":
+				other = "sword"
+			elif joint.ends_with("_l"):
 				other = joint.trim_suffix("_l") + "_r"
 			elif joint.ends_with("_r"):
 				other = joint.trim_suffix("_r") + "_l"
@@ -147,7 +154,7 @@ func stop() -> void:
 
 ## Avança a animação. `motion` é a velocidade no referencial do corpo (x = direita, z = trás).
 func advance(delta: float, motion: Vector3) -> void:
-	_time += delta
+	_time += delta * pace
 	_speed = lerpf(_speed, Vector2(motion.x, motion.z).length(), 1.0 - exp(-8.0 * delta))
 	var push := ((motion - _last_motion) / maxf(delta, 0.001)).limit_length(20.0) * 0.011
 	_last_motion = motion
@@ -538,13 +545,18 @@ func _swing_coat(prefix: String, delta: float) -> void:
 func _place_props() -> void:
 	if sword == null:
 		return
-	var right := hand_transform("r")
-	var grip := _basis("sword")
-	sword.transform = Transform3D(right.basis * grip, right.origin)
+	_hold_weapon(sword, "sword", "r")
+
+
+## Prende uma arma à mão `side`, com o giro da junta `joint`.
+func _hold_weapon(weapon: Node3D, joint: String, side: String) -> void:
+	var palm := hand_transform(side)
+	var grip := _basis(joint)
+	weapon.transform = Transform3D(palm.basis * grip, palm.origin)
 	# O pulso acompanha metade do giro da lâmina; o resto é folga da empunhadura.
 	var wrist := (grip * Basis(Vector3.RIGHT, PI / 2)).get_rotation_quaternion()
-	var down: Basis = _arm_down["r"]
-	_set_turn("RightHand", down.inverse() * Basis(Quaternion.IDENTITY.slerp(wrist, 0.5)) * down)
+	var down: Basis = _arm_down[side]
+	_set_turn(SIDES[side] + "Hand", down.inverse() * Basis(Quaternion.IDENTITY.slerp(wrist, 0.5)) * down)
 
 
 ## Ponto da palma e giro do antebraço, neste nó. `side` é "l" ou "r".
