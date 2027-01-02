@@ -29,7 +29,8 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 | 01/01/2027 | Modelo 3D, esqueleto e movimentos de Stefan na forma humana | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
-| 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca e de Jonathan | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca, de Jonathan e de Van Der Linden (com as bestas) | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 02/01/2027 | Modelos 3D dos mortos cobertos, camas, armaduras de enfeite, enforcados, estátuas e sacas (`art/props/`) | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
 | 02/01/2027 | Modelos, ícones, efeitos e sons da água benta e da luz da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 
 ## IA
@@ -61,7 +62,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Stefan, gerada por Ramon em janeiro de 2027 |
 | 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |
 | 02/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Jonathan, gerada por Ramon em janeiro de 2027 |
-| 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca e de Jonathan (este a partir dessa imagem) |
+| 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca, de Jonathan (este a partir dessa imagem) e de Van Der Linden; mortos cobertos, camas, armaduras de enfeite, enforcados, estátuas e sacas do cenário |
 | 02/01/2027 | Claude (Claude Code) | Matriarca, a chefe da ponte: comportamento, golpes, arena, sons, cena de entrada e testes |
 | 02/01/2027 | Claude (Claude Code) | Água benta, luz contínua da cruz e ajustes do fogo grego e da cura: código, modelos, efeitos, sons, textos e testes (ideias de Ramon) |
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas da Matriarca, da floresta e de Jonathan, escritas nota a nota em código |

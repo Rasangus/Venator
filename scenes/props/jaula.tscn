@@ -2,7 +2,7 @@
 
 [ext_resource type="Material" path="res://art/materials/ferro.tres" id="1_ferro"]
 [ext_resource type="Material" path="res://art/materials/aco.tres" id="2_aco"]
-[ext_resource type="Material" path="res://art/materials/tapete.tres" id="3_tapete"]
+[ext_resource type="PackedScene" path="res://art/props/mancha.glb" id="3_mancha"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(1.9, 0.14, 1.9)
@@ -10,10 +10,7 @@ size = Vector3(1.9, 0.14, 1.9)
 [sub_resource type="BoxMesh" id="BoxMesh_2"]
 size = Vector3(0.07, 2.2, 0.07)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(1.1, 0.02, 0.9)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
 size = Vector3(1.9, 2.3, 1.9)
 
 [node name="Jaula" type="StaticBody3D"]
@@ -128,11 +125,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.2, 0.9)
 material_override = ExtResource("2_aco")
 mesh = SubResource("BoxMesh_2")
 
-[node name="Mancha" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, 0, 0.17, 0.1)
-material_override = ExtResource("3_tapete")
-mesh = SubResource("BoxMesh_3")
+[node name="Mancha" parent="." instance=ExtResource("3_mancha")]
+transform = Transform3D(0.9613, 0, 0.2756, 0, 1, 0, -0.2756, 0, 0.9613, 0, 0.15, 0.1)
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
-shape = SubResource("BoxShape3D_4")
+shape = SubResource("BoxShape3D_3")

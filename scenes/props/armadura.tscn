@@ -1,46 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://art/materials/pedra_fuligem.tres" id="1_pedra_fuligem"]
-[ext_resource type="Material" path="res://art/materials/aco.tres" id="2_aco"]
-[ext_resource type="Material" path="res://art/materials/ferro.tres" id="3_ferro"]
-[ext_resource type="Material" path="res://art/materials/cartola.tres" id="4_cartola"]
-[ext_resource type="Material" path="res://art/materials/madeira.tres" id="5_madeira"]
+[ext_resource type="Script" path="res://scripts/variant.gd" id="2_variant"]
+[ext_resource type="PackedScene" path="res://art/props/armadura_espada.glb" id="3_armadura_espada"]
+[ext_resource type="PackedScene" path="res://art/props/armadura_alabarda.glb" id="4_armadura_alabarda"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(0.9, 0.2, 0.9)
 
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(0.24, 0.85, 0.28)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(0.3, 0.28, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(0.18, 0.7, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5"]
-size = Vector3(0.6, 0.25, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6"]
-size = Vector3(0.62, 0.68, 0.42)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7"]
-size = Vector3(0.32, 0.38, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8"]
-size = Vector3(0.26, 0.05, 0.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_9"]
-size = Vector3(0.06, 2.7, 0.06)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
-top_radius = 0
-bottom_radius = 0.12
-height = 0.5
-radial_segments = 4
-rings = 0
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
 size = Vector3(1, 2.2, 0.9)
 
 [node name="Armadura" type="StaticBody3D"]
@@ -50,66 +18,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 material_override = ExtResource("1_pedra_fuligem")
 mesh = SubResource("BoxMesh_1")
 
-[node name="Perna" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.62, 0)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_2")
+[node name="Arnes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+script = ExtResource("2_variant")
 
-[node name="Ombro" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 1.78, 0)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_3")
+[node name="Armadura_espada" parent="Arnes" instance=ExtResource("3_armadura_espada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Braco" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.459, 1.35, 0.04)
-material_override = ExtResource("3_ferro")
-mesh = SubResource("BoxMesh_4")
-
-[node name="Perna2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.62, 0)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_2")
-
-[node name="Ombro2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 1.78, 0)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_3")
-
-[node name="Braco2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.459, 1.35, 0.04)
-material_override = ExtResource("3_ferro")
-mesh = SubResource("BoxMesh_4")
-
-[node name="Saiote" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-material_override = ExtResource("3_ferro")
-mesh = SubResource("BoxMesh_5")
-
-[node name="Peito" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_6")
-
-[node name="Elmo" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.02)
-material_override = ExtResource("2_aco")
-mesh = SubResource("BoxMesh_7")
-
-[node name="Viseira" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.13, 0.2)
-material_override = ExtResource("4_cartola")
-mesh = SubResource("BoxMesh_8")
-
-[node name="Haste" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 1.4, 0.2)
-material_override = ExtResource("5_madeira")
-mesh = SubResource("BoxMesh_9")
-
-[node name="Lamina" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 2.95, 0.2)
-material_override = ExtResource("2_aco")
-mesh = SubResource("CylinderMesh_10")
+[node name="Armadura_alabarda" parent="Arnes" instance=ExtResource("4_armadura_alabarda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-shape = SubResource("BoxShape3D_11")
+shape = SubResource("BoxShape3D_2")
