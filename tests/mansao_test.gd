@@ -35,6 +35,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	seed(5)
 	Progress.save_path = "user://teste_mansao.save"
 	change_scene_to_file(Progress.MANSION)

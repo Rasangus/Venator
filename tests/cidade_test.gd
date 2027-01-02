@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	Progress.save_path = "user://teste_cidade.save"
 	seed(5)
 	main = load("res://scenes/cidade.tscn").instantiate()

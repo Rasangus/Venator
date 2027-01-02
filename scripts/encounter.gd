@@ -29,6 +29,9 @@ var defeated := false
 const GIVE_UP_DISTANCE := 24.0
 const GIVE_UP_TIME := 3.0
 
+## Além disto, quem dorme nem é processado: as fases têm dezenas de ghouls.
+const SLEEP_DISTANCE := 34.0
+
 var _homes := {}
 ## Corpos no chão; só somem quando Matteo descansa ou renasce.
 var _remains: Array[Ghoul] = []
@@ -85,6 +88,10 @@ func _physics_process(delta: float) -> void:
 			_watch_distance(delta)
 		return
 	for ghoul in ghouls:
+		var far := ghoul.flat_to(player.global_position).length() > SLEEP_DISTANCE
+		ghoul.process_mode = PROCESS_MODE_DISABLED if far else PROCESS_MODE_INHERIT
+		if far:
+			continue
 		var hurt := ghoul.health < ghoul.max_health
 		var near := not ambush and ghoul.flat_to(player.global_position).length() < wake_distance \
 				and not (needs_sight and ghoul.wall_between(player.global_position))
@@ -114,6 +121,7 @@ func wake() -> void:
 	awake = true
 	ambush = false
 	for ghoul in ghouls:
+		ghoul.process_mode = PROCESS_MODE_INHERIT
 		ghoul.wake()
 	Sfx.play(ghouls[0], ghouls[0].wake_sound)
 	woken.emit()

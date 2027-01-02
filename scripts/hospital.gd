@@ -27,7 +27,7 @@ func _ready() -> void:
 	$Revolver.used.connect(_on_revolver)
 	$Chave.used.connect(_on_key.bind("capela"))
 	$ChaveDiretor.used.connect(_on_key.bind("diretor"))
-	$Frasco.used.connect(_on_vial)
+	$Frasco.used.connect(gain_vial.bind($Frasco))
 	_court_gate.used.connect(_on_court_gate)
 	for shortcut: Barrier in [$Passagens/Atalho, $Passagens/AtalhoDiretor, $Passagens/AtalhoLavanderia]:
 		shortcut.used.connect(_on_shortcut.bind(shortcut))
@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 func _on_revolver() -> void:
 	player.guns_found.append("revolver")
 	player.equip_gun("revolver")
-	Sfx.play(player, "item")
+	await show_item("revolver", $Revolver)
 	notice("Revólver", "Seis tiros antes de recarregar", "revolver")
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT]], 15.0)
 	_ambush.wake()
@@ -59,21 +59,17 @@ func _on_revolver() -> void:
 
 func _on_key(from: String) -> void:
 	keys[from] = true
-	Sfx.play(player, "item")
+	(_chapel if from == "capela" else _office).wake()
+	if from == "capela":
+		await show_item("chave_patio", $Chave)
+	else:
+		await show_item("chave_diretor", $ChaveDiretor)
 	var title := "Chave do pátio" if from == "capela" else "Chave do diretor"
 	if keys.size() == 2:
 		_court_gate.label = "Abrir com as chaves"
 		notice(title, "As duas trancas do pátio já podem ser abertas", "chave")
 	else:
 		notice(title, "O portão do pátio tem outra tranca", "chave")
-	(_chapel if from == "capela" else _office).wake()
-
-
-func _on_vial() -> void:
-	player.max_heals += 1
-	player.heals += 1
-	Sfx.play(player, "cura_efeito")
-	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 func _on_court_gate() -> void:
@@ -103,7 +99,7 @@ func _on_boss_defeated() -> void:
 	Music.play(music, 5.0)
 	if player.armor < 2:
 		player.armor = 2
-		Sfx.play(player, "cura_efeito")
+		await show_item("chapeu")
 		notice("Chapéu e bandana", "Matteo sofre 40% menos dano", "chapeu", 5.0)
 	notice("O portão da mansão se abriu")
 

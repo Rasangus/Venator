@@ -134,14 +134,14 @@ func _on_first_ghouls(encounter: Encounter) -> void:
 	_taught[encounter] = true
 	if player.armor == 0 and _taught.has(_first) and _taught.has(_carriage):
 		player.armor = 1
-		Sfx.play(player, "cura_efeito")
+		await show_item("sobretudo")
 		notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
 
 
 func _on_flintlock() -> void:
 	player.guns_found.append("flintlock")
 	player.equip_gun("flintlock")
-	Sfx.play(player, "item")
+	await show_item("flintlock", $Flintlock)
 	notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
 	_teach("shoot", [["F", "atirar na direção do cursor", _doing(Player.State.SHOOT)]], 40.0)
 
@@ -149,8 +149,8 @@ func _on_flintlock() -> void:
 func _on_key() -> void:
 	has_key = true
 	_island_gate.label = "Abrir com a chave"
-	Sfx.play(player, "item")
 	$Ilha/Encontros/Emboscada.wake()
+	await show_item("chave_barqueiro", $Chave)
 	notice("Chave do barqueiro", "Abre o portão ao lado do moinho", "chave")
 
 

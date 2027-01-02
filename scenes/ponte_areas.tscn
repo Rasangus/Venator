@@ -40,8 +40,8 @@ metadata/label = ""
 metadata/zone = false
 
 [node name="Rua_moinho" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, -57)
-metadata/rect = Rect2(-46, -60, 8, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, -51)
+metadata/rect = Rect2(-46, -54, 8, 6)
 metadata/label = ""
 metadata/zone = false
 
@@ -52,8 +52,8 @@ metadata/label = "Moinho"
 metadata/zone = false
 
 [node name="Portao_ilha" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -73)
-metadata/rect = Rect2(-56, -76, 5, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.5, 0, -73)
+metadata/rect = Rect2(-52, -76, 5, 6)
 metadata/label = ""
 metadata/zone = false
 

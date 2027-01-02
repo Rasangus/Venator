@@ -2,7 +2,7 @@ extends SceneTree
 ## Robô que joga uma fase inteira: acha o caminho, luta com todos os grupos, usa portões e itens na ordem, vence o chefe e sai.
 ## Mede a duração e acusa onde ele fica preso. Não morre: a vida volta a cada golpe, e o dano levado é somado.
 ## godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=ponte|cidade|hospital|mansao
-## --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal.
+## --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
 
 const PHASES := {
 	"ponte": [Progress.BRIDGE, ["Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
@@ -25,8 +25,10 @@ var clock := {"andar": 0.0, "grupos": 0.0, "chefe": 0.0}
 var damage := 0.0
 var hits := 0
 var kills := 0
+var samples := 0
 var skip_optional := false
 var points := 0
+var boss_only := false
 var _spent := 0
 var _bosses: Array[Encounter] = []
 
@@ -43,7 +45,9 @@ func _run() -> void:
 		elif arg.begins_with("--pontos="):
 			points = int(arg.trim_prefix("--pontos="))
 		skip_optional = skip_optional or arg == "--direto"
+		boss_only = boss_only or arg == "--chefe"
 	seed(7)
+	ItemScene.enabled = false
 	Progress.save_path = "user://teste_partida_%s.save" % phase
 	Progress.clear()
 	change_scene_to_file(PHASES[phase][0])
@@ -58,31 +62,38 @@ func _run() -> void:
 		if encounter.boss:
 			_bosses.append(encounter)
 		else:
-			encounter.cleared.connect(func() -> void: kills += encounter.get_child_count())
+			encounter.cleared.connect(func() -> void: kills += encounter.find_children("*", "Marker3D", false, false).size())
 	physics_frame.connect(_heal)
 	_build_grid()
 	var started := Progress.played
-	for goal: String in PHASES[phase][1]:
+	for goal: String in [] if boss_only else PHASES[phase][1]:
 		if goal == "*":
 			if not skip_optional:
 				await _clear_rest()
 		elif goal.begins_with("!"):
 			await _fight(stage.get_node("Encontros/" + goal.trim_prefix("!")))
+			await _wait(200)
+			_build_grid()
 		else:
 			await _use(goal)
-	if phase == "ponte" and not skip_optional:
+	if phase == "ponte" and not boss_only and not skip_optional:
 		await _clear_rest()
 	for boss in _bosses:
+		if boss_only:
+			player.global_position = boss.get_child(0).global_position + Vector3(0, 0.1, 8)
 		await _go(boss.get_child(0).global_position + Vector3(0, 0, 6.5))
 		await _fight(boss)
 		await _wait(150)
+	if boss_only:
+		print("       chefe: %.0f s, %d golpes levados, %.1f barras de vida" % [clock["chefe"], hits, damage])
+		quit()
+		return
 	if PHASES[phase][2] != Vector3.ZERO:
 		await _wait(150)
 		_build_grid()
 		await _go(PHASES[phase][2])
 	await _wait(30)
-	_check(stage.finished, "%s chega ao fim" % phase)
-	var samples: int = player.samples + _spent * Player.SKILL_COST if is_instance_valid(player) else -1
+	_check(not is_instance_valid(stage) or stage.finished, "%s chega ao fim" % phase)
 	print("       %s: %.0f s (andar %.0f, grupos %.0f, chefe %.0f); %d vencidos; %d golpes levados, %.1f barras de vida; amostras na fase: %d, pontos no fim: %d" % [
 		phase, Progress.played - started, clock["andar"], clock["grupos"], clock["chefe"], kills, hits, damage, samples, points + _spent])
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
@@ -201,7 +212,7 @@ func _path_to(at: Vector3) -> PackedVector2Array:
 func _go(to: Vector3, reach := 0.6) -> bool:
 	var stuck := 0.0
 	var best := INF
-	while not stage.finished:
+	while is_instance_valid(stage) and not stage.finished:
 		for encounter in stage.encounters:
 			if encounter.awake:
 				await _fight(encounter)
@@ -281,6 +292,7 @@ func _fight(encounter: Encounter) -> void:
 func _heal() -> void:
 	if not is_instance_valid(player) or player.state == Player.State.DEAD:
 		return
+	samples = player.samples + _spent * Player.SKILL_COST
 	if player.health < player.max_health:
 		hits += 1
 		damage += 1.0 - player.health / player.max_health

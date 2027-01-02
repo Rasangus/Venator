@@ -22,7 +22,7 @@ func _ready() -> void:
 	$Machado.used.connect(_on_axe)
 	$Bacamarte.used.connect(_on_blunderbuss)
 	$Chave.used.connect(_on_key)
-	$Frasco.used.connect(_on_vial)
+	$Frasco.used.connect(gain_vial.bind($Frasco))
 	$EntradaHospital.used.connect(_finish)
 	_planks.used.connect(_on_planks)
 	_hospital_gate.used.connect(_on_hospital_gate)
@@ -41,8 +41,8 @@ func start() -> void:
 func _on_axe() -> void:
 	player.melee_found.append("machado")
 	player.equip_melee("machado")
-	Sfx.play(player, "item")
 	_planks.label = "Quebrar as tábuas"
+	await show_item("machado", $Machado)
 	notice("Machado", "Lento, desequilibra mais e quebra tábuas", "machado")
 	hint([["Roda", "trocar de arma branca", func() -> bool: return player.weapon.id != "machado"]], 25.0)
 
@@ -50,7 +50,7 @@ func _on_axe() -> void:
 func _on_blunderbuss() -> void:
 	player.guns_found.append("bacamarte")
 	player.equip_gun("bacamarte")
-	Sfx.play(player, "item")
+	await show_item("bacamarte", $Bacamarte)
 	notice("Bacamarte", "Devastador de perto, fraco de longe", "bacamarte")
 	_ambush.wake()
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT],
@@ -60,16 +60,9 @@ func _on_blunderbuss() -> void:
 func _on_key() -> void:
 	has_key = true
 	_hospital_gate.label = "Abrir com a chave"
-	Sfx.play(player, "item")
+	await show_item("chave_hospital", $Chave)
 	notice("Chave do hospital", "Abre o portão ao norte da praça", "chave")
 	_warehouse.wake()
-
-
-func _on_vial() -> void:
-	player.max_heals += 1
-	player.heals += 1
-	Sfx.play(player, "cura_efeito")
-	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 func _on_planks() -> void:

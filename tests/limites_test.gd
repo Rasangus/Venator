@@ -18,6 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	var only := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--fase="):

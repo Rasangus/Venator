@@ -46,3 +46,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |
 | 01/01/2027 | Claude (Claude Code) | Mapa da fase: desenho, código, textos e testes |
 | 01/01/2027 | Claude (Claude Code) | Fogo grego e cruz: código, modelos, animações, efeitos, sons, textos e testes (ideia de Ramon) |
+| 01/01/2027 | Claude (Claude Code) | Cenas curtas ao obter itens: poses, câmera, frases em português e inglês, código e testes |

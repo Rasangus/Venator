@@ -933,7 +933,7 @@ shape = SubResource("FlancoForma")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -63)
 
 [node name="FechoIlha" parent="." instance=ExtResource("32_grade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.5, 0, -73)
 
 [node name="Passagens" type="Node3D" parent="."]
 
@@ -946,7 +946,7 @@ label = "Abrir o portão"
 radius = 2.8
 
 [node name="PortaoIlha" type="Node3D" parent="Passagens" node_paths=PackedStringArray("blocker")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.5, 0, -73)
 script = ExtResource("33_barrier")
 blocker = NodePath("../../FechoIlha")
 label = "Examinar o portão"
