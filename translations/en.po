@@ -234,8 +234,11 @@ msgstr "Hunter's Outfit"
 msgid "Melhorias"
 msgstr "Upgrades"
 
-msgid "Cada ponto custa %d amostras"
-msgstr "Each point costs %d samples"
+msgid "O próximo ponto custa %d amostras"
+msgstr "The next point costs %d samples"
+
+msgid "Nível %d"
+msgstr "Level %d"
 
 msgid "melhorar"
 msgstr "upgrade"
@@ -267,8 +270,17 @@ msgstr "Melee damage"
 msgid "Stun corpo a corpo"
 msgstr "Melee stun"
 
-msgid "Dano de tiro"
-msgstr "Gun damage"
+msgid "Dano à distância"
+msgstr "Ranged damage"
+
+msgid "Velocidade de ataque"
+msgstr "Attack speed"
+
+msgid "Mente"
+msgstr "Mind"
+
+msgid "Cura"
+msgstr "Healing"
 
 msgid "Stun de tiro"
 msgstr "Gun stun"

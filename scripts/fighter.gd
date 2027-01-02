@@ -12,6 +12,8 @@ const HIT_FLASH := Color("d8dcd2")
 var health := 0.0
 ## Raio do corpo além do comum. Golpes, tiros e explosões o descontam da distância.
 var girth := 0.0
+## Multiplica o dano que causa a Matteo.
+var might := 1.0
 var state_time := 0.0
 var _freeze := 0.0
 var _knockback := Vector3.ZERO

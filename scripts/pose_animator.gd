@@ -33,6 +33,9 @@ var relax := 0.0
 ## Postura parada pronta, no lugar do ciclo "idle" do modelo.
 var stance: MotionClip
 
+## Ritmo dos clipes. Não muda os passos.
+var pace := 1.0
+
 var _pose := {}
 var _from := {}
 var _clip: Array = []
@@ -151,7 +154,7 @@ func stop() -> void:
 
 ## Avança a animação. `motion` é a velocidade no referencial do corpo (x = direita, z = trás).
 func advance(delta: float, motion: Vector3) -> void:
-	_time += delta
+	_time += delta * pace
 	_speed = lerpf(_speed, Vector2(motion.x, motion.z).length(), 1.0 - exp(-8.0 * delta))
 	var push := ((motion - _last_motion) / maxf(delta, 0.001)).limit_length(20.0) * 0.011
 	_last_motion = motion

@@ -81,6 +81,16 @@ class Scene:
         return self.node(name, "MeshInstance3D", parent, transform=xf(pos, r),
                          material_override=self.res("Material", f"res://art/materials/{mat}.tres"), mesh=m, **props)
 
+    def model(self, name, piece, pos=(0, 0, 0), r=(0, 0, 0), scale=1, parent="."):
+        """Peça modelada de art/props/ (art/characters/fonte/cenario.py). Várias peças: uma por lugar do mapa."""
+        if not isinstance(piece, str):
+            parent = self.node(name, "Node3D", parent, transform=xf(pos, r), script=self.res("Script", "res://scripts/variant.gd"))
+            for p in piece:
+                self.model(p.capitalize(), p, scale=scale, parent=parent)
+            return
+        m = self.res("PackedScene", f"res://art/props/{piece}.glb")
+        self.put(f'[node name="{self.unique(parent, name)}" parent="{parent}" instance={m}]', {"transform": xf(pos, r, scale)})
+
     def solid(self, size, pos, r=(0, 0, 0), parent="."):
         s = self.subres("BoxShape3D", f"size = Vector3({', '.join(f(v) for v in size)})")
         self.node("Collision", "CollisionShape3D", parent, transform=xf(pos, r), shape=s)

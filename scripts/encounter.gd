@@ -125,6 +125,9 @@ func wake() -> void:
 	ambush = false
 	for ghoul in ghouls:
 		ghoul.process_mode = PROCESS_MODE_INHERIT
+		if ghoul is Boss:
+			# Só agora: Matteo pode ter gasto pontos na fogueira depois de o chefe nascer.
+			ghoul.match_level(player.level())
 		ghoul.wake()
 	Sfx.play(ghouls[0], ghouls[0].wake_sound)
 	woken.emit()

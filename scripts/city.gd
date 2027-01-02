@@ -87,7 +87,7 @@ func _on_planks() -> void:
 	_planks.enabled = false
 	player.equip_melee("machado")
 	player.strike(player.flat_to(_planks.global_position))
-	await get_tree().create_timer(player.weapon.attacks[player.weapon.heavy].hit[0], false, true).timeout
+	await get_tree().create_timer(player.weapon.attacks[player.weapon.heavy].hit[0] / player.attack_pace(), false, true).timeout
 	_planks.clear()
 	player.camera_rig.shake(0.6)
 
