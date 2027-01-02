@@ -489,6 +489,17 @@ func _die() -> void:
 	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 10, 1.4, Vector3.UP, 0.07, 1.0)
 
 
+## Cai de vez, sem estaca e sem render amostra: quem o invocou morreu.
+func perish() -> void:
+	if is_gone():
+		return
+	samples = 0
+	health = 0.0
+	if state != State.DOWN:
+		_fall()
+	_die()
+
+
 # --- Fogo ---
 
 ## Queima por `time` segundos. Pegar fogo de novo só renova o tempo.
