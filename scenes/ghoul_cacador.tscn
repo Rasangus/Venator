@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hunter_ghoul.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_cacador.tscn" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.42
+height = 1.0
+
+[node name="GhoulCacador" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 95.0
+run_speed = 7.6
+circle_speed = 3.8
+circle_distance = 5.0
+attack_pause = Vector2(0.35, 1)
+stun_limit = 34.0
+max_posture = 90.0
+rise_health = 55.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("corpo")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Corpo" parent="Model" instance=ExtResource("3")]

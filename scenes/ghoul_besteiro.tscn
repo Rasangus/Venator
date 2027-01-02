@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crossbow_ghoul.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_besteiro.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art/characters/besta.glb" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.4
+height = 1.75
+
+[node name="GhoulBesteiro" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 170.0
+run_speed = 4.4
+circle_speed = 2.2
+circle_distance = 7.5
+attack_pause = Vector2(0.5, 1.1)
+stun_limit = 55.0
+max_posture = 140.0
+rise_health = 75.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("corpo")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Corpo" parent="Model" instance=ExtResource("3")]
+
+[node name="Sword" type="Node3D" parent="Model"]
+
+[node name="Arma" parent="Model/Sword" instance=ExtResource("4")]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)

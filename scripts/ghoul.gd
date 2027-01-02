@@ -22,6 +22,8 @@ enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROA
 @export var run_speed := 5.8
 @export var circle_speed := 2.3
 @export var circle_distance := 3.4
+## Com que rapidez se vira para Matteo fora dos golpes.
+@export var turn_rate := 9.0
 ## Pausa entre ataques, sorteada neste intervalo.
 @export var attack_pause := Vector2(0.25, 0.8)
 ## Quantos podem atacar ao mesmo tempo.
@@ -145,6 +147,11 @@ func is_warning() -> bool:
 	return state == State.ATTACK and not _attack.parryable and state_time < _attack.hits[0][0]
 
 
+## Invisível não pode ser travado nem puxa a mira.
+func is_seen() -> bool:
+	return true
+
+
 func is_gone() -> bool:
 	return state == State.DYING
 
@@ -190,7 +197,7 @@ func _process_chase(delta: float) -> void:
 	var offset := flat_to(target.global_position)
 	var distance := offset.length()
 	var toward := offset.normalized()
-	turn_to(toward, 9.0, delta)
+	turn_to(toward, turn_rate, delta)
 
 	var may_attack := _wait <= 0.0 and _attackers() < max_attackers and not target.state == Player.State.STAKE
 	if may_attack and not wall_between(target.global_position):
@@ -239,7 +246,7 @@ func _process_attack(delta: float) -> void:
 		if state_time >= span[0] and state_time < span[1]:
 			speed = span[2]
 	# Não empurra o alvo nem passa do ponto.
-	if attack_name != "leap" and toward.length() < 1.1:
+	if attack_name != "leap" and not _attack.get("through", false) and toward.length() < 1.1:
 		speed = 0.0
 	_move_body(facing() * speed, 120.0, delta)
 	# Pisca em vermelho enquanto arma um golpe que não pode ser aparado.
@@ -253,7 +260,7 @@ func _process_attack(delta: float) -> void:
 		if i != _hit_index:
 			_hit_index = i
 			_hit_done = false
-			Sfx.play(self, "corte_leve", -4.0)
+			_on_swing(i)
 		if not _hit_done and reaches(target, _attack.reach, _attack.arc):
 			match target.take_hit(self, _attack):
 				HitResult.HIT:
@@ -264,6 +271,11 @@ func _process_attack(delta: float) -> void:
 					return
 	if state_time >= _attack.total:
 		_rest()
+
+
+## O golpe saiu. Variações acrescentam aqui projéteis e impactos no chão.
+func _on_swing(_index: int) -> void:
+	Sfx.play(self, "corte_leve", -4.0)
 
 
 func _rest() -> void:
