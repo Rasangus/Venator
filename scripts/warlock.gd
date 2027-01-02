@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		lift = move_toward(lift, _wanted_lift(), delta * (7.5 if state != State.CHASE else 3.0))
 	model.lift = lift
 	_aura.position = Vector3(0, lift + 1.4, 0) + facing() * 0.8
-	_aura.light_energy = move_toward(_aura.light_energy, 0.0 if is_gone() or state == State.DYING else 5.0 if enraged else 3.0, 3.0 * delta)
+	_aura.light_energy = move_toward(_aura.light_energy, 0.0 if is_gone() or state == State.DYING else 3.6 if enraged else 2.4, 3.0 * delta)
 	super(delta)
 	var from_center := flat_to(arena_center)
 	if arena_radius > 0.0 and from_center.length() > arena_radius:

@@ -73,7 +73,7 @@ def props():
             cyl(s, "Espinho", .01, .07, .5, 4, "mata_raiz", (x + rnd.uniform(-.2, .2), h * .5, (i - 1) * .32 + .3), (70, rnd.uniform(-40, 40), 0), parent=part)
         cyl(s, "Travessa", .12, .2, 4.4, 6, "mata_raiz", (0, .9 + i * .8, (i - 1) * .3), (0, 0, 82 + i * 9), parent=part)
     s.solid((4.4, 4, 1.1), (0, 2, 0))
-    s.nodes[-1] = s.nodes[-1].replace('name="Collision"', 'name="Collision"')
+    s.nodes[-1] = s.nodes[-1]
     s.save("props/raizes")
 
     s = Scene("PedraSolta", "StaticBody3D")
