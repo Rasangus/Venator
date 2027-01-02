@@ -83,7 +83,8 @@ func _run() -> void:
 			await _use(goal)
 	if phase == "ponte" and not boss_only and not skip_optional:
 		await _clear_rest()
-	for boss in _bosses:
+	# Na cidade, o caminho até a porta já passa pelo chefe, e a porta troca a fase.
+	for boss in _bosses if phase != "cidade" or boss_only else []:
 		var den: Vector3 = boss.get_child(0).global_position
 		if phase == "ponte":
 			den.x = 0.0 # a Matriarca fica do lado de fora da ponte
