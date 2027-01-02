@@ -18,6 +18,9 @@ static var save_path := "user://progresso.save"
 static var played := 0.0
 static var deaths := 0
 
+## Cenas da história já vistas nesta partida; cada uma só toca uma vez.
+static var seen_scenes := {}
+
 static var _kept := {}
 static var _saved := {}
 
@@ -39,6 +42,7 @@ static func keep(player: Player) -> void:
 
 static func clear() -> void:
 	_kept = {}
+	seen_scenes = {}
 	played = 0.0
 	deaths = 0
 

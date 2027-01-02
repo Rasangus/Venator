@@ -84,6 +84,10 @@ func _find_texts() -> Dictionary:
 			found[text] = "Gun.TABLE"
 	for scene: Dictionary in ItemScene.SCENES.values():
 		found[scene.line] = "ItemScene.SCENES"
+	for shots: Array in StoryScene.SCENES.values():
+		for shot: Dictionary in shots:
+			if shot.has("line"):
+				found[shot.line] = "StoryScene.SCENES"
 	for text: String in Progress.PHASES.values():
 		found[text] = "Progress.PHASES"
 	return found

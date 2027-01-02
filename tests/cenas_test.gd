@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Progress.save_path = "user://teste_cenas.save"
+	Progress.seen_scenes["abertura"] = true
 	main = load("res://scenes/%s.tscn" % phase).instantiate()
 	root.add_child(main)
 	await physics_frame

@@ -71,6 +71,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
 - Texto na tela: `enter_zone()` mostra o nome grande e é só para zona nova; `notice()` é o aviso pequeno de itens e acontecimentos, com ícones em `Hud.ICONS`.
 - Cenas de itens: `await show_item("machado", $Machado)`, em `Stage`, para o jogo e mostra Matteo pegando o item (sem o segundo argumento, vestindo). Chame depois de mudar o estado do jogador e antes de `notice`. Cada id é uma linha em `SCENES`, em `scripts/item_scene.gd`, com a pose e a frase. E, Espaço, clique, Enter ou Esc pulam. O teste que pega itens sem querer as cenas põe `ItemScene.enabled = false`.
+- Cenas da história: `show_scene("lobisomem", chefe)`, em `Stage`, toca uma lista de planos de `SCENES`, em `scripts/story_scene.gd` (câmera, pose, som e frase de cada plano). Cada uma toca uma vez por partida, guardada em `Progress.seen_scenes`: depois de morrer, a luta começa direto. `Cutscene.enabled = false` desliga estas e as de itens. Ao mudar de câmera, confira com `tests/historia_test.gd -- --cena=lobisomem --shots=pasta`.
 - Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
 
@@ -105,6 +106,7 @@ godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte
+godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd

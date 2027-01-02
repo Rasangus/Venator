@@ -80,7 +80,8 @@ func _on_boss_woken() -> void:
 	Music.play("lobisomem", 1.0)
 	if hud:
 		hud.boss = _boss.ghouls[0]
-		hud.boss_name = "Lobisomem"
+		hud.boss_name = "Stefan, tenente da guarda"
+	show_scene("lobisomem", _boss.ghouls[0])
 
 
 func _on_boss_defeated() -> void:

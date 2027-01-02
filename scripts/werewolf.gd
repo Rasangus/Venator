@@ -52,6 +52,7 @@ func _start_rage() -> void:
 	super()
 	Sfx.play(self, wake_sound)
 	_roar()
+	raging.emit()
 
 
 ## Vazio = continuar se aproximando.
