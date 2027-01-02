@@ -158,7 +158,7 @@ def matriarca():
     """Ghoul colossal sem olhos, de quatro braços, que se ergue do rio ao lado da ponte.
     É modelada em tamanho de gente grande e ampliada no fim: origem na linha do parapeito, na altura do piso."""
     SKIN, SKIN_L, SKIN_D, BLOOD, BLOOD_L = "756f74", base.SKIN, "57505c", "551a20", base.BLOOD
-    DARK, TOOTH, HAIR, CLOTH, CLOTH_D = "120c12", "d3c2a0", "1c1a20", "4a4038", "2b2628"
+    DARK, TOOTH, CLOTH, CLOTH_D = "120c12", "d3c2a0", "4a4038", "2b2628"
     j = {"hips": (0, .12, .95), "spine": (0, .14, 1.55), "chest": (0, .12, 2.15), "neck": (0, -.06, 3.3), "head": (0, -.3, 3.62), "top": (0, -.35, 4.5),
          "clav": (.2, .02, 3.02), "shoulder": (.74, .06, 3.05), "elbow": (2.1, .12, 3.05), "wrist": (3.5, .02, 3.05), "knuckle": (3.95, .02, 3.05), "tip": (4.5, .02, 3.0),
          "hip": (.3, .12, .9), "knee": (.33, .06, .2), "ankle": (.35, .14, -.5), "ball": (.35, -.1, -.57), "toe": (.35, -.3, -.57)}
@@ -208,16 +208,10 @@ def matriarca():
     m.tube([((0, -.02, 3.15), .24, .24, "Chest", SKIN), ((0, -.12, 3.36), .17, .18, "Neck", SKIN_D), ((0, -.24, 3.58), .16, .18, mix("Neck", "Head", .5), SKIN), ((0, -.3, 3.72), .2, .22, "Head", SKIN)], n=8)
     # cabeça sem olhos: testa lisa que desce até a boca, rasgada até as orelhas
     face = lambda a: SKIN_L if front(a) < 75 else SKIN
-    m.tube([((0, -.3, 3.9), .28, .3, "Head", DARK), ((0, -.33, 3.93), .33, .4, "Head", BLOOD), ((0, -.34, 4.03), .345, .41, "Head", face), ((0, -.33, 4.2), .345, .4, "Head", face),
-            ((0, -.28, 4.42), .31, .35, "Head", SKIN_L), ((0, -.22, 4.58), .19, .22, "Head", SKIN)], n=10)
-    m.tube([((0, -.14, 3.66), .2, .17, "Head", SKIN_D), ((0, -.12, 3.95), .25, .2, "Head", SKIN_D)], n=8)
-    for s in (1, -1):
-        # onde haveria olhos, só a pele repuxada e costurada
-        m.box((s * .145, -.69, 4.2), (.15, .05, .05), "Head", SKIN_D, rot=(0, s * 14, s * 18))
-        for i in range(3):
-            m.box((s * (.1 + i * .045), -.716 + i * .013, 4.2 + i * .011), (.014, .03, .1), "Head", DARK, rot=(0, s * 14, 0))
-        m.box((s * .3, -.42, 4.02), (.08, .2, .09), "Head", SKIN_L, rot=(0, 0, s * 12))
-        m.box((s * .035, -.745, 4.07), (.03, .03, .06), "Head", DARK)
+    m.tube([((0, -.3, 3.9), .28, .3, "Head", DARK), ((0, -.33, 3.93), .32, .385, "Head", BLOOD), ((0, -.335, 3.99), .34, .41, "Head", face), ((0, -.33, 4.12), .36, .435, "Head", face),
+            ((0, -.31, 4.26), .355, .43, "Head", face), ((0, -.285, 4.38), .32, .39, "Head", SKIN_L), ((0, -.26, 4.48), .25, .31, "Head", SKIN_L), ((0, -.24, 4.55), .15, .19, "Head", SKIN_L), ((0, -.23, 4.58), .05, .07, "Head", SKIN_L)], n=12)
+    m.tube([((0, -.12, 3.62), .2, .18, "Head", SKIN_D), ((0, -.1, 3.82), .27, .22, "Head", SKIN), ((0, -.12, 4.05), .31, .26, "Head", SKIN)], n=10)
+    # nada de olhos nem de narinas: a pele é lisa da testa à boca
     for i in range(11):
         a = math.radians(-100 + i * 20)
         x, y = math.sin(a) * .29, -.33 - math.cos(a) * .36
@@ -228,16 +222,6 @@ def matriarca():
     # mandíbula
     m.tube([((0, -.3, 3.6), .15, .2, "Jaw", SKIN_D), ((0, -.33, 3.67), .24, .32, "Jaw", SKIN), ((0, -.33, 3.78), .29, .355, "Jaw", BLOOD), ((0, -.31, 3.74), .2, .25, "Jaw", FLESH_L)], n=10)
     rod(m, [((0, -.25, 3.76), .09), ((0, -.5, 3.8), .08), ((0, -.72, 3.74), .035)], "Jaw", BLOOD_L, n=5)
-    # cabelo ralo e comprido
-    for i, a in enumerate((70, 95, 120, 145, 168, 192, 215, 240, 265, 290)):
-        t = math.radians(a)
-        x, y = math.sin(t), -math.cos(t)
-        g = []
-        for r, (z, k) in enumerate(((4.5, .24), (4.15, .4), (3.7, .44), (3.2, .5), (2.75 - .25 * (i % 3), .56))):
-            bone = "Head" if r < 2 else mix("Head", "Chest", .35) if r == 2 else mix("Head", "Chest", .8)
-            half = .085 if r < 4 else .02
-            g.append([((x * k + y * half, -.24 + y * k + .1 * max(0, r - 1) - x * half, z), bone), ((x * k - y * half, -.24 + y * k + .1 * max(0, r - 1) + x * half, z), bone)])
-        m.sheet(g, HAIR if i % 2 else "2b2628", HAIR, .03, center=(0, -.24))
     # mortalha rasgada, atravessada no peito
     for r0, tone in ((0, CLOTH), (1, CLOTH_D)):
         g = []
@@ -252,7 +236,7 @@ def matriarca():
         m.sheet(g[:2 + r0], tone, CLOTH_D, .03, center=(0, .1))
     # bubões
     for c, r, b in (((.34, -.42, 1.62), .15, "Spine"), ((.2, -.52, 1.42), .1, "Hips"), ((-.42, -.3, 1.5), .13, "Hips"), ((-.3, -.36, 2.0), .09, "Spine"), ((.5, .12, 2.9), .15, "Chest"), ((.42, .3, 2.7), .12, "Chest"),
-                    ((-.46, .28, 2.98), .17, "Chest"), ((-.28, .42, 2.6), .11, "Chest"), ((.22, -.14, 3.25), .1, "Chest"), ((-.27, -.2, 4.38), .1, "Head"), ((-.18, -.12, 4.5), .08, "Head"),
+                    ((-.46, .28, 2.98), .17, "Chest"), ((-.28, .42, 2.6), .11, "Chest"), ((.22, -.14, 3.25), .1, "Chest"), ((-.29, -.14, 4.36), .1, "Head"), ((-.2, -.06, 4.47), .08, "Head"),
                     ((.62, -.3, .55), .12, "Hips"), ((-.66, -.2, .7), .1, "Hips"), ((-.3, -.62, .4), .13, "Hips"), ((.3, -.66, .75), .09, "Hips"), ((.75, .3, .2), .12, "Hips"), ((-.7, .5, .35), .1, "Hips")):
         ball(m, c, r, b, PUS)
         ball(m, (c[0], c[1] - r * .25, c[2] + r * .45), r * .62, b, PUS_D if r < .11 else "c9b866", n=5)
