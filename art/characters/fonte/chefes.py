@@ -118,7 +118,7 @@ def espada():
 
 # ---------- Matriarca ----------
 
-FLESH, FLESH_D, FLESH_L, PUS, PUS_D = "4a2529", "2a161d", "74403d", "a8a04e", "6f6a3a"
+FLESH, FLESH_D, FLESH_L, PUS, PUS_D = "3a1420", "200d17", "551a26", "a8a04e", "6f6a3a"
 
 
 def rod(m, points, w, color, n=5):
@@ -173,7 +173,7 @@ def matriarca():
         v = m.verts[i]
         k = 1 + .085 * math.sin(i * 12.9898) if v.z > .05 else 1
         m.verts[i] = type(v)((v.x * k, v.y * k, v.z + (.085 * math.sin(i * 78.233) if .05 < v.z < 1 else 0)))
-    shirts = ["3c4658", "5a4636", "4a4038", "6b5f52", "39404a", "50332f"]
+    shirts = ["2c3444", "33272a", "262a36", "464350", "2a2f3a", "3a2026"]
     for i in range(11):
         a = math.tau * i / 11 + .25
         r, z = ((1.32, .24), (1.0, .66), (1.2, .46))[i % 3]
