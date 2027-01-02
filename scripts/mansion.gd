@@ -99,6 +99,9 @@ func _on_boss_woken() -> void:
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Lorde Dietrich"
+	var vampire: Boss = _boss.ghouls[0]
+	vampire.raging.connect(show_scene.bind("vampiro_furia", vampire))
+	show_scene("vampiro", vampire)
 
 
 func _on_boss_defeated() -> void:
@@ -135,5 +138,6 @@ func _finish() -> void:
 	finished = true
 	busy = true
 	player.controls_enabled = false
+	await show_scene("final")
 	await _fade(1.0)
 	Progress.finish()

@@ -57,6 +57,7 @@ func _start_rage() -> void:
 	_burst_done = false
 	_enter(State.ROAR, "transform")
 	Sfx.play(self, "vampiro_sopro")
+	raging.emit()
 
 
 func _process_roar(delta: float) -> void:

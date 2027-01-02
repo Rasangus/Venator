@@ -226,6 +226,29 @@ func _on_shortcut(shortcut: Barrier) -> void:
 		_refuse("Não abre deste lado")
 
 
+# --- Cenas ---
+
+## Toca uma cena de StoryScene.SCENES, com o jogo parado, e volta quando ela acaba ou é pulada.
+## Cada uma só toca uma vez por partida: na segunda tentativa, o chefe já vem lutando.
+func show_scene(id: String, boss: Boss = null) -> void:
+	if not Cutscene.enabled or Progress.seen_scenes.has(id) or player.state == Player.State.DEAD:
+		return
+	Progress.seen_scenes[id] = true
+	var was_busy := busy
+	busy = true
+	var scene := StoryScene.new()
+	scene.id = id
+	scene.player = player
+	scene.hud = hud
+	scene.boss = boss
+	add_child(scene)
+	_wind.process_mode = Node.PROCESS_MODE_ALWAYS
+	scene.play()
+	await scene.finished
+	_wind.process_mode = Node.PROCESS_MODE_INHERIT
+	busy = was_busy
+
+
 # --- Itens ---
 
 ## Para o jogo e mostra Matteo pegando ou vestindo um item (ver ItemScene.SCENES); volta quando a cena

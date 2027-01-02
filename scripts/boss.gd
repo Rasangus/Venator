@@ -19,6 +19,10 @@ extends Ghoul
 ## Explosões atordoam um chefe por no máximo isto, e só uma vez a cada `DAZE_REST` segundos.
 const DAZE_LIMIT := 1.2
 const DAZE_REST := 15.0
+
+## Começou a segunda fase.
+signal raging
+
 const DUST := Color("52627a")
 
 var enraged := false
@@ -44,6 +48,12 @@ func _start_rage() -> void:
 	enraged = true
 	run_speed = rage_speed
 	attack_pause = rage_pause
+
+
+## Depois da cena de entrada ou da segunda fase: pronto para lutar, com um respiro para Matteo.
+func start_fighting() -> void:
+	_wait = 0.7
+	_enter(State.CHASE)
 
 
 # --- Escolha dos golpes ---

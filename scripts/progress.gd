@@ -21,6 +21,9 @@ static var deaths := 0
 ## O que já foi visto de cada fase (ver StageMap.memory), pela cena dela.
 static var maps := {}
 
+## Cenas da história já vistas nesta partida; cada uma só toca uma vez.
+static var seen_scenes := {}
+
 static var _kept := {}
 static var _saved := {}
 ## Fase em que o jogo salvo desta partida recomeça; vazio enquanto ela não tem um.
@@ -48,6 +51,7 @@ static func clear() -> void:
 	_kept = {}
 	maps = {}
 	_phase = ""
+	seen_scenes = {}
 	played = 0.0
 	deaths = 0
 

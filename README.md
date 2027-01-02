@@ -79,6 +79,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Áreas: `docs/areas-novas.md` descreve as áreas acrescentadas às quatro fases. Cada fase tem um nó `Areas`, com um filho por cômodo ou rua (`rect`, `label`, `zone`); o mapa da fase e o nome grande da primeira visita saem dele. `tools/gerar_ilha.py` monta a ilha Kampa e as áreas da ponte; `tools/pecas_fases.py`, as peças novas.
 - Inimigos por fase: letras em `FOES`, em `tools/gerar_cidade.py`. `foe_strength`, na cena da fase, multiplica a vida e a postura dos ghouls comuns.
 - `limits/global_shader_variables/buffer_size`, em `project.godot`, precisa crescer com o número de paredes que se abrem: se faltar, as últimas somem da tela.
+- Cenas da história: `show_scene("lobisomem", chefe)`, em `Stage`, toca uma lista de planos de `SCENES`, em `scripts/story_scene.gd` (câmera, pose, som e frase de cada plano). Cada uma toca uma vez por partida, guardada em `Progress.seen_scenes`: depois de morrer, a luta começa direto. `Cutscene.enabled = false` desliga estas e as de itens. Ao mudar de câmera, confira com `tests/historia_test.gd -- --cena=lobisomem --shots=pasta`.
 - Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
 
@@ -123,6 +124,7 @@ godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=cidade  # um robô joga a fase inteira e mede a duração
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte
+godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd

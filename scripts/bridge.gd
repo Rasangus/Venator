@@ -39,6 +39,8 @@ func _ready() -> void:
 
 
 func start() -> void:
+	Music.play(music)
+	await show_scene("abertura")
 	super()
 	_teach("move", [
 		["WASD", "andar", func() -> bool: return player.velocity.length() > 2.0],

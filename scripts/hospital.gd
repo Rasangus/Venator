@@ -93,6 +93,7 @@ func _on_boss_woken() -> void:
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Stefan, tenente da guarda"
+	show_scene("lobisomem", _boss.ghouls[0])
 
 
 func _on_boss_defeated() -> void:

@@ -1,9 +1,7 @@
 class_name ItemScene
-extends Node3D
+extends Cutscene
 ## Cena curta de quando Matteo obtém um item importante: ele o pega e o examina, com o jogo parado.
 ## Quem a toca é Stage.show_item. Um item novo é uma linha em SCENES.
-
-signal finished
 
 ## `pose` é como ele segura o item (ver POSES). `line` é a frase de baixo, em português, com tradução
 ## em translations/en.po; precisa caber em uma linha.
@@ -17,7 +15,7 @@ const SCENES := {
 	"mosquete": {"pose": "long_gun", "line": "Longo, pesado e certeiro. Coisa de exército."},
 	"claymore": {"pose": "long_blade", "line": "A estátua a guardou por séculos. Agora pesa em outras mãos."},
 	"chapeu": {"pose": "hat", "line": "A fera caiu. Falta o dono dela."},
-	"chave_hospital": {"pose": "hold", "line": "Do hospital. Ninguém voltou para trancar a porta."},
+	"chave_hospital": {"pose": "hold", "line": "A chave do hospital de Matteo, na mão de um morto."},
 	"chave_patio": {"pose": "hold", "line": "Do pátio. É de lá que vêm os uivos."},
 	"chave_barqueiro": {"pose": "hold", "line": "O barqueiro não vai mais precisar dela."},
 	"chave_diretor": {"pose": "hold", "line": "A chave reserva. Continua na mesa de Matteo."},
@@ -33,18 +31,8 @@ const TAKE_TIME := 1.25
 const SHOW_TIME := 2.9
 ## Quando a mão chega ao item, no primeiro plano.
 const GRAB := 0.72
-const FADE := 0.16
-## Antes disto, o E que pegou o item não pula a cena.
-const SKIP_AFTER := 0.3
-const SKIP_ACTIONS := ["stake", "dodge", "attack", "ui_accept", "ui_cancel"]
 ## Distância entre Matteo e o item ao pegá-lo.
 const ARM := 0.8
-## Quanto a câmera enxerga para o lado dela, a partir de Matteo: o que estiver além é cortado, e
-## uma parede no meio encurta a vista.
-const CLEAR_MOST := 9.0
-const CLEAR_LEAST := 0.9
-## Ângulos tentados para cada plano, em graus a partir do ideal.
-const SWINGS := [0.0, 25.0, -25.0, 50.0, -50.0, 80.0, -80.0, 115.0, -115.0, 150.0, -150.0, 180.0]
 ## Itens acima desta altura são pegos em pé.
 const LOW := 0.6
 
@@ -143,66 +131,31 @@ const CLIPS := {
 	],
 }
 
-## Desligada nos testes que não são sobre ela.
-static var enabled := true
-
-var player: Player
-var hud: Hud
 var id := ""
 ## Modelo do item no cenário; vazio nas armaduras.
 var source: Node3D
 ## 0 até o primeiro plano, 1 no segundo.
 var shot := -1
-var time := 0.0
 
 var _data := {}
 var _pose := {}
-var _rig: CameraRig
-var _rig_before := Transform3D.IDENTITY
-var _near_before := 1.0
 var _yaw_before := 0.0
-var _gun_before := false
 var _source_at := Transform3D.IDENTITY
 ## Item pequeno na mão.
 var _held: Node3D
-var _light := OmniLight3D.new()
-var _spot := Node3D.new()
-var _bars: Bars
-var _axes := Basis.IDENTITY
-var _focus := Vector3.ZERO
-var _texel := 0.01
-var _clear := CLEAR_MOST
-var _closing := false
-var _hidden: Array[Ghoul] = []
 
 
 ## Para o jogo e começa. Chamar com Matteo livre (Player.State.MOVE) e no chão.
 func play() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	_data = SCENES[id]
 	_pose = POSES[_data.pose]
-	_rig = player.camera_rig
-	_rig_before = _rig.global_transform
-	_near_before = _rig.camera.near
-	add_child(_spot)
 	if source:
 		_source_at = source.global_transform
 		_step_closer()
 	_yaw_before = player.model.rotation.y
-	_light.light_color = Color(1, 0.85, 0.6)
-	_light.omni_range = 2.6
-	_light.light_energy = 0.0
-	add_child(_light)
-	player.velocity = Vector3.ZERO
-	player.model.process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().paused = true
-	if hud:
-		hud.hide()
-		_bars = Bars.new()
-		_bars.hud = hud
+	_begin([player])
+	if _bars:
 		_bars.line = _data.line
-		_bars.process_mode = Node.PROCESS_MODE_ALWAYS
-		hud.get_parent().add_child(_bars)
 	_start_take()
 
 
@@ -213,16 +166,12 @@ func _worn() -> bool:
 func _physics_process(delta: float) -> void:
 	if _closing:
 		return
-	time += delta
-	player.model.clear_flash(delta)
-	player.model.advance(delta, Vector3.ZERO)
+	_advance(delta)
 	if _held:
 		_hold_item()
-	if time > SKIP_AFTER or shot > 0:
-		for action: String in SKIP_ACTIONS:
-			if Input.is_action_just_pressed(action):
-				_close()
-				return
+	if _skipped():
+		_close()
+		return
 	if shot == 0:
 		if source and source.visible and time >= GRAB:
 			_grab()
@@ -261,19 +210,19 @@ func _start_take() -> void:
 	var yaw := atan2(-toward.x, -toward.z) + deg_to_rad(115.0)
 	if cos(yaw + deg_to_rad(130.0) - iso) > cos(yaw - iso):
 		yaw += deg_to_rad(130.0)
-	yaw = _open_yaw(yaw)
+	yaw = _open_yaw(player.global_position, yaw, WIDE)
 	var low := source != null and _center(source).y - player.global_position.y < LOW
 	_hide_hands()
 	if _worn():
-		yaw = _open_yaw(iso)
+		yaw = _open_yaw(player.global_position, iso, WIDE)
 		player.face(Vector3.BACK.rotated(Vector3.UP, yaw + deg_to_rad(-50.0)))
 		player.model.play(CLIPS[_data.pose + "_on"])
 		player.model.body.set_armor(player.armor - 1)
-		_frame(yaw, 4.0, 0.0135, 1.1)
+		_frame(player.global_position, yaw, 4.0, 0.0135, 1.1)
 	else:
 		var clip: Array = CLIPS["kneel" if low else "reach"]
 		player.model.play(clip if _data.pose.ends_with("blade") else PoseAnimator.mirrored(clip))
-		_frame(yaw, -14.0, 0.0145, 0.8 if low else 1.1)
+		_frame(player.global_position, yaw, -14.0, 0.0145, 0.8 if low else 1.1)
 		_focus += toward * 0.5
 	Sfx.play(_sound_spot(player.global_position), "esquiva" if _worn() else "aparar_gesto", -8.0)
 
@@ -284,7 +233,7 @@ func _start_show() -> void:
 	time = 0.0
 	if source and source.visible:
 		_grab()
-	var yaw := _open_yaw(_rig_before.basis.get_euler().y)
+	var yaw := _open_yaw(player.global_position, _rig_before.basis.get_euler().y, CLOSE)
 	player.face(Vector3.BACK.rotated(Vector3.UP, yaw + deg_to_rad(_pose.turn)))
 	player.model.play(CLIPS[_data.pose.trim_prefix("long_")])
 	if _worn():
@@ -293,7 +242,7 @@ func _start_show() -> void:
 		"blade", "long_blade": player._melee_mount.show()
 		"gun", "long_gun": player._gun_mount.show()
 		"hold": _make_held()
-	_frame(yaw, _pose.pitch, _pose.texel, _pose.height)
+	_frame(player.global_position, yaw, _pose.pitch, _pose.texel, _pose.height)
 	_light.global_position = player.global_position + _axes.z * 1.1 + _axes.x * 0.5 + Vector3.UP * 1.9
 	Sfx.play(_sound_spot(player.global_position), "cura_efeito" if _worn() else "item")
 
@@ -305,91 +254,17 @@ func _grab() -> void:
 	Sfx.play(_sound_spot(at), "troca_arma")
 
 
-func _close() -> void:
-	_closing = true
+## Devolve tudo ao jogo.
+func _restore() -> void:
 	if source:
 		source.hide()
 		source.global_transform = _source_at
 	if _held:
 		_held.queue_free()
 		_held = null
-	_light.hide()
-	for ghoul in _hidden:
-		ghoul.show()
-	var model := player.model
-	model.stop()
-	model.rotation.y = _yaw_before
-	model.process_mode = Node.PROCESS_MODE_INHERIT
+	player.model.rotation.y = _yaw_before
 	if _worn():
-		model.body.set_armor(player.armor)
-	player._update_hands()
-	player.reset_physics_interpolation()
-	_rig.global_transform = _rig_before
-	_rig.camera.near = _near_before
-	_rig.set_view_height(_rig.get_viewport().size.y)
-	_rig.snap_to_target()
-	if _bars:
-		_bars.queue_free()
-		hud.show()
-	# A tecla que pulou a cena não pode virar golpe ou esquiva.
-	for i in 2:
-		await get_tree().physics_frame
-	get_tree().paused = false
-	finished.emit()
-	# O fim dos sons ainda toca.
-	await get_tree().create_timer(2.0).timeout
-	queue_free()
-
-
-# --- Câmera ---
-
-## O ângulo mais perto do ideal sem parede entre a câmera e Matteo; guarda em _clear até onde há vista.
-func _open_yaw(ideal: float) -> float:
-	var best := ideal
-	var best_score := -INF
-	for swing: float in SWINGS:
-		var yaw := ideal + deg_to_rad(swing)
-		var view := Vector3.BACK.rotated(Vector3.UP, yaw)
-		var open := CLEAR_MOST
-		for aside: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			open = minf(open, _free_path(view, view.cross(Vector3.UP) * aside * (2.4 if shot == 0 else 1.6)))
-		var score := minf(open, 4.0) - absf(swing) / 40.0
-		if score > best_score:
-			best_score = score
-			best = yaw
-			_clear = clampf(open - 0.15, CLEAR_LEAST, CLEAR_MOST)
-	return best
-
-
-func _free_path(view: Vector3, aside: Vector3) -> float:
-	# Raios paralelos, como os da câmera. Do outro lado de uma parede não há o que tampar.
-	var from := player.global_position + Vector3.UP * 1.3 + aside
-	var query := PhysicsRayQueryParameters3D.create(from, from + view * CLEAR_MOST, Fighter.WALLS)
-	var found := player.get_world_3d().direct_space_state.intersect_ray(query)
-	return absf((found.position - from).dot(view)) if found else CLEAR_MOST
-
-
-func _frame(yaw: float, pitch: float, texel: float, height: float) -> void:
-	_axes = Basis.from_euler(Vector3(deg_to_rad(pitch), yaw, 0))
-	_texel = texel
-	_focus = player.global_position + Vector3.UP * height
-	_place(_focus)
-	# Inimigo entre a câmera e Matteo sai de quadro.
-	for ghoul: Ghoul in _hidden:
-		ghoul.show()
-	_hidden.clear()
-	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
-		if ghoul.visible and player.flat_to(ghoul.global_position).dot(_axes.z) > -0.2:
-			ghoul.hide()
-			_hidden.append(ghoul)
-
-
-func _place(focus: Vector3) -> void:
-	var at := CameraRig.to_pixels(focus, _axes, _texel).round() * _texel
-	_rig.global_transform = Transform3D(_axes, _axes.x * at.x + _axes.y * at.y + _axes.z * focus.dot(_axes.z))
-	_rig.camera.size = _rig.get_viewport().size.y * _texel
-	_rig.camera.near = _rig.distance - _clear
-	get_tree().call_group(&"pixel_snapped", &"snap_to_pixels", _axes, _texel)
+		player.model.body.set_armor(player.armor)
 
 
 # --- Item ---
@@ -446,49 +321,3 @@ func _bounds(item: Node3D, in_parent := true) -> AABB:
 		var part: AABB = base * mesh.global_transform * mesh.get_aabb()
 		box = box.merge(part) if box.size else part
 	return box
-
-
-## Os sons precisam de um vizinho que não pare com o jogo.
-func _sound_spot(at: Vector3) -> Node3D:
-	_spot.global_position = at
-	return _spot
-
-
-## Faixas pretas, a frase e como pular.
-class Bars:
-	extends Control
-
-	const HEIGHT := 24.0
-
-	var hud: Hud
-	var line := ""
-	## Escurecimento do corte e presença da frase, de 0 a 1.
-	var shade := 1.0
-	var shown := 0.0
-
-	func _ready() -> void:
-		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _process(_delta: float) -> void:
-		scale = hud.scale
-		size = hud.size
-		queue_redraw()
-
-	func _draw() -> void:
-		draw_rect(Rect2(0, 0, size.x, HEIGHT), Hud.INK)
-		draw_rect(Rect2(0, size.y - HEIGHT, size.x, HEIGHT), Hud.INK)
-		var words := tr(line)
-		var width := hud.text_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TEXT_SIZE).x
-		_write(Vector2((size.x - width) / 2, size.y - 9), words, Color(Hud.TEXT, ceilf(shown * 5.0) / 5.0))
-		var skip := tr("pular")
-		width = hud.text_font.get_string_size(skip, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TEXT_SIZE).x
-		var key := Rect2(floorf(size.x - width - 24), 7, 11, 11)
-		draw_rect(key, Color(Hud.MUTED, 0.6))
-		_write(key.position + Vector2(3, 9), "E", Hud.INK)
-		_write(key.position + Vector2(15, 9), skip, Hud.MUTED)
-		if shade > 0.0:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(Hud.INK, ceilf(shade * 5.0) / 5.0))
-
-	func _write(at: Vector2, words: String, color: Color) -> void:
-		draw_string(hud.text_font, at.floor(), words, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TEXT_SIZE, color)

@@ -1,0 +1,217 @@
+class_name StoryScene
+extends Cutscene
+## Cenas da história, feitas com os personagens e o cenário da fase. Quem as toca é Stage.show_scene.
+## Nenhuma usa um ponto fixo do mapa: partem de onde Matteo e o chefe estão.
+
+## Cada cena é uma lista de planos. Em cada plano:
+## who = quem aparece, "matteo" ou "chefe"; both = o outro também; time = duração;
+## line = a frase, em português, com tradução em translations/en.po;
+## yaw = de onde a câmera olha, em graus a partir da frente dele (180 = pelas costas); pitch = inclinação;
+## texel = metros por pixel; height = altura do foco, em metros; drift = quanto a câmera desliza;
+## clip = movimento, de CLIPS ou dos golpes do chefe; walk = anda para a frente, em m/s;
+## sounds = [[segundo, som, volume]]; shake = [segundo, força]; cue = [segundo, método desta classe].
+const SCENES := {
+	"abertura": [
+		{"who": "matteo", "time": 4.6, "line": "Depois que o sino toca, ninguém atravessa a ponte.", "yaw": 155.0, "pitch": -24.0, "texel": 0.027,
+			"height": 1.3, "drift": 0.4, "walk": 1.3},
+		{"who": "matteo", "time": 3.4, "line": "Sou Matteo D'leroy, da Ordem de São Miguel.", "yaw": -50.0, "pitch": -4.0, "texel": 0.0105, "height": 1.4,
+			"drift": 0.12, "clip": "look_up"},
+		{"who": "matteo", "time": 3.4, "line": "Nós caçamos vampiros. Lorde Dietrich é o próximo.", "yaw": 50.0, "pitch": -6.0, "texel": 0.0135, "height": 1.35,
+			"drift": -0.14, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
+	],
+	"lobisomem": [
+		{"who": "chefe", "time": 2.4, "yaw": 140.0, "pitch": -12.0, "texel": 0.017, "height": 0.9, "drift": 0.25, "clip": "broken",
+			"sounds": [[0.3, "lobisomem_rosnado", 0.0]]},
+		{"who": "matteo", "time": 2.6, "line": "Este é o meu hospital. Saia.", "yaw": 30.0, "pitch": -4.0, "texel": 0.0105, "height": 1.4, "drift": 0.1, "clip": "look_up"},
+		{"who": "chefe", "time": 3.0, "yaw": 22.0, "pitch": 6.0, "texel": 0.016, "height": 1.5, "drift": 0.1, "clip": "howl",
+			"sounds": [[0.5, "lobisomem_uivo", 3.0]], "shake": [0.8, 1.0]},
+	],
+	"vampiro": [
+		{"who": "matteo", "both": true, "time": 2.4, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4},
+		{"who": "chefe", "time": 3.4, "line": "Doutor D'leroy. A Ordem ainda manda padres?", "yaw": -18.0, "pitch": -2.0, "texel": 0.012, "height": 1.4, "drift": 0.12, "clip": "bow"},
+		{"who": "matteo", "time": 3.4, "line": "Lorde Dietrich. São Miguel não precisa de convite.", "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
+			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
+		{"who": "chefe", "time": 1.5, "yaw": -25.0, "pitch": 4.0, "texel": 0.0155, "height": 1.3, "drift": 0.1, "clip": "ready",
+			"sounds": [[0.15, "vampiro_sopro", 0.0]]},
+	],
+	"vampiro_furia": [
+		{"who": "chefe", "time": 2.6, "line": "Chega de modos.", "yaw": 30.0, "pitch": -10.0, "texel": 0.011, "height": 1.05, "drift": 0.1, "clip": "broken",
+			"sounds": [[0.2, "vampiro_sopro", 0.0]]},
+		{"who": "chefe", "time": 2.9, "yaw": 0.0, "pitch": 4.0, "texel": 0.021, "height": 1.7, "drift": 0.0, "clip": "transform",
+			"sounds": [[1.45, "vampiro_grito", 3.0]], "shake": [1.45, 1.0], "cue": [1.45, "_open_wings"]},
+	],
+	"final": [
+		{"who": "matteo", "time": 4.0, "yaw": 165.0, "pitch": -20.0, "texel": 0.028, "height": 1.3, "drift": 0.3, "walk": 1.3},
+		{"who": "matteo", "time": 4.2, "line": "São Miguel, a cidade é sua outra vez.", "yaw": 22.0, "pitch": -4.0, "texel": 0.007, "height": 1.72, "drift": 0.12, "clip": "rest"},
+	],
+}
+
+const CLIPS := {
+	# Cabeça baixa; ergue o rosto devagar.
+	"look_up": [
+		[0.0, "lin", {"torso": Vector3(-8, 0, 0), "head": Vector3(-30, 0, 0), "arm_r": Vector3(6, 0, 10), "elbow_r": Vector3(16, 0, 0),
+			"arm_l": Vector3(6, 0, -10), "elbow_l": Vector3(16, 0, 0), "sword": Vector3(-80, 0, 0)}],
+		[0.5, "lin", {"head": Vector3(-30, 0, 0)}],
+		[1.4, "io", {"torso": Vector3(2, 0, 0), "head": Vector3(4, 8, 0)}],
+		[3.4, "lin", {"head": Vector3(6, 10, 0)}],
+	],
+	# Ergue a arma à frente do corpo e fica em guarda.
+	"draw": [
+		[0.0, "lin", {"torso": Vector3(-6, -14, 0), "head": Vector3(-6, 10, 0), "arm_r": Vector3(4, 0, 10), "elbow_r": Vector3(14, 0, 0),
+			"arm_l": Vector3(8, 0, -10), "elbow_l": Vector3(20, 0, 0), "sword": Vector3(-70, 0, 0)}],
+		[0.4, "lin", {"torso": Vector3(-6, -18, 0)}],
+		[0.9, "out", {"torso": Vector3(-2, 10, 0), "head": Vector3(2, -6, 0), "arm_r": Vector3(40, 4, 0), "elbow_r": Vector3(54, 0, 0), "sword": Vector3(-92, 0, -14)}],
+		[3.4, "lin", {"torso": Vector3(0, 12, 0), "head": Vector3(4, -8, 0), "arm_r": Vector3(42, 4, 0)}],
+	],
+	# Vampiro: mesura com a mão no peito e a capa aberta, sem tirar os olhos de Matteo.
+	"bow": [
+		[0.0, "lin", {"torso": Vector3(4, 0, 0), "head": Vector3(6, 0, 0), "arm_l": Vector3(4, 0, -10), "elbow_l": Vector3(14, 0, 0),
+			"arm_r": Vector3(6, 0, 12), "elbow_r": Vector3(14, 0, 0), "cape": Vector3(0, 0, 0)}],
+		[0.5, "lin", {"torso": Vector3(4, 0, 0)}],
+		[1.4, "io", {"torso": Vector3(-30, 10, 0), "head": Vector3(26, -8, 0), "arm_l": Vector3(44, -34, 0), "elbow_l": Vector3(96, 0, 0),
+			"arm_r": Vector3(-20, 0, 44), "elbow_r": Vector3(20, 0, 0), "cape": Vector3(14, 0, 34)}],
+		[2.2, "lin", {"torso": Vector3(-32, 10, 0)}],
+		[3.1, "io", {"torso": Vector3(4, 0, 0), "head": Vector3(8, 0, 0), "arm_l": Vector3(4, 0, -12), "elbow_l": Vector3(16, 0, 0), "arm_r": Vector3(8, 0, 14), "cape": Vector3(4, 0, 0)}],
+	],
+	# Vampiro: aponta o sabre.
+	"ready": [
+		[0.0, "lin", {"torso": Vector3(0, -30, 0), "head": Vector3(0, 24, 0), "arm_r": Vector3(10, 0, 20), "elbow_r": Vector3(30, 0, 0), "sword": Vector3(-90, 0, 0), "cape": Vector3(0, 0, 0)}],
+		[0.5, "out", {"torso": Vector3(-6, 24, 0), "head": Vector3(6, -20, 0), "arm_r": Vector3(84, 20, 0), "elbow_r": Vector3(6, 0, 0), "sword": Vector3(-170, 0, 0),
+			"arm_l": Vector3(-30, 0, -30), "elbow_l": Vector3(40, 0, 0), "cape": Vector3(36, 0, 20)}],
+		[1.5, "lin", {"torso": Vector3(-6, 26, 0), "cape": Vector3(10, 0, 8)}],
+	],
+	# Baixa a arma, respira e ergue o rosto para o sol.
+	"rest": [
+		[0.0, "lin", {"torso": Vector3(-10, 0, 0), "head": Vector3(-26, 0, 0), "arm_r": Vector3(4, 0, 8), "elbow_r": Vector3(10, 0, 0),
+			"arm_l": Vector3(4, 0, -8), "elbow_l": Vector3(10, 0, 0), "sword": Vector3(-60, 0, 0)}],
+		[1.2, "io", {"torso": Vector3(-14, 0, 0), "head": Vector3(-28, 0, 0)}],
+		[2.6, "io", {"torso": Vector3(6, 0, 0), "head": Vector3(16, 10, 0)}],
+		[4.2, "lin", {"torso": Vector3(4, 0, 0), "head": Vector3(18, 12, 0)}],
+	],
+}
+
+## Cenas que terminam no escuro, porque a fase acaba com elas.
+const ENDS_DARK := ["final"]
+const DARK_FADE := 1.0
+
+var id := ""
+var boss: Boss
+
+var _shots: Array = []
+var _shot := {}
+var _index := -1
+var _played := 0
+var _shaken := false
+var _cued := false
+var _homes := {}
+
+
+func play() -> void:
+	_shots = SCENES[id]
+	# O que ele fazia ao começar a cena fica para trás.
+	player._buffer = ""
+	player._set_lock(null)
+	player._enter(Player.State.MOVE)
+	var actors: Array[Fighter] = [player]
+	if boss:
+		actors.append(boss)
+		boss.face(boss.flat_to(player.global_position))
+		player.face(player.flat_to(boss.global_position))
+		# O grito de quando ele desperta; a cena tem o dela.
+		for sound: Node in boss.get_parent().find_children("*", "AudioStreamPlayer3D", false, false):
+			sound.queue_free()
+	for actor in actors:
+		_homes[actor] = actor.global_position
+	_begin(actors)
+	_next_shot()
+
+
+func _next_shot() -> void:
+	_index += 1
+	if _index >= _shots.size():
+		_close()
+		return
+	_shot = _shots[_index]
+	time = 0.0
+	_played = 0
+	_shaken = false
+	_cued = false
+	var who: Fighter = player if _shot.who == "matteo" else boss
+	for actor in _actors:
+		actor.velocity = Vector3.ZERO
+		actor.global_position = _homes[actor]
+		actor.visible = actor == who or _shot.get("both", false)
+		actor.reset_physics_interpolation()
+	if _shot.has("clip"):
+		who.model.play(CLIPS[_shot.clip] if CLIPS.has(_shot.clip) else boss._clips()[_shot.clip])
+	else:
+		who.model.stop()
+	if _shot.has("walk"):
+		who.velocity = who.facing() * _shot.walk
+	var front := atan2(who.facing().x, who.facing().z)
+	var yaw := _open_yaw(who.global_position, front + deg_to_rad(_shot.yaw), 108.0 * 1.78 * _shot.texel)
+	# O foco vai à frente de quem anda, para ele atravessar o quadro.
+	var center: Vector3 = who.global_position + who.velocity * _shot.time * 0.5
+	if _shot.get("both", false):
+		center = (player.global_position + boss.global_position) * 0.5
+	_frame(center, yaw, _shot.pitch, _shot.texel, _shot.height)
+	_light.global_position = who.global_position + _axes.z * 1.3 + _axes.x * 0.6 + Vector3.UP * 2.0
+	if _bars:
+		_bars.line = _shot.get("line", "")
+
+
+func _physics_process(delta: float) -> void:
+	if _closing:
+		return
+	_advance(delta)
+	for actor in _actors:
+		actor.global_position += actor.velocity * delta
+	if _skipped():
+		_close()
+		return
+	var who: Fighter = player if _shot.who == "matteo" else boss
+	var sounds: Array = _shot.get("sounds", [])
+	while _played < sounds.size() and time >= sounds[_played][0]:
+		Sfx.play(_sound_spot(who.global_position), sounds[_played][1], sounds[_played][2], 0.03)
+		_played += 1
+	if _shot.has("cue") and not _cued and time >= _shot.cue[0]:
+		_cued = true
+		call(_shot.cue[1])
+	if time >= _shot.time:
+		_next_shot()
+
+
+func _process(_delta: float) -> void:
+	if _closing:
+		return
+	var along: float = time / _shot.time
+	var focus: Vector3 = _focus + _axes.x * (along - 0.5) * _shot.drift
+	if _shot.has("shake"):
+		var left: float = maxf(0.0, 1.0 - (time - _shot.shake[0]) / 0.9) if time >= _shot.shake[0] else 0.0
+		var reach: float = left * _shot.shake[1] * 4.0 * _texel
+		focus += _axes.x * randf_range(-reach, reach) + _axes.y * randf_range(-reach, reach)
+	_place(focus)
+	_light.light_energy = 1.2 if _shot.texel < 0.03 else 0.0
+	if _bars:
+		var ending := DARK_FADE if id in ENDS_DARK else FADE
+		var dark := 1.0 - smoothstep(0.0, FADE * 3.0, time) if _index == 0 else 0.0
+		if _index == _shots.size() - 1:
+			dark = maxf(dark, smoothstep(_shot.time - ending, _shot.time, time))
+		_bars.shade = dark
+		_bars.shown = smoothstep(0.25, 0.6, time)
+
+
+## A capa do vampiro se abre e o sabre some.
+func _open_wings() -> void:
+	boss.model.sword.hide()
+	Fx.burst(self, boss.global_position + Vector3.UP * 1.6, Fx.BLOOD, 60, 7.0, Vector3.UP, 0.05, 0.9, 120.0)
+
+
+func _restore() -> void:
+	for actor in _actors:
+		actor.show()
+		actor.global_position = _homes[actor]
+	if boss:
+		boss.start_fighting()
+	if hud and id in ENDS_DARK:
+		hud.fade = 1.0

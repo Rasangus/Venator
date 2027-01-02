@@ -786,8 +786,8 @@ msgstr "The statue kept it for centuries. Now other hands bear the weight."
 msgid "A fera caiu. Falta o dono dela."
 msgstr "The beast has fallen. Its master remains."
 
-msgid "Do hospital. Ninguém voltou para trancar a porta."
-msgstr "The hospital key. No one came back to lock the door."
+msgid "A chave do hospital de Matteo, na mão de um morto."
+msgstr "The key to Matteo's hospital, in a dead man's hand."
 
 msgid "Do pátio. É de lá que vêm os uivos."
 msgstr "The courtyard key. That is where the howling comes from."
@@ -821,3 +821,27 @@ msgstr "Silent and slow. One bolt is enough."
 
 msgid "Longo, pesado e certeiro. Coisa de exército."
 msgstr "Long, heavy and true. A weapon of armies."
+
+msgid "Depois que o sino toca, ninguém atravessa a ponte."
+msgstr "After the bell tolls, no one crosses the bridge."
+
+msgid "Sou Matteo D'leroy, da Ordem de São Miguel."
+msgstr "I am Matteo D'leroy, of the Order of Saint Michael."
+
+msgid "Nós caçamos vampiros. Lorde Dietrich é o próximo."
+msgstr "We hunt vampires. Lord Dietrich is next."
+
+msgid "Este é o meu hospital. Saia."
+msgstr "This is my hospital. Get out."
+
+msgid "Doutor D'leroy. A Ordem ainda manda padres?"
+msgstr "Doctor D'leroy. Does the Order still send priests?"
+
+msgid "Lorde Dietrich. São Miguel não precisa de convite."
+msgstr "Lord Dietrich. Saint Michael needs no invitation."
+
+msgid "Chega de modos."
+msgstr "Enough manners."
+
+msgid "São Miguel, a cidade é sua outra vez."
+msgstr "Saint Michael, the city is yours again."
