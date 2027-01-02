@@ -52,7 +52,7 @@ func start() -> void:
 		["WASD", "andar", func() -> bool: return player.velocity.length() > 2.0],
 		["Shift", "correr", func() -> bool: return player.velocity.length() > 5.0],
 		["Espaço", "esquivar", _doing(Player.State.DODGE)],
-		["F1", "todos os controles", func() -> bool: return true],
+		["Esc", "todos os controles", func() -> bool: return true],
 	])
 
 

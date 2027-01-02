@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not visible and not _was_busy and not _busy():
+	if event.is_action_pressed("ui_cancel") and _can_open():
 		get_viewport().set_input_as_handled()
 		_pause()
 
@@ -41,6 +41,11 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(Hud.INK, 0.8))
 
 
+## Nem por cima do mapa ou de outro menu, que também param o jogo.
+func _can_open() -> bool:
+	return not get_tree().paused and not _was_busy and not _busy()
+
+
 func _busy() -> bool:
 	return main.world is Stage and main.world.busy
 
@@ -49,14 +54,18 @@ func _pause() -> void:
 	get_tree().paused = true
 	main.hud.hide()
 	_list.locked = false
-	_list.open([
+	_list.open(_first_page())
+	show()
+
+
+func _first_page() -> Array[Dictionary]:
+	return [
 		{"label": "Continuar", "action": _resume},
 		{"label": "Opções", "action": _list.open_options},
 		{"label": "Controles", "action": _list.open_controls},
 		{"label": "Menu principal", "action": _to_menu, "note": LOSS},
 		{"label": "Sair do jogo", "action": get_tree().quit, "note": LOSS},
-	] as Array[Dictionary])
-	show()
+	]
 
 
 func _resume() -> void:

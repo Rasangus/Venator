@@ -93,6 +93,8 @@ var _dark := INF
 var _light_wait := 0.0
 var _ashes := false
 var _gone := false
+## Caiu porque quem o invocou morreu: não conta como morto por Matteo.
+var _orphaned := false
 var _detour := 0.0
 var _path := PackedVector3Array()
 var _path_age := INF
@@ -524,6 +526,8 @@ func _die() -> void:
 	remove_from_group("ghouls")
 	if is_instance_valid(target):
 		target.gain_samples(samples)
+	if not _orphaned:
+		Tally.add_kill(self)
 	Sfx.play(self, "cinzas", -6.0)
 	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 10, 1.4, Vector3.UP, 0.07, 1.0)
 
@@ -533,6 +537,7 @@ func perish() -> void:
 	if is_gone():
 		return
 	samples = 0
+	_orphaned = true
 	health = 0.0
 	if state != State.DOWN:
 		_fall()
