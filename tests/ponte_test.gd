@@ -60,7 +60,7 @@ func _run() -> void:
 func _test_path() -> void:
 	_check(player.melee_found == ["sabre"] and player.gun == null and player.armor == 0, "começa só com o sabre, sem sobretudo")
 	var ghouls := get_nodes_in_group("ghouls").size()
-	_check(ghouls == stage.find_children("*", "Marker3D").size() and ghouls > 20, "todos os ghouls da fase (%d)" % ghouls)
+	_check(ghouls == stage.find_children("*", "Marker3D").filter(func(marker: Node) -> bool: return marker.get_parent() is Encounter).size() and ghouls > 20, "todos os ghouls da fase (%d)" % ghouls)
 	_check(not main.hud.hints.is_empty(), "dica de movimento aparece")
 	await _wait(120)
 	_check(not stage.in_combat(), "ghouls dormem até Matteo chegar perto")
@@ -122,7 +122,7 @@ func _test_progress() -> void:
 	await _wait(5)
 	player.health = 30.0
 	player.heals = 0
-	var total := stage.find_children("*", "Marker3D").size()
+	var total := stage.find_children("*", "Marker3D").filter(func(marker: Node) -> bool: return marker.get_parent() is Encounter).size()
 	await _press("stake")
 	await _wait(175)
 	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == total,

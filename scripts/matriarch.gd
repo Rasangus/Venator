@@ -21,10 +21,10 @@ const SCREAM_PEAK := Vector2(1.0, 2.4)
 const SCREAM_RING := 0.35
 ## Quanto os mega ghouls levam para subir do rio e pular a mureta.
 const CLIMB_TIME := 1.15
-const CLOSE := 4.3
-const FAR := 6.0
+## Até onde as mãos alcançam; dali em diante, só a praga e a onda.
+const CLOSE := 4.2
 ## De que altura a praga sai da boca.
-const MOUTH := 3.6
+const MOUTH := 3.8
 
 var brood: Array[Ghoul] = []
 
@@ -55,7 +55,7 @@ func _move_body(_wanted: Vector3, _acceleration: float, _delta: float) -> void:
 
 ## A cabeça, que cai à frente quando a postura quebra.
 func stake_point() -> Vector3:
-	return global_position + facing() * (body_radius + 0.5) if state == State.BROKEN else global_position
+	return global_position + facing() * 2.4 if state == State.BROKEN else global_position
 
 
 # --- Despertar e grito ---
@@ -180,12 +180,9 @@ func _choose(distance: float, _delta: float) -> String:
 	if distance < CLOSE:
 		if aside > 40.0:
 			return _pick({"sweep": 4.0, "crush": 1.0})
-		return _pick({_arm(): 4.0, "sweep": 2.5, "crush": 1.8 if enraged else 1.0})
-	# Com os mega ghouls de pé, nada de botes vindos de longe.
-	var calm := _brood_standing()
-	if distance < FAR:
-		return _pick({"grab": 1.0 if calm else 3.0, "spit": 1.5, "crush": 1.0 if enraged else 0.0})
-	return _pick({"spit": 3.0, "crush": 1.5 if enraged and not calm else 0.0})
+		return _pick({_arm(): 4.0, "sweep": 2.0, "grab": 2.0, "crush": 1.8 if enraged else 1.0})
+	# Com os mega ghouls de pé, nada de ondas.
+	return _pick({"spit": 3.0, "crush": 1.5 if enraged and not _brood_standing() else 0.0})
 
 
 ## O braço do lado em que Matteo está.
@@ -202,12 +199,12 @@ func _on_swing(_index: int) -> void:
 	var ahead := facing()
 	match attack_name:
 		"slam_r", "slam_l":
-			_dust(global_position + ahead * 3.7, 0.5)
+			_dust(global_position + ahead * 3.5, 0.5)
 		"sweep":
 			Sfx.play(self, "corte_pesado", 2.0)
 		"grab":
 			Sfx.play(self, "corte_pesado", 2.0)
-			_dust(global_position + ahead * 5.0, 0.5)
+			target.camera_rig.shake(0.4)
 		"crush":
 			_dust(global_position + ahead * 2.6, 0.9)
 			Fx.pulse(get_parent(), global_position, body_radius, _attack.reach, Color(Fx.SPARK, 0.5), 0.3)
@@ -245,7 +242,7 @@ func _spit() -> void:
 		glob.target = target
 		glob.landing = ground
 		glob.flight = 1.15 + 0.17 * i
-		glob.position = get_parent().to_local(global_position + facing() * 1.2 + Vector3.UP * MOUTH)
+		glob.position = get_parent().to_local(global_position + facing() * 0.2 + Vector3.UP * MOUTH)
 		get_parent().add_child(glob)
 
 

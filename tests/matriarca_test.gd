@@ -64,7 +64,7 @@ func _test_entry() -> void:
 func _test_attacks() -> void:
 	var start := boss.global_position
 	# Golpe, distância, e se acerta quem fica parado.
-	for line: Array in [["slam_r", 3.4, true], ["slam_l", 3.4, true], ["sweep", 3.4, true], ["crush", 3.4, true], ["grab", 5.6, true], ["grab", 7.5, false],
+	for line: Array in [["slam_r", 3.4, true], ["slam_l", 3.4, true], ["sweep", 2.9, true], ["crush", 3.4, true], ["grab", 3.4, true], ["grab", 5.0, false],
 			["slam_r", 6.0, false], ["spit", 9.0, true]]:
 		var hurt := await _strike(line[0], line[1])
 		_check(hurt == line[2], "%s a %.1f m: %s" % [line[0], line[1], "acerta" if line[2] else "não alcança"])
@@ -212,7 +212,7 @@ func _take_shots() -> void:
 	group.ambush = true
 	await _shot("dormindo")
 	await _wait(190)
-	for line: Array in [["slam_r", 3.6, [0.8, 1.05]], ["slam_l", 3.6, [1.05]], ["sweep", 3.6, [0.9, 1.15]], ["crush", 4.0, [1.2, 1.45]], ["grab", 5.5, [0.9, 1.2]], ["spit", 9.0, [1.0, 1.7]]]:
+	for line: Array in [["slam_r", 3.6, [0.8, 1.05]], ["slam_l", 3.6, [1.05]], ["sweep", 3.1, [0.9, 1.15]], ["crush", 4.0, [1.2, 1.45]], ["grab", 3.6, [0.9, 1.2]], ["spit", 9.0, [1.0, 1.7]]]:
 		if only and line[0] not in only.split(","):
 			continue
 		await _ready_for(line[0], line[1])
@@ -221,6 +221,8 @@ func _take_shots() -> void:
 				await physics_frame
 			await _shot("%s_%d" % [line[0], roundi(at * 100)])
 		await _wait(150)
+	if only and only.split(",").size() > 0 and not ["grito", "onda", "postura", "morta"].any(func(name: String) -> bool: return name in only):
+		return
 	boss._enter(Ghoul.State.CHASE)
 	boss._wait = 99.0
 	await _place(boss.global_position + Vector3(0, 0.1, 8))

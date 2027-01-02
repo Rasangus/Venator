@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/matriarch.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_mega.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/characters/matriarca_luta.tscn" id="2"]
 
 [sub_resource type="CylinderShape3D" id="corpo"]
 radius = 1.9
@@ -33,7 +32,4 @@ small_bars = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("corpo")
 
-[node name="Model" type="Node3D" parent="."]
-script = ExtResource("2")
-
-[node name="Corpo" parent="Model" instance=ExtResource("3")]
+[node name="Model" parent="." instance=ExtResource("2")]

@@ -17,7 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan", "ghoul_cacador", "ghoul_mega", "ghoul_sombrio",
-			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro"]:
+			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro", "ghoul_cavaleiro"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
 		_check(BONES.all(func(b: String) -> bool: return model.skeleton.find_bone(b) >= 0), file + ": ossos humanoides")
@@ -59,6 +59,9 @@ func _run() -> void:
 			used.erase(attack) # golpes do ghoul comum, que as variações não usam
 		await _check_ground("ghoul_" + moves[0], used)
 	await _check_ground("characters/stefan_cena", StefanMoves.CLIPS)
+	await _check_ground("characters/ghoul_cavaleiro_luta", CavaleiroMoves.CLIPS)
+	await _check_ground("characters/matriarca_luta", MatriarcaMoves.CLIPS)
+	await _check_matriarch()
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 
@@ -101,6 +104,29 @@ func _check_steps(file: String, speeds: Array, headings := [0.0, 90.0, 180.0]) -
 			_check(count > 20 and slid / count < speed * 0.08, "%s: a %.1f m/s para %d graus o pé desliza %.2f m/s"
 				% [file, speed, heading, slid / maxi(count, 1)])
 			scene.free()
+
+
+## A Matriarca não anda: confere as mãos no impacto, a cabeça ao alcance da estaca e os ossos a mais.
+func _check_matriarch() -> void:
+	var model: PoseAnimator = load("res://scenes/characters/matriarca_luta.tscn").instantiate()
+	root.add_child(model)
+	model.set_physics_process(false)
+	await process_frame
+	for hit: Array in [["slam_r", 1.02, "Right"], ["slam_l", 1.02, "Left"], ["crush", 1.42, "Right"], ["crush", 2.1, "Left"]]:
+		model.stop()
+		for i in 60:
+			model.advance(1.0 / 60.0, Vector3.ZERO)
+		model.play(MatriarcaMoves.CLIPS[hit[0]])
+		for i in roundi(hit[1] * 60.0):
+			model.advance(1.0 / 60.0, Vector3.ZERO)
+		var hand := _bone(model.body, hit[2] + "MiddleProximal")
+		_check(absf(hand.y) < 0.35 and hand.z < -2.4, "matriarca: %s com a mão %s no chão (%.2f m, a %.1f m)" % [hit[0], hit[2], hand.y, -hand.z])
+	model.play(MatriarcaMoves.CLIPS["broken"])
+	for i in 180:
+		model.advance(1.0 / 60.0, Vector3.ZERO)
+	var head := _bone(model.body, "Head")
+	_check(head.y < 1.3 and head.z < -1.8, "matriarca: tombada, a cabeça fica a %.1f m de altura e %.1f m à frente" % [head.y, -head.z])
+	model.queue_free()
 
 
 ## Nos golpes, o pé ou joelho mais baixo fica no chão, salvo em saltos e quedas.
