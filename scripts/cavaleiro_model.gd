@@ -4,5 +4,5 @@ extends "res://scripts/ghoul_model.gd"
 
 func play(clip: Array, hold := false) -> void:
 	super(clip, hold)
-	if clip in CavaleiroMoves.OWN_CLIPS.values():
+	if CavaleiroMoves.ATTACKS.keys().any(func(attack: String) -> bool: return clip == CavaleiroMoves.CLIPS[attack]):
 		relax = 1.5
