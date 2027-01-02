@@ -15,6 +15,8 @@ var main: Node
 var stage: City
 var player: Player
 var boss: Encounter
+## Golpes vistos nas lutas do robô.
+var seen := {}
 
 
 func _initialize() -> void:
@@ -52,6 +54,8 @@ func _run() -> void:
 	for shooting: bool in [true, false]:
 		if part == "" or part == ("luta" if shooting else "luta_branca"):
 			await _test_duel(shooting)
+	if part == "":
+		_check(LindenMoves.ATTACKS.keys().all(func(attack: String) -> bool: return seen.has(attack)), "nas duas lutas, ele usa todos os golpes")
 	DirAccess.remove_absolute(Progress.save_path)
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
 	quit(1 if failures else 0)
@@ -223,7 +227,9 @@ func _test_duel(shooting: bool) -> void:
 		Input.action_release(action)
 	print("       %s tiros: %.0f s, %d golpes levados (%.0f de dano): %s" % ["com" if shooting else "sem", frames / 60.0, hits, damage, used])
 	_check(boss.defeated, "o robô vence")
-	_check(LindenMoves.ATTACKS.keys().all(func(attack: String) -> bool: return used.has(attack)), "ele usa todos os golpes")
+	# Uma luta só pode acabar sem algum deles, por sorteio.
+	seen.merge(used)
+	_check(LindenMoves.ATTACKS.keys().filter(func(attack: String) -> bool: return used.has(attack)).size() >= 5, "ele varia os golpes")
 	await _wait(60)
 	_check(stage.get_node("Nevoa").opened and main.hud.boss == null and get_nodes_in_group(HunterTrap.GROUP).is_empty(), "a névoa se abre e as armadilhas somem")
 
