@@ -82,9 +82,12 @@ func _run() -> void:
 	if phase == "ponte" and not boss_only and not skip_optional:
 		await _clear_rest()
 	for boss in _bosses:
+		var den: Vector3 = boss.get_child(0).global_position
+		if phase == "ponte":
+			den.x = 0.0 # a Matriarca fica do lado de fora da ponte
 		if boss_only:
-			player.global_position = boss.get_child(0).global_position + Vector3(0, 0.1, 8)
-		await _go(boss.get_child(0).global_position + Vector3(0, 0, 6.5))
+			player.global_position = den + Vector3(0, 0.1, 8)
+		await _go(den + Vector3(0, 0, 6.5))
 		await _fight(boss)
 		await _wait(150)
 	if boss_only:
@@ -269,15 +272,15 @@ func _fight(encounter: Encounter) -> void:
 			break
 		var near: Ghoul = encounter.ghouls[0]
 		for ghoul: Ghoul in encounter.ghouls + encounter.minions:
-			if player.flat_to(ghoul.stake_point()).length() - ghoul.girth < player.flat_to(near.stake_point()).length() - near.girth:
+			if player.flat_to(_part(ghoul)).length() - ghoul.girth < player.flat_to(_part(near)).length() - near.girth:
 				near = ghoul
-		var away := player.flat_to(near.stake_point())
+		var away := player.flat_to(_part(near))
 		# Corpo largo: a distância conta da beira dele.
 		away = away.normalized() * maxf(0.01, away.length() - (near.girth if near.is_active() and near.state != Ghoul.State.BROKEN else 0.0))
-		player.cursor = near.global_position
+		player.cursor = _part(near)
 		var aim := away.normalized()
 		if away.length() > 2.5 and frame % 6 == 1:
-			var path := _path_to(near.stake_point())
+			var path := _path_to(_part(near))
 			if path.size() > 2:
 				set_meta("rumo", path[2])
 		if away.length() > 2.5 and has_meta("rumo"):
@@ -300,6 +303,11 @@ func _fight(encounter: Encounter) -> void:
 		player.skills[SKILLS[(points + _spent) % 4]] += 1
 		_spent += 1
 		player.apply_skills()
+
+
+## Onde bater ou cravar a estaca.
+func _part(ghoul: Ghoul) -> Vector3:
+	return ghoul.stake_point() if ghoul.state in [Ghoul.State.BROKEN, Ghoul.State.DOWN] else ghoul.touch_point(player.global_position)
 
 
 func _heal() -> void:

@@ -63,45 +63,62 @@ func _test_entry() -> void:
 
 func _test_attacks() -> void:
 	var start := boss.global_position
-	# Golpe, distância, e se acerta quem fica parado.
-	for line: Array in [["slam_r", 3.4, true], ["slam_l", 3.4, true], ["sweep", 2.9, true], ["crush", 3.4, true], ["grab", 3.4, true], ["grab", 5.0, false],
-			["slam_r", 6.0, false], ["spit", 9.0, true]]:
+	# Golpe, lugar a partir dela (X = para a ponte), e se acerta quem fica parado.
+	for line: Array in [["slam_r", Vector3(5, 0, 2), true], ["slam_l", Vector3(8, 0, -2), true], ["sweep", Vector3(5, 0, 0), true], ["crush", Vector3(5, 0, 5), true],
+			["grab", Vector3(5, 0, 1), true], ["slam_r", Vector3(5, 0, 10.2), false], ["spit", Vector3(5, 0, 10.2), true]]:
 		var hurt := await _strike(line[0], line[1])
-		_check(hurt == line[2], "%s a %.1f m: %s" % [line[0], line[1], "acerta" if line[2] else "não alcança"])
+		_check(hurt == line[2], "%s em %s: %s" % [line[0], line[1], "acerta" if line[2] else "não alcança"])
 	_check(boss.global_position == start, "não sai do lugar")
 
-	await _ready_for("sweep", 2.6)
-	while boss.state_time < 0.95:
+	await _ready_for("slam_r", Vector3(5, 0, 2))
+	while boss.state_time < 0.9:
 		await physics_frame
+	player.face(Vector3.LEFT)
 	player._enter(Player.State.PARRY, "parry")
 	await _wait(25)
-	_check(boss.posture > 0.0 and player.health == player.max_health, "a varrida pode ser aparada (postura %.0f)" % boss.posture)
+	_check(boss.posture > 0.0 and player.health == player.max_health, "a pancada pode ser aparada (postura %.0f)" % boss.posture)
 
+	# As armas: mão apoiada, mão que bateu e, de longe da mureta, nada.
 	boss.posture = 0.0
-	boss._enter(Ghoul.State.CHASE)
-	boss._wait = 99.0
-	var full := boss.health
-	await _place(boss.global_position + boss.facing() * 3.6)
-	player.cursor = boss.global_position
-	await _press("attack")
-	await _wait(20)
-	_check(boss.health < full, "o sabre a alcança pela beira do corpo")
+	for spot: Array in [["mão apoiada do sul", Vector3(3.6, 0, 4.2), Vector3(1.5, 0, 4.2), true], ["mão apoiada do norte", Vector3(3.6, 0, -4.2), Vector3(1.5, 0, -4.2), true],
+			["meio da ponte", Vector3(7, 0, 0), Vector3(0, 0, 0), false]]:
+		boss._enter(Ghoul.State.CHASE)
+		boss._wait = 99.0
+		await _place(boss.global_position + spot[1])
+		await _wait(50)
+		_check((await _swing(boss.global_position + spot[2])) == spot[3], "sabre: %s%s" % [spot[0], "" if spot[3] else " não alcança"])
+	await _ready_for("slam_r", Vector3(7, 0, 1))
+	while boss.state_time < 1.1:
+		await physics_frame
+	player._enter(Player.State.MOVE)
+	await _place(boss._mark + Vector3(1.9, 0, 0))
+	_check(await _swing(boss._mark), "sabre: mão que acabou de bater")
 
 	boss.posture = 999.0
 	boss._break()
-	await _wait(30)
-	await _place(boss.stake_point() + boss.facing() * 1.3)
+	await _wait(75)
+	_check(player.flat_to(boss.stake_point()).length() < 30.0 and boss.stake_point().x > boss.global_position.x + 1.5, "cai com a cabeça na ponte (%s)" % boss.stake_point())
+	await _place(boss.stake_point() + Vector3(1.4, 0, 0))
 	await _wait(3)
 	_check(player.stake_candidate() == boss, "postura quebrada abre para a estaca")
-	full = boss.health
+	var full := boss.health
 	await _press("stake")
 	await _wait(90)
 	_check(boss.health <= full - boss.stake_damage + 1.0 and boss.health > 0.0, "a estaca fere muito, sem matar")
 
 
+func _swing(at: Vector3) -> bool:
+	var full := boss.health
+	player.stamina = 100.0
+	player.cursor = at
+	await _press("attack")
+	await _wait(20)
+	return boss.health < full
+
+
 func _test_rage() -> void:
 	player.health = 100.0
-	await _place(boss.global_position + Vector3(0, 0.1, 9))
+	await _place(boss.global_position + Vector3(5, 0.1, 7))
 	boss.health = boss.max_health * 0.5 + 5.0
 	boss._enter(Ghoul.State.CHASE)
 	boss.take_hit(player, PlayerMoves.WEAPONS.sabre.attacks.light1)
@@ -159,11 +176,11 @@ func _test_fight() -> void:
 		player.stamina = maxf(player.stamina, 30.0)
 		var near: Ghoul = boss
 		for ghoul: Ghoul in group.minions:
-			if player.flat_to(ghoul.stake_point()).length() < player.flat_to(near.stake_point()).length() - near.girth:
+			if player.flat_to(_target(ghoul)).length() < player.flat_to(_target(near)).length() - near.girth:
 				near = ghoul
-		var away := player.flat_to(near.stake_point())
+		var away := player.flat_to(_target(near))
 		var gap := away.length() - (near.girth if near.state != Ghoul.State.BROKEN else 0.0)
-		player.cursor = near.global_position
+		player.cursor = _target(near)
 		if player.stake_candidate():
 			_hold("stake", frames % 10 == 0)
 			_steer(Vector3.ZERO)
@@ -178,23 +195,26 @@ func _test_fight() -> void:
 	_check(group.defeated, "robô vence em %.0f s, com %d golpes levados (%.1f barras de vida)" % [frames / 60.0, hits, damage / 100.0])
 
 
-## Matteo parado na frente dela, a essa distância do centro, quando o golpe começa.
-func _ready_for(attack: String, distance: float) -> void:
+func _target(ghoul: Ghoul) -> Vector3:
+	return ghoul.stake_point() if ghoul.state in [Ghoul.State.BROKEN, Ghoul.State.DOWN] else ghoul.touch_point(player.global_position)
+
+
+## Matteo parado nesse lugar, a partir dela, quando o golpe começa.
+func _ready_for(attack: String, spot: Vector3) -> void:
 	player._enter(Player.State.MOVE)
 	player._invulnerable = 0.0
 	player.health = 100.0
 	boss._enter(Ghoul.State.CHASE)
 	boss._wait = 99.0
-	boss.face(Vector3.BACK)
-	await _place(boss.global_position + Vector3(0, 0.1, distance))
-	await _wait(2)
+	await _place(boss.global_position + spot + Vector3.UP * 0.1)
+	await _wait(30)
 	boss.start_attack(attack)
 
 
-func _strike(attack: String, distance: float) -> bool:
-	await _ready_for(attack, distance)
+func _strike(attack: String, spot: Vector3) -> bool:
+	await _ready_for(attack, spot)
 	var hurt := false
-	for i in 170:
+	for i in 190:
 		hurt = hurt or player.health < 100.0
 		if boss.state != Ghoul.State.ATTACK:
 			boss._wait = 99.0
@@ -212,10 +232,14 @@ func _take_shots() -> void:
 	await _wait(60)
 	await _shot("fogueira")
 	await _place(Vector3(0.5, 0.1, -116))
-	group.ambush = true
-	await _shot("dormindo")
-	await _wait(190)
-	for line: Array in [["slam_r", 3.6, [0.8, 1.05]], ["slam_l", 3.6, [1.05]], ["sweep", 3.1, [0.9, 1.15]], ["crush", 4.0, [1.2, 1.45]], ["grab", 3.6, [0.9, 1.2]], ["spit", 9.0, [1.0, 1.7]]]:
+	while boss.state != Ghoul.State.ROAR:
+		await physics_frame
+	for at: float in [0.9, 2.0]:
+		while boss.state_time < at:
+			await physics_frame
+		await _shot("surge_%d" % roundi(at * 100))
+	await _wait(100)
+	for line: Array in [["slam_r", Vector3(5, 0, 2), [0.8, 1.1]], ["slam_l", Vector3(7, 0, -3), [1.1]], ["sweep", Vector3(5, 0, 2), [0.9, 1.15]], ["crush", Vector3(6, 0, 0), [1.2, 1.45]], ["grab", Vector3(5, 0, 0), [0.9, 1.2]], ["spit", Vector3(6, 0, 6), [1.0, 1.9]]]:
 		if only and line[0] not in only.split(","):
 			continue
 		await _ready_for(line[0], line[1])
@@ -228,7 +252,7 @@ func _take_shots() -> void:
 		return
 	boss._enter(Ghoul.State.CHASE)
 	boss._wait = 99.0
-	await _place(boss.global_position + Vector3(0, 0.1, 8))
+	await _place(boss.global_position + Vector3(6, 0.1, 5))
 	player.health = 1000.0
 	boss.health = boss.max_health * 0.49
 	boss._check_rage()
@@ -241,20 +265,22 @@ func _take_shots() -> void:
 	for ghoul in group.minions.duplicate():
 		ghoul.stake()
 	await _wait(60)
-	await _ready_for("crush", 7.0)
+	await _ready_for("crush", Vector3(7, 0, 4))
 	while boss.state_time < 1.55:
 		await physics_frame
 	await _shot("onda")
 	await _wait(100)
 	boss._break()
-	await _place(boss.stake_point() + boss.facing() * 1.3)
-	await _wait(60)
+	await _wait(75)
+	await _place(boss.stake_point() + Vector3(1.4, 0, 0))
 	await _shot("postura")
 	boss.health = 1.0
 	boss._enter(Ghoul.State.CHASE)
 	boss.take_hit(player, PlayerMoves.WEAPONS.sabre.attacks.light1)
-	await _wait(200)
-	await _shot("morta")
+	await _wait(100)
+	await _shot("morta_100")
+	await _wait(100)
+	await _shot("morta_200")
 
 
 func _shot(name: String) -> void:
