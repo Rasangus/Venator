@@ -22,7 +22,7 @@ var shake_offset := Vector2.ZERO
 ## O que a câmera também procura mostrar, além do alvo: um chefe que fica parado, visto de longe.
 var lean_to: Node3D
 const LEAN_SHARE := 0.45
-const LEAN_MOST := 4.5
+const LEAN_MOST := 5.5
 
 ## Parada onde está, sem seguir o alvo.
 var hold := false
@@ -32,8 +32,10 @@ var _focus := Vector3.ZERO
 var _lag := Vector2.ZERO
 var _trauma := 0.0
 var _lean := Vector3.ZERO
+var _widening: Tween
 
 @onready var camera: Camera3D = $Camera
+@onready var _usual_texel := texel
 
 
 func _ready() -> void:
@@ -47,6 +49,24 @@ func _ready() -> void:
 
 func set_view_height(pixels: int) -> void:
 	camera.size = pixels * texel
+
+
+## Afasta a vista `times` vezes, aos poucos, para caber um chefe gigante; 1 volta ao normal. Os pixels continuam
+## do mesmo tamanho na tela: são os personagens que diminuem.
+func widen(times: float, time := 1.2) -> void:
+	if _widening:
+		_widening.kill()
+	_widening = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_widening.tween_method(_set_texel, texel, _usual_texel * times, time)
+	# Parada, a distância volta a ser de pixels inteiros.
+	_widening.tween_callback(func() -> void: _lag = _lag.round())
+
+
+func _set_texel(value: float) -> void:
+	# A distância até Matteo, guardada em pixels, muda de escala junto.
+	_lag *= texel / value
+	texel = value
+	set_view_height(get_viewport().size.y)
 
 
 func snap_to_target() -> void:

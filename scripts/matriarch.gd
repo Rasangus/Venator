@@ -19,7 +19,7 @@ extends Boss
 
 const MEGA := preload("res://scenes/ghoul_mega.tscn")
 const RISE_LENGTH := 2.6
-const RISE_CRY := 1.7
+const RISE_CRY := 1.9
 const SCREAM_LENGTH := 3.0
 const SCREAM_PEAK := Vector2(1.0, 2.4)
 const SCREAM_RING := 0.35
@@ -252,7 +252,7 @@ func _arm() -> String:
 func start_attack(new_attack: String) -> void:
 	super(new_attack)
 	if new_attack not in ["spit", "sweep"]:
-		_shadow = Fx.disc(self, _attack.reach, Color(Fx.BLOOD if not _attack.parryable else Color("0b0c14"), 0.45))
+		_shadow = Fx.disc(self, _attack.reach, Color(Fx.BLOOD, 0.5) if not _attack.parryable else Color(Fx.SPARK, 0.3))
 
 
 func _enter(next: State, clip := "") -> void:

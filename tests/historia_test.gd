@@ -1,9 +1,9 @@
 extends SceneTree
 ## Cenas da história: começam, param o jogo, acabam, podem ser puladas e não se repetem.
-## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou lobisomem, lobisomem_fim, vampiro, vampiro_furia, final)
+## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou matriarca, lobisomem, lobisomem_fim, vampiro, vampiro_furia, final)
 ## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros; com --pt, em português.
 
-const PLACES := {"abertura": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
+const PLACES := {"abertura": "ponte", "matriarca": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
 
 var failures := 0
 var id := "abertura"
@@ -31,6 +31,8 @@ func _initialize() -> void:
 func _run() -> void:
 	Progress.save_path = "user://teste_historia.save"
 	Progress.clear()
+	if id == "matriarca":
+		Progress.seen_scenes["abertura"] = true
 	# Só desenha os quadros salvos; exige --fixed-fps.
 	RenderingServer.render_loop_enabled = false
 	main = load("res://scenes/%s.tscn" % PLACES[id]).instantiate()
@@ -114,7 +116,7 @@ func _trigger() -> void:
 	elif boss is Werewolf:
 		_check(boss.human.visible and not boss.model.visible, "antes da luta, Stefan é humano")
 	# Chega andando, no meio de um golpe.
-	await _teleport(boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
+	await _teleport(Vector3(0, 0.1, Bridge.BOSS_Z + 0.5) if id == "matriarca" else boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
 	player.strike(Vector3.FORWARD)
 	for i in 60:
 		player.global_position.z -= 0.05

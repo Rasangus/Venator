@@ -12,6 +12,8 @@ const WATER_Y := -4.9
 ## Daqui até o portão, na largura da ponte, é a luta com a Matriarca.
 const BOSS_Z := -111.5
 const BRIDGE_HALF := 5.0
+## Quanto a câmera se afasta na luta.
+const BOSS_VIEW := 1.3
 
 var has_key := false
 var finished := false
@@ -125,7 +127,7 @@ func _reset_encounters() -> void:
 		_sunk = false
 		player.set_physics_process(true)
 	super()
-	player.camera_rig.lean_to = null
+	_usual_view(0.02)
 	for fog in _fogs:
 		fog.open()
 	if hud:
@@ -187,14 +189,20 @@ func _on_boss_woken() -> void:
 		fog.close()
 	Music.play("lobisomem", 1.0)
 	player.camera_rig.lean_to = _boss.ghouls[0].get_node("Foco")
+	player.camera_rig.widen(BOSS_VIEW)
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Matriarca, Flagelo da Praga"
 	show_scene("matriarca", _boss.ghouls[0])
 
 
-func _on_boss_defeated() -> void:
+func _usual_view(time: float) -> void:
 	player.camera_rig.lean_to = null
+	player.camera_rig.widen(1.0, time)
+
+
+func _on_boss_defeated() -> void:
+	_usual_view(2.0)
 	for fog in _fogs:
 		fog.open()
 	if hud:

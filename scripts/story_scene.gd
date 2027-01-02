@@ -21,9 +21,8 @@ const SCENES := {
 			"drift": -0.14, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
 	],
 	"matriarca": [
-		{"who": "matteo", "both": true, "time": 2.2, "yaw": 105.0, "pitch": -26.0, "texel": 0.05, "height": 1.4, "drift": 0.4},
-		{"who": "chefe", "time": 3.0, "yaw": 24.0, "pitch": 8.0, "texel": 0.034, "height": 2.4, "drift": 0.15, "clip": "rise",
-			"sounds": [[0.2, "matriarca_rosnado", 0.0], [1.2, "matriarca_grito", 3.0]], "shake": [1.2, 1.0]},
+		{"who": "chefe", "both": true, "time": 4.0, "yaw": 20.0, "pitch": -8.0, "texel": 0.045, "height": 3.2, "drift": 0.4, "clip": "rise",
+			"sounds": [[0.1, "queda_agua", 0.0], [0.75, "acerto_pesado", 2.0], [0.95, "acerto_pesado", 2.0], [1.9, "matriarca_grito", 3.0]], "shake": [1.95, 1.0]},
 		{"who": "matteo", "time": 2.2, "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
 			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
 	],
