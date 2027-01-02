@@ -24,6 +24,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Músicas de menu, exploração, lobisomem e vampiro (`tools/gerar_musicas.py`) | Compostas para o jogo | Própria |
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
 | 02/01/2027 | Músicas da Matriarca, da floresta e de Jonathan (`tools/gerar_musicas.py`), com os mesmos instrumentos | Compostas para o jogo | Própria |
+| 02/01/2027 | Música de Van Der Linden (`tools/gerar_musicas.py`), com os mesmos instrumentos | Composta para o jogo | Própria |
 | 01/01/2027 | Gravações usadas nos efeitos sonoros (`tools/fontes_sons/`): impactos, passos, couro, metal, portas e explosões dos pacotes RPG Audio, Impact Sounds, Interface Sounds e Sci-Fi Sounds | Kenney (kenney.nl) | CC0 1.0 |
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
@@ -64,4 +65,5 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 02/01/2027 | Claude (Claude Code) | Matriarca, a chefe da ponte: comportamento, golpes, arena, sons, cena de entrada e testes |
 | 02/01/2027 | Claude (Claude Code) | Água benta, luz contínua da cruz e ajustes do fogo grego e da cura: código, modelos, efeitos, sons, textos e testes (ideias de Ramon) |
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas da Matriarca, da floresta e de Jonathan, escritas nota a nota em código |
+| 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem da música de Van Der Linden, escrita nota a nota em código |
 | 02/01/2027 | Claude (Claude Code) | Fase da floresta: desenho do mapa, cenário, código, luta com Jonathan, sons, textos e testes (ideia de Ramon) |
