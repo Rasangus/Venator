@@ -608,7 +608,7 @@ def furnish(s):
     group(s, "Mercado", 9, ((45.5, -69, 90), (50, -71.5, 0), (43, -74.8, 120, "v")))
     group(s, "Emboscada", 8, ((39, -84.5, 200), (56, -84, 180), (38, -71, -90, "c")), ambush="true")
     group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -97.5, 180)))
-    group(s, "Linden", 0, ((17, -125, 180),), feeding=False, foe="linden", sight=False, boss="true", ambush="true")
+    group(s, "Linden", 0, ((17, -123.5, 180),), feeding=False, foe="linden", sight=False, boss="true", ambush="true")
 
     # Pátio dos livreiros.
     group(s, "Livreiros", 8, ((-25, -18, 200), (-22, -27.5, 60, "c")))

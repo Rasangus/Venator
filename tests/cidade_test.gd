@@ -242,8 +242,11 @@ func _defeat_one(encounter: Encounter) -> void:
 
 func _defeat(encounter: Encounter) -> void:
 	for ghoul in encounter.ghouls.duplicate():
+		if ghoul is Boss:
+			# A estaca sozinha não mata chefe.
+			ghoul.health = 1.0
 		ghoul.stake()
-	await _wait(80)
+	await _wait(160 if encounter.boss else 80)
 
 
 ## Devolve quantos ghouls sobraram.

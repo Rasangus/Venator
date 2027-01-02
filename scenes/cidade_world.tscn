@@ -4535,7 +4535,7 @@ ambush = true
 feeding = false
 
 [node name="Chefe" type="Marker3D" parent="Encontros/Linden"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -125)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -123.5)
 
 [node name="Livreiros" type="Node3D" parent="Encontros"]
 script = ExtResource("61_encounter")

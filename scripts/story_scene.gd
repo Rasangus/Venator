@@ -27,7 +27,7 @@ const SCENES := {
 			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
 	],
 	"linden": [
-		{"who": "chefe", "both": true, "time": 2.6, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4, "walk": 1.0},
+		{"who": "chefe", "both": true, "time": 2.6, "yaw": 105.0, "pitch": -26.0, "texel": 0.046, "height": 1.0, "drift": 0.4, "walk": 1.0},
 		{"who": "chefe", "time": 4.0, "line": "Está na hora do caçador virar a presa.", "yaw": 24.0, "pitch": -2.0, "texel": 0.0125, "height": 1.45,
 			"drift": 0.12, "clip": "present", "sounds": [[0.8, "recarga_acerto", 2.0]]},
 		{"who": "matteo", "time": 2.0, "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,

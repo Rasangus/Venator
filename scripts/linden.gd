@@ -155,7 +155,7 @@ func start_attack(new_attack: String) -> void:
 func _process_attack(delta: float) -> void:
 	if attack_name == "pierce" and not _aimed and state_time >= PIERCE_LOCK:
 		_aimed = true
-		Fx.sector(get_parent(), global_position, facing(), PIERCE_REACH, 4.0, Color(Fx.BLOOD, 0.8), 0.45)
+		Fx.sector(get_parent(), global_position, facing(), PIERCE_REACH, 5.0, Color(Fx.BLOOD, 1.0), 0.8)
 		Sfx.play(self, "clique_vazio", 2.0)
 	super(delta)
 

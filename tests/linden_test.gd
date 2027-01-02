@@ -267,7 +267,10 @@ func _bot(linden: Linden, frame: int, shooting: bool) -> void:
 
 func _take_shots() -> void:
 	var linden: Linden = boss.ghouls[0]
+	await _wait(300)
+	main.hud.clear_messages()
 	if _wants("fogueira"):
+		stage.get_node("FogueiraHospital").ignite()
 		await _teleport(Vector3(17.5, 0.1, -110))
 		await _wait(20)
 		await _save("fogueira")

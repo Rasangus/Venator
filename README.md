@@ -73,6 +73,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Final: passar do terraço chama `Progress.finish`, que abre `scenes/final.tscn` (`scripts/ending.gd`), com o tempo jogado e as mortes.
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
 - Matriarca, a chefe da ponte: `scripts/matriarch.gd` escolhe os golpes e chama os mega ghouls; vida, postura, `brood_health` e onde eles pousam ficam no nó raiz de `scenes/matriarca.tscn`; golpes, em `matriarca_moves.gd`. `scripts/plague_glob.gd` é a praga cuspida e a poça; `scripts/ground_wave.gd`, a onda da segunda fase. A luta começa em `BOSS_Z`, em `scripts/bridge.gd`. Como ela fica fora da ponte, as armas a acertam pelo que estiver ao alcance, mãos, antebraços ou cabeça (`touch_point`); a câmera se inclina para ela e abre (`BOSS_VIEW`).
+- Van Der Linden, o chefe da cidade: `scripts/linden.gd` escolhe os golpes, a esquiva e a recarga (`loads`, quantos ataques à distância entre duas); números no nó raiz de `scenes/linden.tscn`; golpes, em `linden_moves.gd`. `hunter_bolt.gd` é o virote, que volta se for aparado; `hunter_trap.gd`, a armadilha; `bolt_rain.gd`, a chuva da segunda fase. A luta começa em `COURT_Z`, em `scripts/city.gd`; antes disso nada o acerta.
 - Chefe de corpo largo: `girth`, em `Fighter`, é o raio que golpes, tiros e explosões descontam da distância. `camera_rig.lean_to` faz a câmera mostrar também um chefe que fica longe.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
 - `scripts/progress.gd`: armadura, armas, curas, amostras e pontos que passam de uma fase para a outra.
@@ -131,6 +132,7 @@ godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/reliquias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/matriarca_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/linden_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/fogueiras_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=cidade  # um robô joga a fase inteira e mede a duração

@@ -67,3 +67,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas da Matriarca, da floresta e de Jonathan, escritas nota a nota em código |
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem da música de Van Der Linden, escrita nota a nota em código |
 | 02/01/2027 | Claude (Claude Code) | Fase da floresta: desenho do mapa, cenário, código, luta com Jonathan, sons, textos e testes (ideia de Ramon) |
+| 02/01/2027 | Claude (Claude Code) | Van Der Linden, o chefe da cidade: comportamento, golpes, armadilhas, efeitos, cena de entrada, tradução e testes. Ideia, nome e fala de Ramon |
