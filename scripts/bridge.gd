@@ -125,6 +125,7 @@ func _reset_encounters() -> void:
 		_sunk = false
 		player.set_physics_process(true)
 	super()
+	player.camera_rig.lean_to = null
 	for fog in _fogs:
 		fog.open()
 	if hud:
@@ -185,6 +186,7 @@ func _on_boss_woken() -> void:
 	for fog in _fogs:
 		fog.close()
 	Music.play("lobisomem", 1.0)
+	player.camera_rig.lean_to = _boss.ghouls[0]
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Matriarca, Flagelo da Praga"
@@ -192,6 +194,7 @@ func _on_boss_woken() -> void:
 
 
 func _on_boss_defeated() -> void:
+	player.camera_rig.lean_to = null
 	for fog in _fogs:
 		fog.open()
 	if hud:

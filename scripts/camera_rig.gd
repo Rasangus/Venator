@@ -19,6 +19,11 @@ var pointer := Vector2.ZERO
 ## Tremor de impacto, em pixels inteiros da imagem. Main o aplica na tela.
 var shake_offset := Vector2.ZERO
 
+## O que a câmera também procura mostrar, além do alvo: um chefe que fica parado, visto de longe.
+var lean_to: Node3D
+const LEAN_SHARE := 0.45
+const LEAN_MOST := 4.5
+
 ## Parada onde está, sem seguir o alvo.
 var hold := false
 
@@ -26,6 +31,7 @@ var _focus := Vector3.ZERO
 ## Distância do alvo até a câmera, em pixels inteiros da imagem.
 var _lag := Vector2.ZERO
 var _trauma := 0.0
+var _lean := Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera
 
@@ -44,9 +50,10 @@ func set_view_height(pixels: int) -> void:
 
 
 func snap_to_target() -> void:
-	_focus = target.global_position
-	_lag = Vector2.ZERO
-	_place(_focus)
+	_lean = _wanted_lean(target.global_position)
+	_focus = target.global_position + _lean
+	_lag = (to_pixels(target.global_position, global_basis, texel) - to_pixels(_focus, global_basis, texel)).round()
+	_place(target.global_position)
 
 
 ## Ponto do cenário sob o cursor, na altura dada. Serve para mirar ataques.
@@ -67,10 +74,17 @@ func _process(delta: float) -> void:
 	shake_offset = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
 	var goal := target.get_global_transform_interpolated().origin
 	if not hold:
-		_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
+		_lean = _lean.lerp(_wanted_lean(goal), 1.0 - exp(-2.5 * delta))
+		_focus = _focus.lerp(goal + _lean, 1.0 - exp(-follow_speed * delta))
 		_place(goal)
 	get_tree().call_group(&"pixel_snapped", &"snap_to_pixels", global_basis, texel)
 	RenderingServer.global_shader_parameter_set("player_position", goal)
+
+
+func _wanted_lean(from: Vector3) -> Vector3:
+	if not is_instance_valid(lean_to):
+		return Vector3.ZERO
+	return ((lean_to.global_position - from) * LEAN_SHARE).limit_length(LEAN_MOST)
 
 
 ## Câmera e personagens andam de pixel em pixel, na mesma grade. Se um deles andasse em frações,

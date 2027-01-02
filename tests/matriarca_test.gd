@@ -205,6 +205,9 @@ func _strike(attack: String, distance: float) -> bool:
 func _take_shots() -> void:
 	RenderingServer.render_loop_enabled = false
 	boss = group.ghouls[0]
+	await _wait(300)
+	stage.hud.clear_messages()
+	stage.hud.hints.clear()
 	await _place(Vector3(0.5, 0.1, -107.5))
 	await _wait(60)
 	await _shot("fogueira")
