@@ -40,7 +40,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scripts/gun.gd`: armas de fogo, com dano, alcance e a recarga (duração, faixa de acerto e tempo travado).
 - `scenes/weapons/`: modelo de cada arma, com a empunhadura na origem. `melee_found` e `guns_found`, no nó `Player`, dizem quais Matteo já achou.
 - `scripts/relics.gd`: fogo grego, água benta e cruz, com dano, área, tempos, queima e recarga. Os frascos no ar e o que fazem ao quebrar ficam em `scripts/thrown_flask.gd`; a queima, em `ignite`, de `scripts/ghoul.gd` (`burn_taken` muda quanto cada criatura sofre); o limite de atordoamento dos chefes, em `DAZE_LIMIT` e `DAZE_REST`, de `scripts/boss.gd`.
-- A luz da cruz é desenhada em `scripts/cross_beam.gd` e fere por `bask`, de `scripts/ghoul.gd`; quem não deve virar cinzas devolve `false` em `turns_to_ash`.
+- A luz da cruz é desenhada em `scripts/cross_beam.gd` e fere por `bask`, de `scripts/ghoul.gd`; quem não deve virar cinzas devolve `false` em `turns_to_ash`. Enquanto a luz os toca, os inimigos ficam em `COWER`: recuam com a pose `cower` e não atacam. Inimigo novo usa a pose comum; para outra, ponha `"cower"` nos clipes dele.
 - Para pôr um deles numa fase, instancie `scenes/props/fogo_grego.tscn`, `agua_benta.tscn` ou `cruz.tscn` na cena: `Stage` cuida de pegar, avisar e guardar. Um segundo frasco igual aumenta em um quantos Matteo leva. Para uma fase aberta direto já começar com eles, preencha `relics_found`, `max_fires` e `max_waters` no nó `Player`.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.

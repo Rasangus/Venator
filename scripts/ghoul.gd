@@ -6,7 +6,7 @@ extends Fighter
 ## Morto de vez. O corpo fica no chão.
 signal destroyed
 
-enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROAR, DAZED }
+enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROAR, DAZED, COWER }
 
 @export var target: Player
 ## Som ao despertar o grupo (ver Encounter.wake).
@@ -58,9 +58,9 @@ const SETTLE_TIME := 1.5
 const CORPSE_TINT := Color("15131c")
 ## Intervalo entre as queimaduras.
 const BURN_TICK := 0.5
-## Na luz da cruz: intervalo entre as queimaduras e quanto do passo sobra.
+## Na luz da cruz: intervalo entre as queimaduras e com que velocidade recua dela.
 const LIGHT_TICK := 0.25
-const LIGHT_SLOW := 0.3
+const COWER_SPEED := 1.4
 ## Fora da luz por mais que isto, o tempo dentro dela volta a zero.
 const LIGHT_MEMORY := 0.2
 
@@ -138,6 +138,7 @@ func _physics_process(delta: float) -> void:
 		State.DYING: _process_dying(delta)
 		State.ROAR: _process_roar(delta)
 		State.DAZED: _process_stunned(_daze_time, delta)
+		State.COWER: _process_cower(delta)
 	_animate(delta)
 
 
@@ -550,20 +551,45 @@ func turns_to_ash() -> bool:
 	return true
 
 
-## Um quadro dentro da luz da cruz: fere, prende o passo e, com tempo bastante, desfaz em cinzas.
+## De costas para o caminho e com os braços no rosto, recua enquanto a luz o tocar. Não ataca.
+func _cower() -> void:
+	_enter(State.COWER)
+	model.play(_clips().get("cower", GhoulMoves.COWER))
+	if _basked <= 0.0:
+		Sfx.play(self, hurt_sound, -3.0)
+
+
+func _process_cower(delta: float) -> void:
+	if _dark > LIGHT_MEMORY:
+		_wait = randf_range(0.3, 0.6)
+		_enter(State.CHASE)
+		return
+	var away := -flat_to(target.global_position).normalized()
+	turn_to(-away, turn_rate, delta)
+	_move_body(away * COWER_SPEED if _ground_ahead(away) else Vector3.ZERO, 22.0, delta)
+
+
+## De costas, não cai em buracos nem na água.
+func _ground_ahead(direction: Vector3) -> bool:
+	var from := global_position + direction * 0.8 + Vector3.UP
+	return not get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, WALLS)).is_empty()
+
+
+## Um quadro dentro da luz da cruz: fere, faz recuar e, com tempo bastante, desfaz em cinzas.
 ## Vale também para quem está caído ou ajoelhado.
 func bask(damage_per_second: float, delta: float) -> void:
 	if state == State.DYING or not _can_burn():
 		return
+	# A luz corta até o golpe já começado. Quem está caído, atordoado ou mudando de fase só se fere.
+	if ai_enabled and state in [State.CHASE, State.ATTACK, State.HOP]:
+		_cower()
 	_basked += delta
 	_dark = 0.0
 	_light_wait -= delta
-	if turns_to_ash():
-		# Ofuscado, não começa outro ataque; o que já começou continua.
-		_wait = maxf(_wait, 0.15)
 	if _light_wait <= 0.0:
 		_light_wait += LIGHT_TICK
-		model.flash(Fx.SPARK, 0.1)
+		model.flash(Fx.SPARK, 0.05)
 		var burnt := minf(_basked / Relics.CROSS.ash, 1.0)
 		Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.9, Fx.FLAME if burnt < 0.5 else Fx.SPARK,
 			roundi(4 + burnt * 12), 2.0, Vector3.UP, 0.12, 0.5)
@@ -583,12 +609,6 @@ func _burn_to_ashes() -> void:
 	if state != State.DOWN:
 		model.play(_clips()["broken"])
 	_die()
-
-
-func _move_body(wanted: Vector3, acceleration: float, delta: float) -> void:
-	if _dark < LIGHT_MEMORY and state == State.CHASE and turns_to_ash():
-		wanted *= LIGHT_SLOW
-	super(wanted, acceleration, delta)
 
 
 # --- Fogo ---

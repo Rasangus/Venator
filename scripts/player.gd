@@ -866,7 +866,7 @@ func _shine(delta: float) -> void:
 	_beam.follow(global_position, model.rotation.y, delta)
 	cross_wait = cross.recharge
 	for ghoul: Ghoul in _enemies():
-		if reaches(ghoul, cross.reach, cross.arc):
+		if reaches(ghoul, cross.reach + (cross.grip if ghoul.state == Ghoul.State.COWER else 0.0), cross.arc):
 			ghoul.bask(cross.damage if ghoul.turns_to_ash() else cross.boss_damage, delta)
 
 
