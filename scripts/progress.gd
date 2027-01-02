@@ -48,6 +48,8 @@ static func keep(player: Player) -> void:
 		"skills": player.skills.duplicate(),
 		"played": played,
 		"deaths": deaths,
+		"kills": Tally.kills.duplicate(),
+		"items": Tally.items.duplicate(),
 	}
 
 
@@ -58,6 +60,7 @@ static func clear() -> void:
 	seen_scenes = {}
 	played = 0.0
 	deaths = 0
+	Tally.clear()
 
 
 ## Devolve false se nada foi guardado: a fase foi aberta direto e vale o que está na cena.
@@ -83,6 +86,8 @@ static func restore(player: Player) -> bool:
 	player.apply_skills()
 	played = _kept.get("played", 0.0)
 	deaths = _kept.get("deaths", 0)
+	Tally.kills = _kept.get("kills", {}).duplicate()
+	Tally.items = _kept.get("items", {}).duplicate()
 	return true
 
 

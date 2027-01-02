@@ -115,6 +115,7 @@ func _on_boss_defeated() -> void:
 	await show_scene("lobisomem_fim", _stefan)
 	if player.armor < 2:
 		player.armor = 2
+		Tally.add_item("roupa")
 		await show_item("chapeu")
 		notice("Traje de caçador", "Matteo sofre 40% menos dano", "chapeu", 5.0)
 	notice("O portão da floresta se abriu")
