@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/arma_aco.tres" id="1_aco"]
+[ext_resource type="Material" path="res://art/materials/arma_ferro.tres" id="2_ferro"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="3_latao"]
+[ext_resource type="Material" path="res://art/materials/arma_madeira.tres" id="4_madeira"]
+[ext_resource type="Script" path="res://scripts/crossbow.gd" id="besta"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/virote.tscn" id="virote"]
+
+[sub_resource type="BoxMesh" id="Coronha"]
+size = Vector3(0.07, 0.3, 0.13)
+
+[sub_resource type="BoxMesh" id="Fuste"]
+size = Vector3(0.065, 0.62, 0.075)
+
+[sub_resource type="BoxMesh" id="Trilho"]
+size = Vector3(0.03, 0.5, 0.02)
+
+[sub_resource type="BoxMesh" id="Gatilho"]
+size = Vector3(0.025, 0.12, 0.03)
+
+[sub_resource type="BoxMesh" id="Noz"]
+size = Vector3(0.055, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="Estribo"]
+size = Vector3(0.12, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="Arco1D"]
+size = Vector3(0.22, 0.08, 0.07)
+
+[sub_resource type="BoxMesh" id="Arco2D"]
+size = Vector3(0.21, 0.065, 0.06)
+
+[sub_resource type="BoxMesh" id="Arco1E"]
+size = Vector3(0.22, 0.08, 0.07)
+
+[sub_resource type="BoxMesh" id="Arco2E"]
+size = Vector3(0.21, 0.065, 0.06)
+
+[sub_resource type="BoxMesh" id="ArmadaD"]
+size = Vector3(0.47794, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="ArmadaE"]
+size = Vector3(0.47794, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="SoltaD"]
+size = Vector3(0.35725, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="SoltaE"]
+size = Vector3(0.35725, 0.03, 0.03)
+
+[node name="Besta" type="Node3D"]
+script = ExtResource("besta")
+
+[node name="Coronha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98481, 0.17365, 0, -0.17365, 0.98481, 0, -0.32, 0.05)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("Coronha")
+
+[node name="Fuste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0.02)
+material_override = ExtResource("4_madeira")
+mesh = SubResource("Fuste")
+
+[node name="Trilho" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.025)
+material_override = ExtResource("3_latao")
+mesh = SubResource("Trilho")
+
+[node name="Gatilho" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.90631, -0.42262, 0, 0.42262, 0.90631, 0, -0.08, 0.08)
+material_override = ExtResource("3_latao")
+mesh = SubResource("Gatilho")
+
+[node name="Noz" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.03)
+material_override = ExtResource("3_latao")
+mesh = SubResource("Noz")
+
+[node name="Estribo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("Estribo")
+
+[node name="Arco1D" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0, 0, 1, 0.1, 0.4, -0.03)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Arco1D")
+
+[node name="Arco2D" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0, 0, 1, 0.27, 0.355, -0.03)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Arco2D")
+
+[node name="Arco1E" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99027, -0.13917, 0, 0.13917, 0.99027, 0, 0, 0, 1, -0.1, 0.4, -0.03)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Arco1E")
+
+[node name="Arco2E" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91355, -0.40674, 0, 0.40674, 0.91355, 0, 0, 0, 1, -0.27, 0.355, -0.03)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Arco2E")
+
+[node name="CordaArmada" type="Node3D" parent="."]
+
+[node name="ArmadaD" type="MeshInstance3D" parent="CordaArmada"]
+transform = Transform3D(0.74277, -0.66954, 0, 0.66954, 0.74277, 0, 0, 0, 1, 0.1775, 0.15, -0.045)
+material_override = ExtResource("1_aco")
+mesh = SubResource("ArmadaD")
+
+[node name="ArmadaE" type="MeshInstance3D" parent="CordaArmada"]
+transform = Transform3D(-0.74277, -0.66954, 0, 0.66954, -0.74277, 0, 0, 0, 1, -0.1775, 0.15, -0.045)
+material_override = ExtResource("1_aco")
+mesh = SubResource("ArmadaE")
+
+[node name="CordaSolta" type="Node3D" parent="."]
+visible = false
+
+[node name="SoltaD" type="MeshInstance3D" parent="CordaSolta"]
+transform = Transform3D(0.99371, -0.11197, 0, 0.11197, 0.99371, 0, 0, 0, 1, 0.1775, 0.29, -0.045)
+material_override = ExtResource("1_aco")
+mesh = SubResource("SoltaD")
+
+[node name="SoltaE" type="MeshInstance3D" parent="CordaSolta"]
+transform = Transform3D(-0.99371, -0.11197, 0, 0.11197, -0.99371, 0, 0, 0, 1, -0.1775, 0.29, -0.045)
+material_override = ExtResource("1_aco")
+mesh = SubResource("SoltaE")
+
+[node name="Virote" parent="." instance=ExtResource("virote")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.055)

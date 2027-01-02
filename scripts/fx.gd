@@ -48,6 +48,19 @@ static func tracer(parent: Node3D, from: Vector3, to: Vector3) -> void:
 	fade.tween_callback(line.queue_free)
 
 
+## Virote em voo, rápido o bastante para o acerto parecer imediato.
+static func bolt(parent: Node3D, from: Vector3, to: Vector3) -> void:
+	var flying: Node3D = load("res://scenes/weapons/virote.tscn").instantiate()
+	flying.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	parent.add_child(flying)
+	flying.look_at_from_position(from, to)
+	# A ponta do modelo aponta para Y+.
+	flying.rotate_object_local(Vector3.RIGHT, -PI / 2)
+	var flight := flying.create_tween()
+	flight.tween_property(flying, "global_position", to, from.distance_to(to) / 45.0)
+	flight.tween_callback(flying.queue_free)
+
+
 static func flat(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

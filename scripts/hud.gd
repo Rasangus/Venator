@@ -49,6 +49,14 @@ const ICONS := {
 		"............", "............", "............", ".......d....", "ssssssssdd..", "ssssssssssd.",
 		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
 	],
+	"mosquete": [
+		"............", "s...........", ".ss.........", "..sss.......", "...bsss.....", "....bbssd...",
+		"......bbdd..", ".......lbb..", ".........bbb", "..........bb", "............", "............",
+	],
+	"besta": [
+		"...sss......", "..s...ss....", ".s......s...", "s.l.....s...", "s..b....s...", "s...b..s....",
+		".s...bs.....", ".s...sb.....", "..sss..bb...", "........bbb.", ".........bb.", "............",
+	],
 	"chapeu": [
 		"....kkkk....", "...kkkkkk...", "...kkkkkk...", "...kkkkkk...", "kkkkkkkkkkkk", ".kkkkkkkkkk.",
 		"............", "..kkkkkkkk..", "..kkkkkkkk..", "...kkkkkk...", "....kkkk....", ".....kk.....",
@@ -259,7 +267,7 @@ func _draw_reload() -> void:
 	var marker := Rect2(at + Vector2(floorf((width - 2) * gun.progress), -2), Vector2(2, 10))
 	draw_rect(marker.grow(1), INK)
 	draw_rect(marker, TEXT)
-	_pips(at + Vector2(width / 2 - 19, 11), gun)
+	_pips(at + Vector2(width / 2 + 1 - gun.data.stages.size() * 5, 11), gun)
 
 
 func _draw_armor() -> void:

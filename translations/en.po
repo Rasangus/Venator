@@ -179,6 +179,18 @@ msgstr "Blunderbuss"
 msgid "Revólver"
 msgstr "Revolver"
 
+msgid "Mosquete"
+msgstr "Musket"
+
+msgid "Besta"
+msgstr "Crossbow"
+
+msgid "Corda"
+msgstr "String"
+
+msgid "Virote"
+msgstr "Bolt"
+
 msgid "Pólvora"
 msgstr "Powder"
 
@@ -308,6 +320,12 @@ msgstr "Take blunderbuss"
 msgid "Pegar revólver"
 msgstr "Take revolver"
 
+msgid "Pegar mosquete"
+msgstr "Take musket"
+
+msgid "Pegar besta"
+msgstr "Take crossbow"
+
 msgid "Pegar a chave"
 msgstr "Take the key"
 
@@ -407,6 +425,12 @@ msgstr "Does not open from this side"
 
 msgid "Ainda há ghouls no pátio"
 msgstr "There are still ghouls in the courtyard"
+
+msgid "O tiro mais forte das armas de fogo"
+msgstr "The strongest shot of all firearms"
+
+msgid "Um virote mata qualquer ghoul"
+msgstr "One bolt kills any ghoul"
 
 msgid "Seis tiros antes de recarregar"
 msgstr "Six shots before reloading"

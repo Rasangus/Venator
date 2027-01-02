@@ -125,6 +125,10 @@ func _land(force: float) -> void:
 
 # --- Golpes recebidos ---
 
+func dies_to_bolt() -> bool:
+	return false
+
+
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	# Uivando ou mudando de fase, ele não cambaleia.
 	if state == State.ROAR:

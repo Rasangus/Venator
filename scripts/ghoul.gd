@@ -325,10 +325,18 @@ func _process_dying(delta: float) -> void:
 
 # --- Golpes recebidos ---
 
+## O virote de Matteo o mata na hora, sem precisar da estaca. Os chefes só levam o dano.
+func dies_to_bolt() -> bool:
+	return true
+
+
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	if not is_active() or _held:
 		return HitResult.EVADED
 	var away := -flat_to(attacker.global_position).normalized()
+	if attack.get("kills", false) and dies_to_bolt():
+		_pierced(away, attack)
+		return HitResult.HIT
 	health -= attack.damage * (broken_damage if state == State.BROKEN else 1.0)
 	_posture_wait = 2.5
 	freeze(attack.stop)
@@ -365,6 +373,19 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		_enter(State.FLINCH, "flinch")
 		Sfx.play(self, hurt_sound)
 	return HitResult.HIT
+
+
+## Morto por um virote, que fica cravado no peito.
+func _pierced(away: Vector3, attack: Dictionary) -> void:
+	health = 0.0
+	push(away * attack.push)
+	freeze(attack.stop)
+	model.flash(PALE_FLASH)
+	Sfx.play(self, "estaca")
+	Fx.burst(get_parent(), global_position + Vector3.UP * 1.1, Fx.BLOOD, 30, 6.0, away + Vector3.UP * 0.7)
+	_fall()
+	model.add_stake()
+	_die()
 
 
 ## Retorno do tiro que pegou o inimigo no aviso vermelho.
