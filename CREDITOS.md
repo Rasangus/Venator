@@ -70,3 +70,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 02/01/2027 | Claude (Claude Code) | Fase da floresta: desenho do mapa, cenário, código, luta com Jonathan, sons, textos e testes (ideia de Ramon) |
 | 02/01/2027 | Claude (Claude Code) | Habilidade Mente, velocidade de ataque, custo crescente dos pontos e chefes que crescem com o nível: código e testes (regras e números das habilidades de Ramon; curva dos chefes de Claude) |
 | 02/01/2027 | Claude (Claude Code) | Van Der Linden, o chefe da cidade: comportamento, golpes, armadilhas, efeitos, cena de entrada, tradução e testes. Ideia, nome e fala de Ramon |
+| 02/01/2027 | Claude (Claude Code) | Menu de dev (F1): código, textos e testes (ideia de Ramon) |

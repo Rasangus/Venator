@@ -136,9 +136,6 @@ msgstr "heal"
 msgid "estaca e usar"
 msgstr "stake / use"
 
-msgid "esconder"
-msgstr "hide this"
-
 msgid "todos os controles"
 msgstr "all controls"
 
@@ -993,3 +990,30 @@ msgstr "and where did that lead you, Jonathan?"
 
 msgid "Pegar o sobretudo"
 msgstr "Take the overcoat"
+
+msgid "Ir para a fase"
+msgstr "Go to stage"
+
+msgid "Características"
+msgstr "Attributes"
+
+msgid "Dar amostras"
+msgstr "Give samples"
+
+msgid "Controles na tela"
+msgstr "Show controls"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "Pontos e amostras vão junto"
+msgstr "Points and samples come along"
+
+msgid "Direita sobe, esquerda desce, sem gastar"
+msgstr "Right raises, left lowers, for free"
+
+msgid "Matteo tem %s amostras"
+msgstr "Matteo has %s samples"
+
+msgid "Esc"
+msgstr "Esc"
