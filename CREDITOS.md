@@ -65,3 +65,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 02/01/2027 | Claude (Claude Code) | Água benta, luz contínua da cruz e ajustes do fogo grego e da cura: código, modelos, efeitos, sons, textos e testes (ideias de Ramon) |
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas da Matriarca, da floresta e de Jonathan, escritas nota a nota em código |
 | 02/01/2027 | Claude (Claude Code) | Fase da floresta: desenho do mapa, cenário, código, luta com Jonathan, sons, textos e testes (ideia de Ramon) |
+| 02/01/2027 | Claude (Claude Code) | Habilidade Mente, velocidade de ataque, custo crescente dos pontos e chefes que crescem com o nível: código e testes (regras e números das habilidades de Ramon; curva dos chefes de Claude) |
