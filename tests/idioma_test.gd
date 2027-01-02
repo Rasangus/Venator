@@ -114,7 +114,7 @@ func _check_widths() -> void:
 		for line: Array in Hud.CONTROLS + Hud.ARENA_CONTROLS:
 			_fits(wide, line[0], 48)
 			_fits(wide, line[1], 68)
-		for text: String in ["Volume geral", "Música", "Efeitos", "Tela cheia", "Idioma"]:
+		for text: String in ["Volume geral", "Música", "Efeitos", "Tela cheia", "Idioma", "Controles na tela", "Todas"]:
 			_fits(wide, text, MenuList.BAR_X - 4)
 		for skill: Dictionary in Player.SKILLS.values():
 			for effect: Array in skill.effects:

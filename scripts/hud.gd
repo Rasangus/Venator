@@ -23,7 +23,7 @@ const CONTROLS := [
 	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
 	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"],
 	["G", "fogo grego"], ["B", "água benta"], ["V", "cruz"], ["E", "estaca e usar"],
-	["M", "mapa"], ["F1", "esconder"],
+	["M", "mapa"],
 ]
 ## Itens especiais, na ordem da tela, e a tecla de cada um.
 const RELIC_KEYS := {"fogo_grego": "G", "agua_benta": "B", "cruz": "V"}
@@ -164,8 +164,6 @@ func _process(delta: float) -> void:
 		_notices[0].left -= delta
 		if _notices[0].left <= 0.0:
 			_notices.pop_front()
-	if Input.is_action_just_pressed("toggle_help"):
-		show_controls = not show_controls
 	if player:
 		_samples_flash = maxf(0.0, _samples_flash - delta)
 		if player.samples > _seen_samples:

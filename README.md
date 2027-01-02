@@ -29,8 +29,7 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Trocar a armadura, só na arena | T |
 | Mapa da fase | M |
 | Pausar (opções, controles, menu principal) | Esc |
-| Esconder os controles | F1 |
-| Ir direto para a ponte, a cidade, o hospital, a mansão ou a floresta (teste) | F2, F3, F4, F5, F6 |
+| Menu de dev: ir para qualquer fase, mudar características sem gastar amostras, dar amostras, mostrar os controles na tela | F1 |
 
 Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
