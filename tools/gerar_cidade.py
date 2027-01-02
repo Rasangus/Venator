@@ -587,9 +587,8 @@ def furnish(s):
           {"transform": xf((17, 0, -131.6)), "script": s.res("Script", "res://scripts/interactable.gd"),
            "label": '"Entrar no hospital"', "radius": 2.2})
 
-    for name, prop, x, z in (("FogoGrego", "fogo_grego", -44.5, -71),):
-        if (ROOT / f"scenes/props/{prop}.tscn").exists():
-            s.inst(name, f"props/{prop}", (x, 0, z))
+    s.inst("FogoGrego", "props/fogo_grego", (-44.5, 0, -71))
+    s.inst("FogoGregoFardos", "props/fogo_grego", (84, 0, -43.2), 180)
 
     s.node("Encontros", "Node3D")
 

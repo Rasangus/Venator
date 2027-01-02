@@ -16,6 +16,9 @@ extends Ghoul
 ## Tempo da queda até a luta acabar.
 @export var death_time := 2.0
 
+## Explosões atordoam um chefe por no máximo isto, e só uma vez a cada `DAZE_REST` segundos.
+const DAZE_LIMIT := 1.2
+const DAZE_REST := 15.0
 const DUST := Color("52627a")
 
 var enraged := false
@@ -133,6 +136,18 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	_stun = maxf(_stun, 0.0)
 	_check_rage()
 	return result
+
+
+func _daze(time: float) -> bool:
+	if state == State.ROAR or _daze_rest > 0.0:
+		return false
+	_daze_rest = DAZE_REST
+	return super(minf(time, DAZE_LIMIT))
+
+
+func _scorch(damage: float) -> void:
+	super(damage)
+	_check_rage()
 
 
 func _check_rage() -> void:

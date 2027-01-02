@@ -707,3 +707,36 @@ msgstr "Laboratory"
 
 msgid "Capela profana"
 msgstr "Profane Chapel"
+
+msgid "fogo grego"
+msgstr "Greek fire"
+
+msgid "cruz"
+msgstr "cross"
+
+msgid "Fogo grego"
+msgstr "Greek fire"
+
+msgid "Cruz"
+msgstr "Cross"
+
+msgid "Pegar o fogo grego"
+msgstr "Take the Greek fire"
+
+msgid "Pegar a cruz"
+msgstr "Take the cross"
+
+msgid "Atordoa e incendeia. Descansar repõe"
+msgstr "Stuns and burns. Resting restores it"
+
+msgid "Fere muito quem está à frente e recarrega sozinha"
+msgstr "Deals heavy damage in front and recharges on its own"
+
+msgid "jogar fogo grego no cursor"
+msgstr "throw Greek fire at the cursor"
+
+msgid "erguer a cruz"
+msgstr "raise the cross"
+
+msgid "Matteo agora leva %d"
+msgstr "Matteo now carries %d"

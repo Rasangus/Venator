@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="latao"]
+[ext_resource type="Material" path="res://art/materials/arma_ferro.tres" id="ferro"]
+
+[sub_resource type="BoxMesh" id="Haste"]
+size = Vector3(0.07, 0.62, 0.05)
+
+[sub_resource type="BoxMesh" id="Braco"]
+size = Vector3(0.38, 0.07, 0.05)
+
+[sub_resource type="BoxMesh" id="Centro"]
+size = Vector3(0.12, 0.12, 0.07)
+
+[sub_resource type="BoxMesh" id="Cabo"]
+size = Vector3(0.085, 0.14, 0.065)
+
+[node name="Cruz" type="Node3D"]
+
+[node name="Haste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Haste")
+
+[node name="Braco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Braco")
+
+[node name="Centro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Centro")
+
+[node name="Cabo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("ferro")
+mesh = SubResource("Cabo")

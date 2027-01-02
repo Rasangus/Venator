@@ -22,6 +22,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
 | 01/01/2027 | Gravações usadas nos efeitos sonoros (`tools/fontes_sons/`): impactos, passos, couro, metal, portas e explosões dos pacotes RPG Audio, Impact Sounds, Interface Sounds e Sci-Fi Sounds | Kenney (kenney.nl) | CC0 1.0 |
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
+| 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 
 ## IA
 | Data | Ferramenta | Uso |
@@ -44,3 +45,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fase da mansão: desenho do mapa, cenário, código, comportamento do ghoul doméstico e do vampiro, sons, tela final e testes |
 | 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |
 | 01/01/2027 | Claude (Claude Code) | Mapa da fase: desenho, código, textos e testes |
+| 01/01/2027 | Claude (Claude Code) | Fogo grego e cruz: código, modelos, animações, efeitos, sons, textos e testes (ideia de Ramon) |

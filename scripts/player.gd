@@ -23,7 +23,7 @@ const SKILLS := {
 	"agilidade": {"name": "Agilidade", "effects": [["Dano de tiro", 0.05], ["Stun de tiro", 0.10]]},
 }
 
-enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE }
+enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE, THROW, CROSS }
 
 @export var camera_rig: CameraRig
 
@@ -42,6 +42,9 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export var melee_found: Array[String] = ["sabre", "machado", "claymore"]
 @export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver"]
 @export var reload_speed := 1.5
+## Itens especiais já achados: "fogo_grego" e "cruz" (ver Relics).
+@export var relics_found: Array[String] = []
+@export var max_fires := 0
 ## Graus em torno do cursor em que o tiro se ajusta ao inimigo.
 @export var gun_assist := 14.0
 ## Nós das mãos que seguram a arma branca e a de fogo.
@@ -99,6 +102,13 @@ var weapon := {}
 var gun: Gun
 ## Tempo restante do aviso de arma vazia ou aberta.
 var gun_denied := 0.0
+## Fogos gregos que restam. Descansar repõe.
+var fires := 0
+## Segundos até a cruz poder ser usada de novo.
+var cross_wait := 0.0
+## Item especial que se tentou usar sem poder, e por quanto tempo avisar.
+var relic_denied := ""
+var relic_denied_time := 0.0
 ## Índice em ARMORS. Não se perde ao morrer.
 var armor := 0:
 	set(level):
@@ -148,6 +158,7 @@ func _ready() -> void:
 	ground_point = global_position
 	stamina = max_stamina
 	heals = max_heals
+	fires = max_fires
 	for id in guns_found:
 		_guns[id] = Gun.new(id)
 	equip_melee(melee_found[0])
@@ -163,6 +174,8 @@ func _physics_process(delta: float) -> void:
 	_read_commands(delta)
 	stamina_denied = maxf(0.0, stamina_denied - delta)
 	gun_denied = maxf(0.0, gun_denied - delta)
+	relic_denied_time = maxf(0.0, relic_denied_time - delta)
+	_recharge_cross(delta)
 	if _update_freeze(delta):
 		return
 	if is_on_floor() and state != State.DEAD:
@@ -187,6 +200,8 @@ func _physics_process(delta: float) -> void:
 		State.SHOOT: _process_shoot(delta)
 		State.RELOAD: _process_reload(delta)
 		State.WAKE: _process_still(WAKE_TIME, delta)
+		State.THROW: _process_throw(delta)
+		State.CROSS: _process_cross(delta)
 
 	_animate(delta)
 	trail.sample()
@@ -202,6 +217,8 @@ func respawn(animated := true) -> void:
 	health = max_health
 	stamina = max_stamina
 	heals = max_heals
+	fires = max_fires
+	cross_wait = 0.0
 	_buffer = ""
 	for owned: Gun in _guns.values():
 		owned.refill()
@@ -281,7 +298,7 @@ func _read_commands(delta: float) -> void:
 			Sfx.play(self, "sem_folego", -10.0)
 		else:
 			_remember("parry")
-	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun"]:
+	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "cross"]:
 		if Input.is_action_just_pressed(command):
 			_remember(command)
 	if Input.is_action_just_pressed("lock_on"):
@@ -302,12 +319,14 @@ func _can_act() -> bool:
 		State.PARRY: return state_time >= 0.34 or _done
 		State.HURT: return state_time >= 0.3
 		State.WAKE: return state_time >= 1.35
+		State.THROW: return state_time >= Relics.FIRE.chain
+		State.CROSS: return state_time >= Relics.CROSS.chain
 	return false
 
 
-## A esquiva interrompe golpe, tiro, aparar e cura a qualquer momento; a recarga, qualquer comando interrompe.
+## A esquiva interrompe golpe, tiro, aparar, cura, fogo grego e cruz a qualquer momento; a recarga, qualquer comando interrompe.
 func _can_dodge_out() -> bool:
-	return state in [State.ATTACK, State.SHOOT, State.PARRY, State.HEAL]
+	return state in [State.ATTACK, State.SHOOT, State.PARRY, State.HEAL, State.THROW, State.CROSS]
 
 
 func _run_buffer() -> void:
@@ -351,6 +370,12 @@ func _run_buffer() -> void:
 				equip_gun(guns_found[(guns_found.find(gun.id) + 1) % guns_found.size()])
 				_enter(State.MOVE)
 				Sfx.play(self, "troca_arma")
+		"greek_fire":
+			if _may_use("fogo_grego", fires > 0):
+				_enter(State.THROW, "throw")
+		"cross":
+			if _may_use("cruz", cross_wait <= 0.0):
+				_enter(State.CROSS, "cross")
 
 
 func _wish() -> Vector3:
@@ -651,6 +676,90 @@ func _process_reload(delta: float) -> void:
 func _finish_stage(sound: String) -> void:
 	Sfx.play(self, sound if gun.stage > 0 else "recarga_pronta")
 	_enter(State.MOVE)
+
+
+# --- Fogo grego e cruz ---
+
+## Guarda um item especial. Outro fogo grego aumenta em um quantos Matteo leva.
+func gain_relic(id: String) -> void:
+	if id == "fogo_grego":
+		max_fires += 1 if id in relics_found else Relics.FIRST_FIRES
+		fires = max_fires
+	if id not in relics_found:
+		relics_found.append(id)
+
+
+func _may_use(id: String, ready: bool) -> bool:
+	if id not in relics_found:
+		return false
+	if not ready:
+		relic_denied = id
+		relic_denied_time = 0.35
+		Sfx.play(self, "clique_vazio")
+	return ready
+
+
+func _recharge_cross(delta: float) -> void:
+	if cross_wait <= 0.0:
+		return
+	cross_wait = maxf(0.0, cross_wait - delta)
+	if cross_wait == 0.0 and state != State.DEAD:
+		Sfx.play(self, "cruz_pronta")
+
+
+## Para onde o fogo grego vai: o inimigo travado ou o cursor, até o alcance.
+func _throw_target() -> Vector3:
+	var offset := flat_to(lock_target.global_position if is_instance_valid(lock_target) else cursor)
+	return global_position + offset.limit_length(Relics.FIRE.range)
+
+
+func _process_throw(delta: float) -> void:
+	if not _done:
+		turn_to(flat_to(_throw_target()), 24.0, delta)
+	_move_body(_wish() * reload_speed, acceleration, delta)
+	if state_time >= Relics.FIRE.moment and not _done:
+		_done = true
+		fires -= 1
+		model.fire_pot.visible = false
+		var thrown := GreekFire.new()
+		thrown.thrower = self
+		thrown.target = _throw_target()
+		# Sai de dentro do corpo, para não atravessar uma parede encostada.
+		thrown.position = get_parent().to_local(global_position + Vector3.UP * 1.6)
+		get_parent().add_child(thrown)
+		Sfx.play(self, "arremesso")
+	if state_time >= Relics.FIRE.total:
+		_enter(State.MOVE)
+
+
+func _process_cross(delta: float) -> void:
+	if not _done:
+		turn_to(_aim(Relics.CROSS.reach), 24.0, delta)
+	_move_body(_wish() * (0.0 if _done else reload_speed), acceleration, delta)
+	if state_time >= Relics.CROSS.moment and not _done:
+		_done = true
+		_raise_cross()
+	if state_time >= Relics.CROSS.total:
+		_enter(State.MOVE)
+
+
+func _raise_cross() -> void:
+	var cross := Relics.CROSS
+	cross_wait = cross.recharge
+	face(_aim(cross.reach))
+	var direction := facing()
+	var light := global_position + Vector3.UP * 1.5 + direction * 0.7
+	Sfx.play(self, "cruz", 2.0, 0.03)
+	Fx.sector(get_parent(), global_position, direction, cross.reach, cross.arc, Color(Fx.SPARK, 0.85), 0.45)
+	Fx.light(get_parent(), light, Fx.SPARK, 8.0, 9.0, 0.6)
+	Fx.burst(get_parent(), light, Fx.SPARK, 50, 13.0, direction, 0.1, 0.45, cross.arc * 0.5)
+	for i in 7:
+		var ray := direction.rotated(Vector3.UP, deg_to_rad(cross.arc * (i / 6.0 - 0.5)))
+		Fx.tracer(get_parent(), light, light + ray * _clear_distance(ray, cross.reach))
+	camera_rig.shake(cross.shake)
+	for ghoul: Ghoul in _enemies():
+		if ghoul.is_active() and reaches(ghoul, cross.reach, cross.arc):
+			ghoul.take_hit(self, cross)
 
 
 # --- Golpes recebidos ---

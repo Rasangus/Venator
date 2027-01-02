@@ -6,7 +6,7 @@ extends Fighter
 ## Morto de vez. O corpo fica no chão.
 signal destroyed
 
-enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROAR }
+enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROAR, DAZED }
 
 @export var target: Player
 ## Som ao despertar o grupo (ver Encounter.wake).
@@ -37,6 +37,8 @@ enum State { CHASE, ATTACK, FLINCH, PARRIED, HOP, BROKEN, DOWN, RISE, DYING, ROA
 @export var parry_posture := 90.0
 @export var down_time := 5.0
 @export var rise_health := 70.0
+## Parte do dano das queimaduras que ele leva.
+@export var burn_taken := 1.0
 
 ## O ghoul é pálido: o clarão branco comum mal apareceria nele.
 const PALE_FLASH := Color("f6d08a")
@@ -52,6 +54,8 @@ const RISE_TIME := 0.95
 ## Depois disto o corpo já assentou e para de ser processado.
 const SETTLE_TIME := 1.5
 const CORPSE_TINT := Color("15131c")
+## Intervalo entre as queimaduras.
+const BURN_TICK := 0.5
 
 var state := State.CHASE
 var posture := 0.0
@@ -69,6 +73,13 @@ var _flinches := 0
 var _flinch_memory := 0.0
 var _posture_wait := 0.0
 var _held := false
+var _daze_time := 0.0
+## Tempo até poder ser atordoado de novo por uma explosão.
+var _daze_rest := 0.0
+var _burn_left := 0.0
+var _burn_damage := 0.0
+var _burn_wait := 0.0
+var _flames: Node3D
 var _gone := false
 var _detour := 0.0
 var _path := PackedVector3Array()
@@ -95,6 +106,8 @@ func _physics_process(delta: float) -> void:
 	_posture_wait -= delta
 	if _posture_wait <= 0.0 and state != State.BROKEN:
 		posture = maxf(0.0, posture - posture_regen * delta)
+	_daze_rest = maxf(0.0, _daze_rest - delta)
+	_update_burn(delta)
 
 	match state:
 		State.CHASE: _process_chase(delta)
@@ -107,6 +120,7 @@ func _physics_process(delta: float) -> void:
 		State.RISE: _process_rise(delta)
 		State.DYING: _process_dying(delta)
 		State.ROAR: _process_roar(delta)
+		State.DAZED: _process_stunned(_daze_time, delta)
 	_animate(delta)
 
 
@@ -328,7 +342,8 @@ func _process_dying(delta: float) -> void:
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	if not is_active() or _held:
 		return HitResult.EVADED
-	var away := -flat_to(attacker.global_position).normalized()
+	# Uma explosão empurra a partir dela, e não de quem a jogou.
+	var away := -flat_to(attack.get("from", attacker.global_position)).normalized()
 	health -= attack.damage * (broken_damage if state == State.BROKEN else 1.0)
 	_posture_wait = 2.5
 	freeze(attack.stop)
@@ -353,7 +368,10 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	if posture >= max_posture:
 		_break()
 		return HitResult.HIT
-	if _stun < stun_limit:
+	if attack.has("stun") and _daze(attack.stun):
+		push(away * attack.push)
+		return HitResult.HIT
+	if state == State.DAZED or _stun < stun_limit:
 		return HitResult.HIT
 	# No meio do próprio ataque, só o golpe pesado ou o tiro no aviso interrompe; o leve deixa o stun para o próximo.
 	var committed: bool = state == State.ATTACK and state_time > _attack.hits[0][0] - 0.25
@@ -365,6 +383,15 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		_enter(State.FLINCH, "flinch")
 		Sfx.play(self, hurt_sound)
 	return HitResult.HIT
+
+
+## Atordoa por `time`, interrompendo o que ele fazia. Devolve false se ele resistir.
+func _daze(time: float) -> bool:
+	_stun = 0.0
+	_daze_time = time
+	_enter(State.DAZED, "parried")
+	Sfx.play(self, hurt_sound)
+	return true
 
 
 ## Retorno do tiro que pegou o inimigo no aviso vermelho.
@@ -396,6 +423,7 @@ func _break() -> void:
 
 func _fall() -> void:
 	_stun = 0.0
+	extinguish()
 	_set_solid(false)
 	Sfx.play(self, "queda")
 	_enter(State.DOWN, "down")
@@ -418,6 +446,7 @@ func stake() -> void:
 
 
 func _die() -> void:
+	extinguish()
 	state = State.DYING
 	state_time = 0.0
 	remove_from_group("ghouls")
@@ -425,6 +454,65 @@ func _die() -> void:
 		target.gain_samples(samples)
 	Sfx.play(self, "cinzas", -6.0)
 	Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.5, Fx.ASH, 10, 1.4, Vector3.UP, 0.07, 1.0)
+
+
+# --- Fogo ---
+
+## Queima por `time` segundos. Pegar fogo de novo só renova o tempo.
+func ignite(damage_per_second: float, time: float) -> void:
+	if not is_active() or burn_taken <= 0.0:
+		return
+	_burn_damage = damage_per_second * burn_taken
+	_burn_left = time
+	if _flames == null:
+		_burn_wait = BURN_TICK
+		_flames = Fx.flames(0.3, 22)
+		_flames.position.y = 0.5
+		var glow := OmniLight3D.new()
+		glow.light_color = Fx.FLAME
+		glow.light_energy = 1.6
+		glow.omni_range = 3.0
+		glow.position.y = 0.7
+		_flames.add_child(glow)
+		add_child(_flames)
+
+
+func is_burning() -> bool:
+	return _burn_left > 0.0
+
+
+func extinguish() -> void:
+	_burn_left = 0.0
+	if _flames:
+		_flames.queue_free()
+		_flames = null
+
+
+## Enquanto isto for falso, o fogo espera sem ferir.
+func _can_burn() -> bool:
+	return not _held
+
+
+func _update_burn(delta: float) -> void:
+	if not is_burning():
+		return
+	_flames.visible = _can_burn()
+	if not _can_burn():
+		return
+	_burn_left -= delta
+	_burn_wait -= delta
+	if _burn_wait <= 0.0:
+		_burn_wait += BURN_TICK
+		_scorch(_burn_damage * BURN_TICK)
+	if _burn_left <= 0.0:
+		extinguish()
+
+
+func _scorch(damage: float) -> void:
+	health = maxf(0.0, health - damage)
+	model.flash(Fx.FLAME, 0.08)
+	if health <= 0.0:
+		_fall()
 
 
 func _set_solid(solid: bool) -> void:

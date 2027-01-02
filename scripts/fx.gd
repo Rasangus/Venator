@@ -6,6 +6,7 @@ const SPARK := Color("f6d08a")
 const DUST := Color("75597a")
 const ASH := Color("788a9c")
 const HEAL := Color("9da362")
+const FLAME := Color("e89a50")
 
 
 static func burst(parent: Node3D, at: Vector3, color: Color, amount := 14, speed := 4.0,
@@ -53,3 +54,96 @@ static func flat(color: Color) -> StandardMaterial3D:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = color
 	return material
+
+
+## Setor de círculo luminoso no chão, que some em `time`. Com arc = 360, um disco.
+static func sector(parent: Node3D, at: Vector3, direction: Vector3, reach: float, arc: float, color: Color, time: float) -> void:
+	var points := PackedVector3Array()
+	var steps := maxi(4, roundi(arc / 12.0))
+	for i in steps:
+		points.append(Vector3.ZERO)
+		for edge: int in [i, i + 1]:
+			var angle := deg_to_rad(lerpf(arc * 0.5, -arc * 0.5, float(edge) / steps))
+			points.append(direction.normalized().rotated(Vector3.UP, angle) * reach)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var material := flat(color)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var shape := MeshInstance3D.new()
+	shape.mesh = mesh
+	shape.material_override = material
+	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shape.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	shape.position = parent.global_transform.affine_inverse() * (at + Vector3.UP * 0.08)
+	parent.add_child(shape)
+	var fade := shape.create_tween()
+	fade.tween_property(material, "albedo_color:a", 0.0, time)
+	fade.tween_callback(shape.queue_free)
+
+
+## Clarão que ilumina o cenário por um instante.
+static func light(parent: Node3D, at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.position = parent.global_transform.affine_inverse() * at
+	parent.add_child(lamp)
+	var fade := lamp.create_tween()
+	fade.tween_property(lamp, "light_energy", 0.0, time)
+	fade.tween_callback(lamp.queue_free)
+
+
+## Explosão do fogo grego: o disco mostra a área atingida.
+static func blast(parent: Node3D, at: Vector3, radius: float) -> void:
+	sector(parent, at, Vector3.FORWARD, radius, 360.0, Color(FLAME, 0.75), 0.4)
+	light(parent, at + Vector3.UP * 1.5, FLAME, 9.0, radius * 3.0, 0.7)
+	burst(parent, at + Vector3.UP * 0.3, SPARK, 40, 9.0, Vector3.UP, 0.16, 0.45, 90.0)
+	burst(parent, at + Vector3.UP * 0.3, FLAME, 60, 7.0, Vector3.UP, 0.24, 0.6, 80.0)
+	burst(parent, at + Vector3.UP * 0.5, BLOOD, 30, 5.0, Vector3.UP, 0.22, 0.8, 60.0)
+	burst(parent, at + Vector3.UP * 0.8, Color("3b3f52"), 24, 3.0, Vector3.UP, 0.3, 1.2, 40.0)
+	var fire := flames(radius * 0.7, 44)
+	fire.position = parent.global_transform.affine_inverse() * at
+	parent.add_child(fire)
+	var end := fire.create_tween()
+	end.tween_interval(0.9)
+	end.tween_property(fire, "emitting", false, 0.0)
+	end.tween_interval(0.8)
+	end.tween_callback(fire.queue_free)
+
+
+## Labaredas contínuas, do amarelo ao vermelho, em volta da origem.
+static func flames(radius: float, amount: int) -> CPUParticles3D:
+	var fire := CPUParticles3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE * 0.17
+	var material := flat(Color.WHITE)
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	mesh.material = material
+	fire.mesh = mesh
+	fire.amount = amount
+	fire.lifetime = 0.6
+	fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fire.emission_box_extents = Vector3(radius, 0.1, radius)
+	fire.direction = Vector3.UP
+	fire.spread = 12.0
+	fire.gravity = Vector3.UP * 2.0
+	fire.initial_velocity_min = 0.8
+	fire.initial_velocity_max = 2.2
+	fire.scale_amount_min = 0.5
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(1, 0.2))
+	fire.scale_amount_curve = shrink
+	var colors := Gradient.new()
+	colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	colors.offsets = PackedFloat32Array([0.0, 0.3, 0.7])
+	colors.colors = PackedColorArray([SPARK, FLAME, BLOOD])
+	fire.color_ramp = colors
+	fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return fire

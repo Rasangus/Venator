@@ -515,8 +515,8 @@ def furnish(s):
     s.inst("ChaveDiretor", "props/mesa_diretor", (-22.6, 0, -66.6))
     for x, z, a in ((30.4, -57.3, 180), (-40, -83, -90), (56.5, -6, 180)):
         s.inst("Maleta", "props/maleta", (x, 0, z), a)
-    if (ROOT / "scenes/props/cruz.tscn").exists():
-        s.inst("Cruz", "props/cruz", (47.2, 0, -62.2))
+    s.inst("Cruz", "props/cruz", (47.2, 0, -62.2))
+    s.inst("FogoGrego", "props/fogo_grego", (-56.8, 0, -86.5), 90)
     s.inst("Frasco", "props/frasco_extra", (12.6, 0, -22), 200)
 
     s.node("Encontros", "Node3D")
@@ -548,7 +548,8 @@ def furnish(s):
     places(s, OPEN, NAMES, ZONES)
 
     s.inst("Player", "player", (0, .1, -2), camera_rig='NodePath("../CameraRig")',
-           melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte"])')
+           melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte"])',
+           relics_found='Array[String](["fogo_grego"])', max_fires=2)
     s.inst("CameraRig", "camera_rig", (0, 0, 0), target='NodePath("../Player")')
     s.nodes[-1] = "\n".join(l for l in s.nodes[-1].split("\n") if not l.startswith("transform"))
 
