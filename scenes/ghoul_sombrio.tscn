@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shadow_ghoul.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_sombrio.tscn" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.38
+height = 1.7
+
+[node name="GhoulSombrio" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 140.0
+run_speed = 5.4
+circle_speed = 2.4
+circle_distance = 7.0
+attack_pause = Vector2(0.6, 1.4)
+stun_limit = 50.0
+max_posture = 130.0
+rise_health = 65.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("corpo")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Corpo" parent="Model" instance=ExtResource("3")]

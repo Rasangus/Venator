@@ -91,6 +91,8 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Os ossos seguem os nomes humanoides da Godot (`Hips`, `LeftUpperArm`...), então animações de outros pacotes podem ser adaptadas.
 - `matteo.tscn` tem três armaduras, trocadas por `set_armor(0..2)`: sem sobretudo, com sobretudo cinza-escuro de detalhes pretos e, depois do lobisomem, com chapéu e bandana preta.
 - `ghoul_domestico_luta.tscn`, `lobisomem_luta.tscn` e `vampiro_luta.tscn` são os modelos prontos para lutar (nó `Model` de um `Fighter`). Ataques e clipes ficam em `domestico_moves.gd`, `lobisomem_moves.gd` e `vampiro_moves.gd`, no formato de `ghoul_moves.gd`. Na segunda fase do vampiro, esconda `Model/Sword`.
+- Tipos de ghoul em `scenes/`: `ghoul_cacador`, `ghoul_mega`, `ghoul_sombrio`, `ghoul_gargula` e os criados `ghoul_mordomo`, `ghoul_cozinheiro`, `ghoul_criada`, `ghoul_besteiro`. Entram em `creature` de um `Encounter`. Vida e ritmo ficam no nó raiz de cada cena; os golpes, em `scripts/*_moves.gd`; o comportamento, em `scripts/*_ghoul.gd`. Os modelos são gerados por `art/characters/fonte/variacoes.py`.
+- Tipo novo: estenda `GhoulVariation`, devolva seus golpes em `_attacks()` e `_clips()` e escolha em `_choose()`. `parryable = false` já cuida do aviso vermelho e do stun em dobro. Projéteis saem em `_on_swing()`.
 - Andar e correr vêm de movimentos prontos em `art/animations/`. `scripts/gait.gd` escolhe e acerta o ritmo pela velocidade, e `scripts/foot_plant.gd` prende cada pé onde ele pisou. Para converter outro movimento, veja `art/animations/fonte/converter.py`.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.
 - Corpos caídos: seis moradores de Praga em `scenes/props/corpos/`, já na pose e sem esqueleto, gerados por `art/characters/fonte/corpos.py`. A origem fica no chão; `guarda.tscn` senta de costas para uma parede em Z = 0 e olha para Z-. O nó `Sangue` pode ser escondido.
@@ -107,6 +109,7 @@ godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd
 godot --headless --path . -s tests/characters_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/variacoes_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/idioma_test.gd

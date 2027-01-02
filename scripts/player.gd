@@ -782,7 +782,7 @@ func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO)
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
 		var offset := flat_to(ghoul.global_position)
-		if ghoul.is_active() and offset.length() < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
+		if ghoul.is_active() and ghoul.is_seen() and offset.length() < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
 			best = ghoul
 			distance = offset.length()
 	return best
@@ -805,7 +805,7 @@ func _find_lock(near: Vector3, range_limit := LOCK_RANGE) -> Ghoul:
 	var best: Ghoul = null
 	var best_distance := INF
 	for ghoul: Ghoul in _enemies():
-		if not ghoul.is_active() or flat_to(ghoul.global_position).length() > range_limit \
+		if not ghoul.is_active() or not ghoul.is_seen() or flat_to(ghoul.global_position).length() > range_limit \
 				or wall_between(ghoul.global_position):
 			continue
 		var distance := near.distance_to(ghoul.global_position)
@@ -828,7 +828,7 @@ func _set_lock(target: Ghoul) -> void:
 func _update_lock() -> void:
 	if lock_target == null:
 		return
-	if not is_instance_valid(lock_target) or lock_target.is_gone() \
+	if not is_instance_valid(lock_target) or lock_target.is_gone() or not lock_target.is_seen() \
 			or flat_to(lock_target.global_position).length() > LOCK_RANGE * 1.25:
 		_set_lock(_find_lock(global_position, 10.0))
 	elif not lock_target.is_active():

@@ -16,7 +16,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro"]:
+	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "ghoul_cacador", "ghoul_mega", "ghoul_sombrio",
+			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
 		_check(BONES.all(func(b: String) -> bool: return model.skeleton.find_bone(b) >= 0), file + ": ossos humanoides")
@@ -49,6 +50,14 @@ func _run() -> void:
 	await _check_ground("characters/ghoul_domestico_luta", DomesticoMoves.CLIPS)
 	await _check_ground("characters/lobisomem_luta", LobisomemMoves.CLIPS)
 	await _check_ground("characters/vampiro_luta", VampiroMoves.CLIPS)
+	await _check_steps("ghoul_cacador", [3.8, 7.6], [0.0, 90.0]) # recua aos saltos, não andando
+	await _check_steps("ghoul_mega", [1.6, 4.0])
+	for moves: Array in [["cacador", CacadorMoves], ["mega", MegaMoves], ["sombrio", SombrioMoves], ["mordomo", MordomoMoves],
+			["cozinheiro", CozinheiroMoves], ["criada", CriadaMoves], ["besteiro", BesteiroMoves]]:
+		var used: Dictionary = moves[1].CLIPS.duplicate()
+		for attack: String in GhoulMoves.ATTACKS:
+			used.erase(attack) # golpes do ghoul comum, que as variações não usam
+		await _check_ground("ghoul_" + moves[0], used)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 
@@ -65,9 +74,9 @@ func _check_armor() -> void:
 
 
 ## Andando em qualquer direção, o pé apoiado não desliza.
-func _check_steps(file: String, speeds: Array) -> void:
+func _check_steps(file: String, speeds: Array, headings := [0.0, 90.0, 180.0]) -> void:
 	for speed: float in speeds:
-		for heading: float in [0.0, 90.0, 180.0]:
+		for heading: float in headings:
 			var scene: Node3D = load("res://scenes/%s.tscn" % file).instantiate()
 			root.add_child(scene)
 			scene.set_physics_process(false)

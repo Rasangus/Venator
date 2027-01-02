@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/butler_ghoul.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_mordomo.tscn" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.4
+height = 1.75
+
+[node name="GhoulMordomo" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 200.0
+run_speed = 4.2
+circle_speed = 1.8
+circle_distance = 3.2
+turn_rate = 3.0
+attack_pause = Vector2(0.6, 1.4)
+stun_limit = 70.0
+max_posture = 170.0
+rise_health = 90.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("corpo")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+coat = "Tail"
+
+[node name="Corpo" parent="Model" instance=ExtResource("3")]
