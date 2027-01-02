@@ -5,8 +5,8 @@ extends SceneTree
 
 const ITEMS := {
 	"ponte": ["Flintlock", "Chave", "sobretudo"],
-	"cidade": ["Machado", "Bacamarte", "Chave", "Frasco"],
-	"hospital": ["Revolver", "ChaveDiretor", "Besta", "Chave", "Frasco", "chapeu"],
+	"cidade": ["Machado", "Bacamarte", "Chave", "AguaBenta", "Frasco"],
+	"hospital": ["Revolver", "ChaveDiretor", "Besta", "Chave", "AguaBenta", "Frasco", "chapeu"],
 	"floresta": ["Frasco"],
 	"mansao": ["Claymore", "Mosquete", "BrasaoAposentos", "BrasaoCapela", "Frasco"],
 }

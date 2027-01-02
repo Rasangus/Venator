@@ -545,7 +545,7 @@ def forest():
 
     s.inst("Player", "player", (0, .1, 1.5), camera_rig='NodePath("../CameraRig")',
            melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte", "revolver", "besta"])',
-           relics_found='Array[String](["fogo_grego", "cruz"])', max_fires=3)
+           relics_found='Array[String](["fogo_grego", "cruz", "agua_benta"])', max_fires=3, max_waters=4)
     s.inst("CameraRig", "camera_rig", (0, 0, 0), target='NodePath("../Player")')
     s.nodes[-1] = "\n".join(l for l in s.nodes[-1].split("\n") if not l.startswith("transform"))
     return s, free

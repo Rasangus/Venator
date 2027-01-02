@@ -143,6 +143,7 @@ godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/variacoes_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/sequencia_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/idioma_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/mapa_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe

@@ -3652,8 +3652,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1.5)
 camera_rig = NodePath("../CameraRig")
 melee_found = Array[String](["sabre", "machado"])
 guns_found = Array[String](["flintlock", "bacamarte", "revolver", "besta"])
-relics_found = Array[String](["fogo_grego", "cruz"])
+relics_found = Array[String](["fogo_grego", "cruz", "agua_benta"])
 max_fires = 3
+max_waters = 4
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("60_camera_rig")]
 target = NodePath("../Player")

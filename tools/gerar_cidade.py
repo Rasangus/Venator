@@ -516,7 +516,7 @@ def furnish(s):
     put("Tina", "tina_cal", (-53, -65), (-58, -76), (-50, -77.5))
     put("Varal", "varal_couros", (-62, -71, 90), (-51, -68.6, 12), (-61, -93, 0), (-55, -93, 0), (-61, -97.5, 0), (-55, -97.5, 0), (-50, -102, 90), (-60, -102.5, 8))
     put("Lampiao", "lampiao", (-46.8, -75.4), (-65.2, -63), (-63.3, -84), (-65, -100), (-47, -95.5), (-54, -105))
-    put("LampiaoApagado", "lampiao_apagado", (-47, -63), (-65, -79), (-65, -89), (-42, -90.6))
+    put("LampiaoApagado", "lampiao_apagado", (-46.4, -62.45), (-65, -79), (-65, -89), (-42, -90.6))
     put("Barris", "barris", (-47.4, -79), (-65, -105, 90), (-43.8, -73.3))
     put("Carruagem", "carruagem", (-50, -90.5, 80))
     # Alfândega, armazém e beco dos fardos.
@@ -587,6 +587,7 @@ def furnish(s):
           {"transform": xf((17, 0, -131.6)), "script": s.res("Script", "res://scripts/interactable.gd"),
            "label": '"Entrar no hospital"', "radius": 2.2})
 
+    s.inst("AguaBenta", "props/agua_benta", (-0.8, 0, -108.5))
     s.inst("FogoGrego", "props/fogo_grego", (-44.5, 0, -71))
     s.inst("FogoGregoFardos", "props/fogo_grego", (84, 0, -43.2), 180)
 

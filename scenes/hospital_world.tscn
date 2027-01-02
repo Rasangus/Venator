@@ -86,6 +86,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ghoul_mega.tscn" id="84_ghoul_mega"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="85_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="86_camera_rig"]
+[ext_resource type="PackedScene" path="res://scenes/props/agua_benta.tscn" id="agua_benta"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(16, 1, 12)
@@ -8945,6 +8946,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 56.5, 0, -6)
 [node name="Cruz" parent="." instance=ExtResource("76_cruz")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.2, 0, -62.2)
 
+[node name="AguaBenta" parent="." instance=ExtResource("agua_benta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.8, 0, -62.2)
+
 [node name="FogoGrego" parent="." instance=ExtResource("77_fogo_grego")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -56.8, 0, -86.5)
 
@@ -9446,8 +9450,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
 camera_rig = NodePath("../CameraRig")
 melee_found = Array[String](["sabre", "machado"])
 guns_found = Array[String](["flintlock", "bacamarte"])
-relics_found = Array[String](["fogo_grego"])
+relics_found = Array[String](["fogo_grego", "agua_benta"])
 max_fires = 2
+max_waters = 3
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("86_camera_rig")]
 target = NodePath("../Player")
