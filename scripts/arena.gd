@@ -17,7 +17,7 @@ var _remains: Array[Ghoul] = []
 
 func _ready() -> void:
 	player.died.connect(_on_player_died)
-	for relic: String in ["fogo_grego", "cruz"]:
+	for relic: String in ["fogo_grego", "agua_benta", "cruz"]:
 		player.gain_relic(relic)
 	start.call_deferred()
 

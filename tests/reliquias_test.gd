@@ -28,6 +28,7 @@ func _run() -> void:
 	player = arena.player
 	player.read_mouse = false
 	await _test_fire()
+	await _test_water()
 	await _test_cross()
 	for boss: String in ["lobisomem", "vampiro"]:
 		await _test_boss(boss)
@@ -43,17 +44,14 @@ func _test_fire() -> void:
 	# Dois na área, um fora.
 	await _reset([Vector3(0, 0, -6), Vector3(2, 0, -6), Vector3(0, 0, 5)])
 	await _press("greek_fire")
-	await _until(func() -> bool: return ghouls[0].state == Ghoul.State.DAZED, 90)
+	await _until(func() -> bool: return ghouls[0].state == Ghoul.State.BROKEN, 90)
 	_check(player.fires == 1, "fogo grego gasta uma das 2 unidades")
 	_check(ghouls[0].health == 120.0 and ghouls[1].health == 120.0 and ghouls[2].health == 160.0,
 		"explosão tira 40 de todos na área e de ninguém fora (vida %d, %d, %d)" % [ghouls[0].health, ghouls[1].health, ghouls[2].health])
-	_check(ghouls[1].state == Ghoul.State.DAZED and ghouls[0].is_burning() and ghouls[1].is_burning(), "todos na área atordoados e em chamas")
-	var frames := 0
-	while ghouls[0].state == Ghoul.State.DAZED and frames < 400:
-		frames += 1
-		await physics_frame
-	_check(absf(frames / 60.0 - 2.5) < 0.25, "atordoamento de %.1f s" % (frames / 60.0))
-	await _wait(200)
+	_check(ghouls[1].state == Ghoul.State.BROKEN and ghouls[0].posture == ghouls[0].max_posture and ghouls[0].can_be_staked(),
+		"a barra de stun enche e todos na área aceitam a estaca")
+	_check(ghouls[0].is_burning() and ghouls[1].is_burning() and player.health == player.max_health, "em chamas, e Matteo, de longe, ileso")
+	await _wait(330)
 	_check(is_equal_approx(ghouls[0].health, 80.0) and not ghouls[0].is_burning(), "queima tira mais 40 em 5 s e apaga (vida %d)" % ghouls[0].health)
 	await _press("greek_fire")
 	await _wait(60)
@@ -77,34 +75,96 @@ func _test_fire() -> void:
 	_check(ghouls[0].can_be_staked() or ghouls[0].state_time < 0.5, "derrubado pelo fogo, aceita a estaca")
 
 
+	# Finalizar com a estaca quem o fogo derrubou, e o fogo perto demais.
+	await _reset([Vector3(0, 0, -4.2)])
+	await _press("greek_fire")
+	await _until(func() -> bool: return ghouls[0].state == Ghoul.State.BROKEN, 90)
+	player.global_position = ghouls[0].global_position + Vector3(0, 0, 1.5)
+	await _wait(30)
+	await _press("stake")
+	await _wait(80)
+	_check(ghouls[0].is_gone(), "a estaca finaliza quem o fogo derrubou")
+	await _reset([Vector3(0, 0, -2)])
+	player.armor = 0
+	await _press("greek_fire")
+	await _until(func() -> bool: return player.state == Player.State.HURT, 90)
+	_check(is_equal_approx(player.health, player.max_health - 40.0), "dentro da área, Matteo perde 40, sem morrer (vida %d)" % player.health)
+
+
+func _test_water() -> void:
+	await _reset([Vector3(0, 0, -2), Vector3(2, 0, -2), Vector3(0, 0, 5)])
+	await _press("holy_water")
+	await _wait(12)
+	_check(is_instance_valid(player._marker), "o disco mostra a área no preparo")
+	await _until(func() -> bool: return ghouls[0].health < 160.0, 90)
+	await _wait(3)
+	_check(player.waters == 2 and player.fires == 2, "água benta gasta uma das 3, e não o fogo grego")
+	_check(ghouls[0].health == 80.0 and ghouls[1].health == 80.0 and ghouls[2].health == 160.0,
+		"tira 80 de todos na área (vida %d, %d, %d)" % [ghouls[0].health, ghouls[1].health, ghouls[2].health])
+	await _wait(200)
+	_check(ghouls[0].health == 80.0 and ghouls[0].posture == 0.0 and ghouls[0].state == Ghoul.State.CHASE, "uma vez só, sem queimar nem atordoar")
+	_check(player.health == player.max_health, "não fere Matteo, mesmo na área")
+	await _press("holy_water")
+	await _wait(6)
+	await _press("dodge")
+	_check(player.state == Player.State.DODGE and player.waters == 2 and player._marker == null, "esquiva cancela sem gastar")
+	player.respawn(false)
+	_check(player.waters == 3, "descansar repõe")
+
+
 func _test_cross() -> void:
-	await _reset([Vector3(0, 0, -4), Vector3(1.5, 0, -4), Vector3(0, 0, 3)])
+	# Três segundos na luz: cinzas, sem estaca. O que está atrás nada sofre.
+	await _reset([Vector3(0, 0, -4), Vector3(1.2, 0, -4), Vector3(0, 0, 3)])
+	var samples := player.samples
 	await _press("cross")
-	await _wait(40)
-	_check(ghouls[0].health == 40.0 and ghouls[1].health == 40.0 and ghouls[2].health == 160.0,
-		"cruz tira 120 de quem está no cone (vida %d, %d, atrás %d)" % [ghouls[0].health, ghouls[1].health, ghouls[2].health])
-	_check(player.cross_wait > 28.0, "e começa a recarregar")
-	await _wait(40)
+	await _wait(25 + 150)
+	_check(ghouls[0].state != Ghoul.State.DYING and ghouls[0].health < 80.0 and player._beam != null, "com 2,5 s de luz, ainda de pé e ferido (vida %d)" % ghouls[0].health)
+	await _wait(75)
+	_check(ghouls[0].is_gone() and ghouls[1].is_gone() and ghouls[0]._ashes, "com 3 s, os dois do cone viram cinzas")
+	_check(ghouls[2].health == 160.0, "quem está atrás nada sofre")
+	_check(player.samples == samples + 2, "cada um rende a sua amostra")
+	_check(player._beam == null and player.cross_wait > 28.0, "a luz se apaga e a cruz começa a recarregar (%.0f s)" % player.cross_wait)
+	await _wait(60)
+	_check(ghouls[0].model.get_child_count() > 0 and not ghouls[0].model.body.visible, "do corpo sobra só o monte de cinzas")
 	await _press("cross")
 	await _wait(3)
 	_check(player.state == Player.State.MOVE, "não sai antes de recarregar")
-	player.cross_wait = 0.1
-	await _wait(10)
+	# Sair da luz antes do fim deixa só o dano.
+	await _reset([Vector3(0, 0, -4)])
 	await _press("cross")
-	_check(player.state == Player.State.CROSS, "recarregada, sai de novo")
-	await _wait(4)
+	await _wait(25 + 60)
+	ghouls[0].global_position = player.global_position + Vector3(0, 0, 4)
+	await _wait(150)
+	_check(ghouls[0].state == Ghoul.State.CHASE and ghouls[0].health >= 110.0 and ghouls[0].health <= 125.0, "1 s de luz tira só cerca de 40 (vida %d)" % ghouls[0].health)
+	# Caído também vira cinzas; e a esquiva interrompe, com recarga parcial.
+	await _reset([Vector3(0, 0, -3)])
+	ghouls[0].health = 1.0
+	ghouls[0]._fall()
+	await _press("cross")
+	await _wait(25 + 185)
+	_check(ghouls[0].is_gone() and ghouls[0]._ashes, "quem está caído na luz também vira cinzas")
+	await _reset([Vector3(0, 0, -4)])
+	await _press("cross")
+	await _wait(6)
 	await _press("dodge")
-	_check(player.state == Player.State.DODGE and player.cross_wait == 0.0, "esquiva cancela a cruz sem gastar")
-	await _reset([Vector3(0, 0, -8)])
-	await _press("cross")
+	_check(player.state == Player.State.DODGE and player.cross_wait == 0.0, "esquiva antes da luz não gasta a cruz")
 	await _wait(40)
-	_check(ghouls[0].health == 160.0, "cruz não alcança 8 m")
-	await _reset([Vector3(0, 0, -1.5)])
-	ghouls[0].start_attack("swipe")
-	await _wait(roundi(ghouls[0]._attack.hits[0][0] * 60) - 12)
 	await _press("cross")
-	await _until(func() -> bool: return player.state == Player.State.HURT, 60)
-	_check(player.state == Player.State.HURT and player.cross_wait == 0.0, "levar golpe antes do clarão não gasta a cruz")
+	await _wait(25 + 60)
+	await _press("dodge")
+	_check(player.state == Player.State.DODGE and player._beam == null and absf(player.cross_wait - 10.0) < 1.5,
+		"esquiva apaga a luz, e 1 s dela custa um terço da recarga (%.1f s)" % player.cross_wait)
+	# Ghoul solto, com a inteligência ligada, fica preso na luz.
+	await _reset([Vector3(0, 0, -5)])
+	ghouls[0].ai_enabled = true
+	for i in 200:
+		player.cursor = ghouls[0].global_position
+		if i == 0:
+			Input.action_press("cross")
+		elif i == 2:
+			Input.action_release("cross")
+		await physics_frame
+	_check(ghouls[0].state == Ghoul.State.DYING and player.health == player.max_health, "um ghoul que avança de frente não escapa da luz")
 
 
 func _test_boss(id: String) -> void:
@@ -119,6 +179,7 @@ func _test_boss(id: String) -> void:
 	await _press("greek_fire")
 	await _until(func() -> bool: return boss.is_burning(), 90)
 	_check(boss.state == Ghoul.State.DAZED and boss.health == boss.max_health - 40.0, "%s: o fogo fere e atordoa" % id)
+	_check(is_equal_approx(boss.posture, boss.max_posture * 0.4) and not boss.can_be_staked(), "%s: e enche 40%% da barra de stun" % id)
 	await _wait(85)
 	_check(boss.state != Ghoul.State.DAZED, "%s: atordoado só por 1,2 s" % id)
 	player.cursor = boss.global_position
@@ -128,6 +189,13 @@ func _test_boss(id: String) -> void:
 		dazed = dazed or boss.state == Ghoul.State.DAZED
 		await physics_frame
 	_check(not dazed and boss.health < boss.max_health - 80.0, "%s: o segundo fogo seguido fere, mas não atordoa" % id)
+	await _wait(300)
+	boss.extinguish()
+	boss.health = boss.max_health
+	player.cursor = boss.global_position
+	await _press("cross")
+	await _wait(220)
+	_check(absf(boss.max_health - boss.health - 120.0) < 11.0 and not boss.is_gone(), "%s: a luz tira 120 em 3 s, sem virar cinzas (tirou %d)" % [id, boss.max_health - boss.health])
 	boss.health = boss.max_health * boss.rage_at + 2.0
 	boss.ignite(8.0, 2.0)
 	await _wait(60)
@@ -152,7 +220,7 @@ func _test_domestic() -> void:
 	player.cursor = ghoul.global_position
 	await _press("greek_fire")
 	await _wait(60)
-	_check(ghoul.state == Ghoul.State.DAZED and ghoul.is_burning(), "ghoul doméstico: atordoado e em chamas")
+	_check(ghoul.state == Ghoul.State.BROKEN and ghoul.is_burning(), "ghoul doméstico: ajoelhado e em chamas")
 	ghoul.queue_free()
 	await _wait(2)
 
@@ -163,7 +231,7 @@ func _test_stage() -> void:
 	Progress.clear()
 	var stage: Stage = load("res://scenes/cidade_world.tscn").instantiate()
 	var found := {}
-	for id: String in ["fogo_grego", "cruz"]:
+	for id: String in ["fogo_grego", "agua_benta", "cruz"]:
 		found[id] = load("res://scenes/props/%s.tscn" % id).instantiate()
 		stage.add_child(found[id])
 	var another: Pickup = load("res://scenes/props/fogo_grego.tscn").instantiate()
@@ -177,15 +245,16 @@ func _test_stage() -> void:
 	for id: String in found:
 		found[id].use()
 	await _wait(2)
-	_check(matteo.relics_found == ["fogo_grego", "cruz"] and matteo.fires == 2, "pegar dá os dois, com 2 fogos gregos")
+	_check(matteo.relics_found == ["fogo_grego", "agua_benta", "cruz"] and matteo.fires == 2 and matteo.waters == 3, "pegar dá os três, com 2 fogos gregos e 3 águas bentas")
 	another.use()
 	await _wait(2)
 	_check(matteo.max_fires == 3, "outro achado aumenta para 3")
 	Progress.keep(matteo)
 	matteo.relics_found.clear()
 	matteo.max_fires = 0
+	matteo.max_waters = 0
 	Progress.restore(matteo)
-	_check(matteo.relics_found == ["fogo_grego", "cruz"] and matteo.fires == 3, "vão junto no progresso salvo")
+	_check(matteo.relics_found == ["fogo_grego", "agua_benta", "cruz"] and matteo.fires == 3 and matteo.waters == 3, "vão junto no progresso salvo")
 	Progress._kept.erase("relics")
 	Progress._kept.erase("fires")
 	_check(Progress.restore(matteo) and matteo.relics_found.is_empty(), "jogo salvo antigo ainda abre")
@@ -214,16 +283,28 @@ func _take_shots() -> void:
 		await _shot(moment[1])
 	await _reset(places)
 	await _press("cross")
-	for moment: Array in [[20, "cruz_preparo"], [5, "cruz_clarao"], [6, "cruz_clarao_2"], [200, "cruz_recarga"]]:
+	for moment: Array in [[60, "cruz_luz"], [90, "cruz_luz_2"], [45, "cruz_brasa"], [20, "cruz_cinzas"], [60, "cruz_cinzas_2"]]:
+		await _wait(moment[0])
+		await _shot(moment[1])
+	await _reset(places)
+	await _press("holy_water")
+	for moment: Array in [[12, "agua_preparo"], [33, "agua_respingo"], [8, "agua_respingo_2"]]:
 		await _wait(moment[0])
 		await _shot(moment[1])
 	await _reset([])
-	var x := -1.5
-	for id: String in ["fogo_grego", "cruz"]:
+	player.health = 30.0
+	player._enter(Player.State.HEAL, "heal")
+	await _wait(36)
+	await _shot("cura")
+	await _wait(14)
+	await _shot("cura_2")
+	await _wait(40)
+	var x := -2.4
+	for id: String in ["fogo_grego", "agua_benta", "cruz", "frasco_extra"]:
 		var prop: Node3D = load("res://scenes/props/%s.tscn" % id).instantiate()
 		prop.position = player.position + Vector3(x, 0, -2)
 		arena.add_child(prop)
-		x += 3.0
+		x += 1.8
 	await _wait(10)
 	await _shot("itens")
 	var pause: PauseMenu = main.get_node("Pause")

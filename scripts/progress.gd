@@ -40,6 +40,7 @@ static func keep(player: Player) -> void:
 		"heals": player.max_heals,
 		"relics": player.relics_found.duplicate(),
 		"fires": player.max_fires,
+		"waters": player.max_waters,
 		"samples": player.samples,
 		"skills": player.skills.duplicate(),
 		"played": played,
@@ -72,6 +73,8 @@ static func restore(player: Player) -> bool:
 	player.relics_found.assign(_kept.get("relics", []))
 	player.max_fires = _kept.get("fires", 0)
 	player.fires = player.max_fires
+	player.max_waters = _kept.get("waters", 0)
+	player.waters = player.max_waters
 	player.samples = _kept.get("samples", 0)
 	player.skills.merge(_kept.get("skills", {}), true)
 	player.apply_skills()

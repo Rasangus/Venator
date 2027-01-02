@@ -5,8 +5,12 @@ const BLOOD := Color("963a30")
 const SPARK := Color("f6d08a")
 const DUST := Color("75597a")
 const ASH := Color("788a9c")
+const CINDER := Color("3b3f52")
 const HEAL := Color("9da362")
 const FLAME := Color("e89a50")
+## Cura de Matteo.
+const CURE := Color("c8503c")
+const HOLY := Color("d8dcd2")
 
 
 static func burst(parent: Node3D, at: Vector3, color: Color, amount := 14, speed := 4.0,
@@ -152,6 +156,52 @@ static func blast(parent: Node3D, at: Vector3, radius: float) -> void:
 	end.tween_property(fire, "emitting", false, 0.0)
 	end.tween_interval(0.8)
 	end.tween_callback(fire.queue_free)
+
+
+## Contorno de um círculo no chão, sem posição nem duração.
+static func ring(radius: float, width: float, color: Color) -> MeshInstance3D:
+	var mesh := TorusMesh.new()
+	mesh.outer_radius = radius
+	mesh.inner_radius = radius - width
+	mesh.rings = 40
+	mesh.ring_segments = 3
+	mesh.material = flat(color)
+	var shape := MeshInstance3D.new()
+	shape.mesh = mesh
+	shape.scale.y = 0.2
+	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shape.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	return shape
+
+
+## Monte que sobra de quem a cruz desfez.
+static func ash_pile(girth: float) -> Node3D:
+	var pile := Node3D.new()
+	var size := 1.35 + girth
+	for part: Array in [[0.55, 0.14, Vector3.ZERO, CINDER], [0.34, 0.24, Vector3(0.06, 0, -0.05), ASH], [0.22, 0.1, Vector3(-0.5, 0, 0.3), CINDER]]:
+		var heap := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.bottom_radius = part[0] * size
+		mesh.top_radius = part[0] * size * 0.25
+		mesh.height = part[1] * size
+		mesh.radial_segments = 7
+		mesh.rings = 0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = part[3]
+		mesh.material = material
+		heap.mesh = mesh
+		heap.position = part[2] * size + Vector3.UP * mesh.height * 0.5
+		pile.add_child(heap)
+	return pile
+
+
+## Água benta que se quebra: respingo claro, sem nada que continue depois.
+static func holy_splash(parent: Node3D, at: Vector3, radius: float) -> void:
+	sector(parent, at, Vector3.FORWARD, radius, 360.0, Color(HOLY, 0.7), 0.45)
+	light(parent, at + Vector3.UP * 1.2, HOLY, 7.0, radius * 2.6, 0.5)
+	burst(parent, at + Vector3.UP * 0.2, HOLY, 60, 7.5, Vector3.UP, 0.13, 0.6, 75.0)
+	burst(parent, at + Vector3.UP * 0.2, ASH, 36, 5.0, Vector3.UP, 0.17, 0.7, 60.0)
+	burst(parent, at + Vector3.UP * 0.4, SPARK, 16, 4.0, Vector3.UP, 0.08, 0.8, 50.0)
 
 
 ## Labaredas contínuas, do amarelo ao vermelho, em volta da origem.

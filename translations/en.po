@@ -753,11 +753,11 @@ msgstr "Take the Greek fire"
 msgid "Pegar a cruz"
 msgstr "Take the cross"
 
-msgid "Atordoa e incendeia. Descansar repõe"
-msgstr "Stuns and burns. Resting restores it"
+msgid "Derruba todos na área. Fere Matteo também"
+msgstr "Brings down everyone in the blast. Hurts Matteo too"
 
-msgid "Fere muito quem está à frente e recarrega sozinha"
-msgstr "Deals heavy damage in front and recharges on its own"
+msgid "Três segundos na luz e o ghoul vira cinzas"
+msgstr "Three seconds in its light turns a ghoul to ashes"
 
 msgid "jogar fogo grego no cursor"
 msgstr "throw Greek fire at the cursor"
@@ -866,3 +866,21 @@ msgstr "Dietrich is defeated and the plague is no more."
 
 msgid "A cidade pertence aos vivos mais uma vez."
 msgstr "The city belongs to the living once more."
+
+msgid "água benta"
+msgstr "holy water"
+
+msgid "Água benta"
+msgstr "Holy water"
+
+msgid "Pegar a água benta"
+msgstr "Take the holy water"
+
+msgid "Fere todos na área. Descansar repõe"
+msgstr "Hurts everyone in the area. Resting restores it"
+
+msgid "jogar água benta no cursor"
+msgstr "throw holy water at the cursor"
+
+msgid "Benzida por Matteo. Só queima quem já morreu."
+msgstr "Blessed by Matteo. It only burns the dead."

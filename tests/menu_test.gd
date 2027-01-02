@@ -42,7 +42,14 @@ func _run() -> void:
 	await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	await _shot("controles")
-	_check(list.position.y + list.height() < current_scene.overlay.size.y, "os controles cabem na tela")
+	# A janela com menos linhas de pixels entre as comuns. Sem tela, ela seria de 64 x 64.
+	var window := root.size
+	root.size = Vector2i(1366, 768)
+	await process_frame
+	await process_frame
+	_check(list.position.y >= 0.0 and list.position.y + list.height() < current_scene.overlay.size.y, "os controles cabem na tela (%d + %d de %d)" % [list.position.y, list.height(), current_scene.overlay.size.y])
+	root.size = window
+	await process_frame
 	await _key(KEY_ESCAPE)
 	await _click(list, Vector2(10, 5))
 	await _wait(90)

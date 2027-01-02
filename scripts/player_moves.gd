@@ -260,13 +260,11 @@ const CLIPS := {
 			"leg_l": Vector3(34, 0, 0), "knee_l": Vector3(-36, 0, 0), "leg_r": Vector3(-26, 0, 0), "knee_r": Vector3(-16, 0, 0)}],
 		[0.58, "out", {"torso": Vector3(-26, -42, 0), "arm_l": Vector3(48, -20, 0)}],
 	],
-	# Ergue a cruz diante do corpo; o clarão sai com o braço esticado.
+	# Ergue a cruz diante do corpo e a mantém no alto. As pernas ficam livres para andar.
 	"cross": [
-		[0.2, "out", {"torso": Vector3(-8, -12, 0), "head": Vector3(-8, 0, 0), "arm_l": Vector3(52, -30, 0), "elbow_l": Vector3(104, 0, 0), "arm_r": Vector3(-10, 0, 20),
-			"leg_l": Vector3(10, 0, 0), "knee_l": Vector3(-16, 0, 0), "leg_r": Vector3(-10, 0, 0), "knee_r": Vector3(-12, 0, 0)}],
-		[0.42, "in", {"torso": Vector3(8, -34, 0), "head": Vector3(6, 24, 0), "arm_l": Vector3(104, 30, 0), "elbow_l": Vector3(0, 0, 0), "arm_r": Vector3(-34, 0, 40),
-			"leg_l": Vector3(30, 0, 0), "knee_l": Vector3(-28, 0, 0), "leg_r": Vector3(-26, 0, 0), "knee_r": Vector3(-10, 0, 0)}],
-		[0.85, "lin", {"torso": Vector3(10, -34, 0), "arm_l": Vector3(106, 30, 0)}],
+		[0.2, "out", {"torso": Vector3(-8, -12, 0), "head": Vector3(-8, 0, 0), "arm_l": Vector3(52, -30, 0), "elbow_l": Vector3(104, 0, 0), "arm_r": Vector3(-10, 0, 20)}],
+		[0.42, "in", {"torso": Vector3(8, -34, 0), "head": Vector3(6, 24, 0), "arm_l": Vector3(104, 30, 0), "elbow_l": Vector3(0, 0, 0), "arm_r": Vector3(-34, 0, 40)}],
+		[3.4, "lin", {"torso": Vector3(12, -34, 0), "arm_l": Vector3(108, 30, 0)}],
 	],
 	# Mira com a mão esquerda até o tiro sair.
 	"shoot": [

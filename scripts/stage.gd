@@ -361,7 +361,7 @@ func _improve() -> void:
 	busy = false
 
 
-# --- Fogo grego e cruz ---
+# --- Fogo grego, água benta e cruz ---
 
 func _on_relic_found(item: Pickup) -> void:
 	var first := item.relic not in player.relics_found
@@ -372,11 +372,17 @@ func _on_relic_found(item: Pickup) -> void:
 	else:
 		Sfx.play(player, "item")
 	if item.relic == "cruz":
-		notice("Cruz", "Fere muito quem está à frente e recarrega sozinha", "cruz")
+		notice("Cruz", "Três segundos na luz e o ghoul vira cinzas", "cruz")
 		if first:
 			hint([["V", "erguer a cruz", func() -> bool: return player.state == Player.State.CROSS]], 40.0)
+	elif item.relic == "agua_benta":
+		if first:
+			notice("Água benta", "Fere todos na área. Descansar repõe", "agua_benta")
+			hint([["B", "jogar água benta no cursor", func() -> bool: return player.state == Player.State.THROW]], 40.0)
+		else:
+			notice("Água benta", tr("Matteo agora leva %d") % player.max_waters, "agua_benta")
 	elif first:
-		notice("Fogo grego", "Atordoa e incendeia. Descansar repõe", "fogo_grego")
+		notice("Fogo grego", "Derruba todos na área. Fere Matteo também", "fogo_grego")
 		hint([["G", "jogar fogo grego no cursor", func() -> bool: return player.state == Player.State.THROW]], 40.0)
 	else:
 		notice("Fogo grego", tr("Matteo agora leva %d") % player.max_fires, "fogo_grego")

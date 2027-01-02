@@ -58,6 +58,11 @@ const SETTLE_TIME := 1.5
 const CORPSE_TINT := Color("15131c")
 ## Intervalo entre as queimaduras.
 const BURN_TICK := 0.5
+## Na luz da cruz: intervalo entre as queimaduras e quanto do passo sobra.
+const LIGHT_TICK := 0.25
+const LIGHT_SLOW := 0.3
+## Fora da luz por mais que isto, o tempo dentro dela volta a zero.
+const LIGHT_MEMORY := 0.2
 
 var state := State.CHASE
 var posture := 0.0
@@ -82,6 +87,11 @@ var _burn_left := 0.0
 var _burn_damage := 0.0
 var _burn_wait := 0.0
 var _flames: Node3D
+## Tempo seguido na luz da cruz, tempo desde que ela o tocou e espera até a próxima queimadura.
+var _basked := 0.0
+var _dark := INF
+var _light_wait := 0.0
+var _ashes := false
 var _gone := false
 var _detour := 0.0
 var _path := PackedVector3Array()
@@ -110,6 +120,9 @@ func _physics_process(delta: float) -> void:
 		posture = maxf(0.0, posture - posture_regen * delta)
 	_daze_rest = maxf(0.0, _daze_rest - delta)
 	_update_burn(delta)
+	_dark += delta
+	if _dark > LIGHT_MEMORY:
+		_basked = 0.0
 
 	match state:
 		State.CHASE: _process_chase(delta)
@@ -339,10 +352,29 @@ func _process_roar(_delta: float) -> void:
 
 func _process_dying(delta: float) -> void:
 	_move_body(Vector3.ZERO, 30.0, delta)
+	if _ashes:
+		_process_ashes()
+		return
 	# O corpo escurece, para não parecer que ainda vai se levantar.
 	model.body.flash(0.55 * smoothstep(0.4, 1.3, state_time), CORPSE_TINT)
 	if state_time >= 1.0 and not _gone:
 		_gone = true
+		destroyed.emit()
+	if state_time >= SETTLE_TIME:
+		model.rest_for_good()
+		set_physics_process(false)
+
+
+## Clareia como brasa e desmancha: sobra só o monte de cinzas.
+func _process_ashes() -> void:
+	model.body.flash(minf(1.0, state_time * 4.0), Fx.SPARK if state_time < 0.3 else Fx.ASH)
+	if state_time >= 0.55 and not _gone:
+		_gone = true
+		for part: Node3D in model.get_children().filter(func(child: Node) -> bool: return child is Node3D):
+			part.hide()
+		add_child(Fx.ash_pile(girth))
+		for color: Color in [Fx.ASH, Fx.CINDER]:
+			Fx.burst(get_parent(), global_position + Vector3.UP, color, 46, 2.6, Vector3.UP, 0.13, 1.1, 80.0)
 		destroyed.emit()
 	if state_time >= SETTLE_TIME:
 		model.rest_for_good()
@@ -382,6 +414,8 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	var stun: float = attack.posture * (WARNING_STUN if caught else 1.0)
 	if caught:
 		_show_caught(away)
+	# O fogo grego enche parte da barra, seja qual for o tamanho dela.
+	stun = maxf(stun, max_posture * _fill_share(attack))
 	posture += stun
 	_stun += stun
 	_stun_wait = STUN_MEMORY
@@ -403,6 +437,10 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		_enter(State.FLINCH, "flinch")
 		Sfx.play(self, hurt_sound)
 	return HitResult.HIT
+
+
+func _fill_share(attack: Dictionary) -> float:
+	return attack.get("fills", 0.0)
 
 
 ## Atordoa por `time`, interrompendo o que ele fazia. Devolve false se ele resistir.
@@ -498,6 +536,53 @@ func perish() -> void:
 	if state != State.DOWN:
 		_fall()
 	_die()
+
+
+# --- Luz da cruz ---
+
+## Os chefes só se ferem.
+func turns_to_ash() -> bool:
+	return true
+
+
+## Um quadro dentro da luz da cruz: fere, prende o passo e, com tempo bastante, desfaz em cinzas.
+## Vale também para quem está caído ou ajoelhado.
+func bask(damage_per_second: float, delta: float) -> void:
+	if state == State.DYING or not _can_burn():
+		return
+	_basked += delta
+	_dark = 0.0
+	_light_wait -= delta
+	if turns_to_ash():
+		# Ofuscado, não começa outro ataque; o que já começou continua.
+		_wait = maxf(_wait, 0.15)
+	if _light_wait <= 0.0:
+		_light_wait += LIGHT_TICK
+		model.flash(Fx.SPARK, 0.1)
+		Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.9, Fx.FLAME if _basked < 1.5 else Fx.SPARK,
+			roundi(4 + _basked * 5), 2.0, Vector3.UP, 0.12, 0.5)
+		if turns_to_ash():
+			health = maxf(0.0, health - damage_per_second * LIGHT_TICK)
+		elif is_active():
+			_scorch(damage_per_second * LIGHT_TICK)
+	if turns_to_ash() and (_basked >= Relics.CROSS.ash or (health <= 0.0 and is_active())):
+		_burn_to_ashes()
+
+
+func _burn_to_ashes() -> void:
+	health = 0.0
+	_ashes = true
+	_set_solid(false)
+	Sfx.play(self, "fogueira_acende", 2.0)
+	if state != State.DOWN:
+		model.play(_clips()["broken"])
+	_die()
+
+
+func _move_body(wanted: Vector3, acceleration: float, delta: float) -> void:
+	if _dark < LIGHT_MEMORY and state == State.CHASE and turns_to_ash():
+		wanted *= LIGHT_SLOW
+	super(wanted, acceleration, delta)
 
 
 # --- Fogo ---

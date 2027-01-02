@@ -42,9 +42,10 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export var melee_found: Array[String] = ["sabre", "machado", "claymore"]
 @export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver", "mosquete", "besta"]
 @export var reload_speed := 1.5
-## Itens especiais já achados: "fogo_grego" e "cruz" (ver Relics).
+## Itens especiais já achados: "fogo_grego", "agua_benta" e "cruz" (ver Relics).
 @export var relics_found: Array[String] = []
 @export var max_fires := 0
+@export var max_waters := 0
 ## Graus em torno do cursor em que o tiro se ajusta ao inimigo.
 @export var gun_assist := 14.0
 ## Nós das mãos que seguram a arma branca e a de fogo.
@@ -108,6 +109,8 @@ var gun: Gun
 var gun_denied := 0.0
 ## Fogos gregos que restam. Descansar repõe.
 var fires := 0
+## O mesmo, para a água benta.
+var waters := 0
 ## Segundos até a cruz poder ser usada de novo.
 var cross_wait := 0.0
 ## Item especial que se tentou usar sem poder, e por quanto tempo avisar.
@@ -143,6 +146,10 @@ var _buffer_time := 0.0
 var _stake_target: Ghoul
 var _done := false
 var _parry_wait := 0.0
+## Frasco na mão durante o arremesso, e o círculo que mostra onde ele vai cair.
+var _throwing := "fogo_grego"
+var _marker: Node3D
+var _beam: CrossBeam
 var _dropped_weapon: Node3D
 var _guns := {}
 var _gun_model: Node3D
@@ -164,6 +171,7 @@ func _ready() -> void:
 	stamina = max_stamina
 	heals = max_heals
 	fires = max_fires
+	waters = max_waters
 	for id in guns_found:
 		_guns[id] = Gun.new(id)
 	equip_melee(melee_found[0])
@@ -223,6 +231,7 @@ func respawn(animated := true) -> void:
 	stamina = max_stamina
 	heals = max_heals
 	fires = max_fires
+	waters = max_waters
 	cross_wait = 0.0
 	_buffer = ""
 	for owned: Gun in _guns.values():
@@ -303,7 +312,7 @@ func _read_commands(delta: float) -> void:
 			Sfx.play(self, "sem_folego", -10.0)
 		else:
 			_remember("parry")
-	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "cross"]:
+	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "holy_water", "cross"]:
 		if Input.is_action_just_pressed(command):
 			_remember(command)
 	if Input.is_action_just_pressed("lock_on"):
@@ -324,8 +333,8 @@ func _can_act() -> bool:
 		State.PARRY: return state_time >= 0.34 or _done
 		State.HURT: return state_time >= 0.3
 		State.WAKE: return state_time >= 1.35
-		State.THROW: return state_time >= Relics.FIRE.chain
-		State.CROSS: return state_time >= Relics.CROSS.chain
+		State.THROW: return state_time >= ThrownFlask.KINDS[_throwing].hit.chain
+		State.CROSS: return state_time >= Relics.CROSS.moment + Relics.CROSS.time
 	return false
 
 
@@ -377,7 +386,10 @@ func _run_buffer() -> void:
 				Sfx.play(self, "troca_arma")
 		"greek_fire":
 			if _may_use("fogo_grego", fires > 0):
-				_enter(State.THROW, "throw")
+				_start_throw("fogo_grego")
+		"holy_water":
+			if _may_use("agua_benta", waters > 0):
+				_start_throw("agua_benta")
 		"cross":
 			if _may_use("cruz", cross_wait <= 0.0):
 				_enter(State.CROSS, "cross")
@@ -397,6 +409,10 @@ func _enter(next: State, clip := "") -> void:
 	state_time = 0.0
 	_done = false
 	trail.active = false
+	_end_beam()
+	if _marker:
+		_marker.queue_free()
+		_marker = null
 	model.stake.visible = false
 	if gun and next != State.RELOAD:
 		gun.abort()
@@ -512,7 +528,7 @@ func _process_heal(delta: float) -> void:
 		heals -= 1
 		health = minf(max_health, health + heal_amount)
 		Sfx.play(self, "cura_efeito")
-		Fx.burst(get_parent(), global_position + Vector3.UP, Fx.HEAL, 14, 2.5)
+		Fx.burst(get_parent(), global_position + Vector3.UP, Fx.CURE, 22, 2.5, Vector3.UP, 0.1, 0.8)
 	if state_time >= HEAL_TIME:
 		_enter(State.MOVE)
 
@@ -704,13 +720,16 @@ func _finish_stage(sound: String) -> void:
 	_enter(State.MOVE)
 
 
-# --- Fogo grego e cruz ---
+# --- Fogo grego, água benta e cruz ---
 
-## Guarda um item especial. Outro fogo grego aumenta em um quantos Matteo leva.
+## Guarda um item especial. Outro igual aumenta em um quantos Matteo leva.
 func gain_relic(id: String) -> void:
 	if id == "fogo_grego":
 		max_fires += 1 if id in relics_found else Relics.FIRST_FIRES
 		fires = max_fires
+	elif id == "agua_benta":
+		max_waters += 1 if id in relics_found else Relics.FIRST_WATERS
+		waters = max_waters
 	if id not in relics_found:
 		relics_found.append(id)
 
@@ -726,66 +745,92 @@ func _may_use(id: String, ready: bool) -> bool:
 
 
 func _recharge_cross(delta: float) -> void:
-	if cross_wait <= 0.0:
+	if cross_wait <= 0.0 or state == State.CROSS:
 		return
 	cross_wait = maxf(0.0, cross_wait - delta)
 	if cross_wait == 0.0 and state != State.DEAD:
 		Sfx.play(self, "cruz_pronta")
 
 
-## Para onde o fogo grego vai: o inimigo travado ou o cursor, até o alcance.
+## Para onde o frasco vai: o inimigo travado ou o cursor, até o alcance.
 func _throw_target() -> Vector3:
 	var offset := flat_to(lock_target.touch_point(global_position) if is_instance_valid(lock_target) else cursor)
-	return global_position + offset.limit_length(Relics.FIRE.range)
+	return global_position + offset.limit_length(ThrownFlask.KINDS[_throwing].hit.range)
+
+
+func _start_throw(id: String) -> void:
+	_throwing = id
+	_enter(State.THROW, "throw")
+	model.show_flask(id)
+	# Mostra a área desde o preparo: dentro da do fogo grego, Matteo também se fere.
+	var kind: Dictionary = ThrownFlask.KINDS[id]
+	_marker = Fx.ring(kind.hit.radius, 0.14, kind.color)
+	get_parent().add_child(_marker)
+	_marker.global_position = _throw_target() + Vector3.UP * 0.07
 
 
 func _process_throw(delta: float) -> void:
+	var flask: Dictionary = ThrownFlask.KINDS[_throwing].hit
 	if not _done:
 		turn_to(flat_to(_throw_target()), 24.0, delta)
+		_marker.global_position = _throw_target() + Vector3.UP * 0.07
 	_move_body(_wish() * reload_speed, acceleration, delta)
-	if state_time >= Relics.FIRE.moment and not _done:
+	if state_time >= flask.moment and not _done:
 		_done = true
-		fires -= 1
-		model.fire_pot.visible = false
-		var thrown := GreekFire.new()
+		if _throwing == "fogo_grego":
+			fires -= 1
+		else:
+			waters -= 1
+		model.show_flask("")
+		var thrown := ThrownFlask.new()
+		thrown.id = _throwing
+		thrown.marker = _marker
+		_marker = null
 		thrown.thrower = self
 		thrown.target = _throw_target()
 		# Sai de dentro do corpo, para não atravessar uma parede encostada.
 		thrown.position = get_parent().to_local(global_position + Vector3.UP * 1.6)
 		get_parent().add_child(thrown)
 		Sfx.play(self, "arremesso")
-	if state_time >= Relics.FIRE.total:
+	if state_time >= flask.total:
 		_enter(State.MOVE)
 
 
 func _process_cross(delta: float) -> void:
-	if not _done:
-		turn_to(_aim(Relics.CROSS.reach), 24.0, delta)
-	_move_body(_wish() * (0.0 if _done else reload_speed), acceleration, delta)
-	if state_time >= Relics.CROSS.moment and not _done:
-		_done = true
-		_raise_cross()
-	if state_time >= Relics.CROSS.total:
+	var cross := Relics.CROSS
+	var lit: float = state_time - cross.moment
+	var aim := flat_to(lock_target.touch_point(global_position) if is_instance_valid(lock_target) else cursor)
+	# A luz varre devagar: manter os ghouls dentro dela é a parte difícil.
+	turn_to(aim, 24.0 if lit < 0.0 else cross.turn, delta)
+	_move_body(_wish() * reload_speed, acceleration, delta)
+	if lit >= 0.0 and lit < cross.time:
+		_shine(delta)
+	elif _beam:
+		_end_beam()
+	if lit >= cross.time + cross.rest:
 		_enter(State.MOVE)
 
 
-func _raise_cross() -> void:
+func _shine(delta: float) -> void:
 	var cross := Relics.CROSS
-	cross_wait = cross.recharge
-	face(_aim(cross.reach))
-	var direction := facing()
-	var light := global_position + Vector3.UP * 1.5 + direction * 0.7
-	Sfx.play(self, "cruz", 2.0, 0.03)
-	Fx.sector(get_parent(), global_position, direction, cross.reach, cross.arc, Color(Fx.SPARK, 0.85), 0.45)
-	Fx.light(get_parent(), light, Fx.SPARK, 8.0, 9.0, 0.6)
-	Fx.burst(get_parent(), light, Fx.SPARK, 50, 13.0, direction, 0.1, 0.45, cross.arc * 0.5)
-	for i in 7:
-		var ray := direction.rotated(Vector3.UP, deg_to_rad(cross.arc * (i / 6.0 - 0.5)))
-		Fx.tracer(get_parent(), light, light + ray * _clear_distance(ray, cross.reach))
-	camera_rig.shake(cross.shake)
+	if _beam == null:
+		_beam = CrossBeam.new()
+		_beam.reach = cross.reach
+		_beam.arc = cross.arc
+		get_parent().add_child(_beam)
+		camera_rig.shake(0.5)
+	_beam.follow(global_position, model.rotation.y, delta)
+	# A recarga cresce com o tempo de luz usado.
+	cross_wait = minf(cross.recharge, cross_wait + cross.recharge * delta / cross.time)
 	for ghoul: Ghoul in _enemies():
-		if ghoul.is_active() and reaches(ghoul, cross.reach, cross.arc):
-			ghoul.take_hit(self, cross)
+		if reaches(ghoul, cross.reach, cross.arc):
+			ghoul.bask(cross.damage, delta)
+
+
+func _end_beam() -> void:
+	if _beam:
+		_beam.end()
+		_beam = null
 
 
 # --- Golpes recebidos ---
@@ -795,7 +840,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		return HitResult.EVADED
 	if state == State.DODGE and state_time >= dodge_invulnerable.x and state_time <= dodge_invulnerable.y:
 		return HitResult.EVADED
-	var toward := flat_to(attacker.global_position)
+	var toward := flat_to(attack.get("from", attacker.global_position))
 	if state == State.PARRY and attack.parryable \
 			and state_time >= parry_window.x and state_time <= parry_window.y \
 			and rad_to_deg(facing().angle_to(toward)) < 90.0:

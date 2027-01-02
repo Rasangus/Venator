@@ -11,7 +11,7 @@ const STAMINA := Color("73834a")
 const POSTURE := Color("f6d08a")
 const TEXT := Color("d8dcd2")
 const MUTED := Color("a6b4bb")
-const VIAL := Color("9da362")
+const VIAL := Color("c8503c")
 
 ## Tamanhos em que as fontes caem exatamente na grade de pixels.
 const TEXT_SIZE := 8
@@ -22,9 +22,11 @@ const CONTROLS := [
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
 	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"],
-	["G", "fogo grego"], ["V", "cruz"], ["E", "estaca e usar"],
+	["G", "fogo grego"], ["B", "água benta"], ["V", "cruz"], ["E", "estaca e usar"],
 	["M", "mapa"], ["F1", "esconder"],
 ]
+## Itens especiais, na ordem da tela, e a tecla de cada um.
+const RELIC_KEYS := {"fogo_grego": "G", "agua_benta": "B", "cruz": "V"}
 ## Entrada do nome da zona: aparece, fica e some, em segundos.
 const ZONE_FADE := 0.7
 const ZONE_TIME := 4.0
@@ -78,6 +80,10 @@ const ICONS := {
 		"......o.....", ".....olo....", ".....oo.....", "....bbb.....", "....ddd.....", "...bbbbb....",
 		"..bbbbbbb...", "..blbbbbb...", "..blbbbbd...", "..bbbbbdd...", "...bbddd....", "............",
 	],
+	"agua_benta": [
+		"....bb......", "....bb......", "....ww......", "....ww......", "...w..w.....", "..w....w....",
+		".w..ll..w...", ".w.llll.w...", ".wwwllwww...", ".wwwllwww...", "..wwwwww....", "............",
+	],
 	"cruz": [
 		".....ll.....", ".....ll.....", ".....ll.....", "..llllllll..", "..llllllll..", ".....ll.....",
 		".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", "............",
@@ -91,7 +97,7 @@ const ICONS := {
 		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
 	],
 }
-const ICON_COLORS := {"o": LIFE_LOST, "k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"o": LIFE_LOST, "k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED, "w": Color("a6d0dc")}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
@@ -257,24 +263,25 @@ func _draw_weapons() -> void:
 				draw_rect(Rect2(at, Vector2(3, 5)), POSTURE)
 
 
-## Fogo grego, com quantos restam, e a cruz, que se acende de baixo para cima enquanto recarrega.
+## Fogo grego e água benta, com quantos restam, e a cruz, que se acende de baixo para cima enquanto recarrega.
 func _draw_relics() -> void:
 	var left := 8.0
-	for id: String in ["fogo_grego", "cruz"]:
+	for id: String in RELIC_KEYS:
 		if id not in player.relics_found:
 			continue
 		var at := Vector2(left, size.y - 53)
 		draw_rect(Rect2(at, Vector2(25, 13)).grow(2), Color(INK, 0.75))
 		var denied := player.relic_denied == id and player.relic_denied_time > 0.0
-		var count := str(player.fires)
-		var usable := player.fires > 0
+		var left_over := player.waters if id == "agua_benta" else player.fires
+		var count := str(left_over)
+		var usable := left_over > 0
 		if id == "cruz":
 			usable = player.cross_wait <= 0.0
 			count = "" if usable else str(ceili(player.cross_wait))
 			draw_icon(id, at, ceili(12.0 * player.cross_wait / Relics.CROSS.recharge))
 		else:
 			draw_icon(id, at, 0 if usable else 12)
-		_text(text_font, at + Vector2(16, 5), "V" if id == "cruz" else "G", TEXT_SIZE, POSTURE if usable else MUTED)
+		_text(text_font, at + Vector2(16, 5), RELIC_KEYS[id], TEXT_SIZE, POSTURE if usable else MUTED)
 		_text(text_font, at + Vector2(16, 13), count, TEXT_SIZE, LIFE_LOST if denied else TEXT)
 		left += 32.0
 

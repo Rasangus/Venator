@@ -22,6 +22,7 @@ const SCENES := {
 	"brasao_metade": {"pose": "hold", "line": "Meio brasão. A casa esconde a outra parte."},
 	"brasao": {"pose": "hold", "line": "As duas metades se encaixam. O salão espera."},
 	"fogo_grego": {"pose": "hold", "line": "A água não o apaga. Os mortos também não."},
+	"agua_benta": {"pose": "hold", "line": "Benzida por Matteo. Só queima quem já morreu."},
 	"cruz": {"pose": "hold", "line": "A fé de Matteo ainda queima."},
 	"frasco": {"pose": "hold", "line": "Mais um gole entre ele e o túmulo."},
 }

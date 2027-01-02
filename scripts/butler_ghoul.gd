@@ -47,8 +47,8 @@ func _choose(distance: float, delta: float) -> String:
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	var toward := flat_to(attacker.global_position)
 	var faced := rad_to_deg(facing().angle_to(toward)) < guard_arc
-	# O virote da besta de Matteo atravessa a bandeja.
-	if not is_guarding() or not faced or attack.get("bolt", false):
+	# O virote da besta de Matteo atravessa a bandeja; fogo grego e água benta se espalham em volta dela.
+	if not is_guarding() or not faced or attack.get("bolt", false) or attack.get("splash", false):
 		return super(attacker, attack)
 	if attack.heavy and not attack.get("shot", false):
 		# A bandeja voa para o lado e o golpe entra inteiro, com stun certo.

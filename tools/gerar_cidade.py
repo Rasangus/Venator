@@ -305,9 +305,9 @@ def prop_items():
     s = Scene("FrascoExtra", "Node3D", "pickup", label='"Pegar o frasco"', radius=2.4)
     s.inst("Corpo", "props/corpos/cavalheiro", (0, 0, 0))
     s.node("Item", "Node3D", transform=xf((.85, 0, .2)))
-    s.mesh("Vidro", (.06, .16, .3, 7), "reboco_verde", (0, .17, 0), kind="cyl", parent="Item")
+    s.mesh("Vidro", (.06, .16, .3, 7), "frasco_cura", (0, .17, 0), kind="cyl", parent="Item")
     s.mesh("Rolha", (.05, .05, .1, 6), "moldura", (0, .36, 0), kind="cyl", parent="Item")
-    s.light("Brilho", (0, .7, 0), "0.75, 1, 0.6", 1.8, 2.4, "Item")
+    s.light("Brilho", (0, .7, 0), "1, 0.55, 0.45", 1.8, 2.4, "Item")
     s.save("props/frasco_extra")
 
 

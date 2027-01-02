@@ -15,6 +15,9 @@ const BAR_X := 72
 const STEP := 6
 const POINTER := ["#......", "##.....", "#o#....", "#oo#...", "#ooo#..", "#oooo#.", "#oo###.", "###...."]
 
+## Sem a última linha, F1, que só serve para a lista da tela de jogo.
+static var controls := Hud.CONTROLS.slice(0, -1)
+
 @export var text_font: Font
 
 var heading := ""
@@ -157,7 +160,7 @@ func _sound(id: String) -> void:
 # --- Desenho ---
 
 func _top() -> float:
-	return (22.0 if heading else 0.0) + (Hud.CONTROLS.size() * 8.0 + 8.0 if _showing_controls else 0.0)
+	return (22.0 if heading else 0.0) + (controls.size() * 8.0 + 8.0 if _showing_controls else 0.0)
 
 
 func height() -> float:
@@ -174,9 +177,9 @@ func _draw() -> void:
 		_text(Vector2(0, 9), tr(heading), Hud.POSTURE)
 		draw_rect(Rect2(0, 14, WIDTH, 1), Hud.FRAME)
 	if _showing_controls:
-		for i in Hud.CONTROLS.size():
-			_text(Vector2(0, 29 + i * 8), tr(Hud.CONTROLS[i][0]), Hud.POSTURE)
-			_text(Vector2(BAR_X, 29 + i * 8), tr(Hud.CONTROLS[i][1]), Hud.TEXT)
+		for i in controls.size():
+			_text(Vector2(0, 29 + i * 8), tr(controls[i][0]), Hud.POSTURE)
+			_text(Vector2(BAR_X, 29 + i * 8), tr(controls[i][1]), Hud.TEXT)
 	for i in entries.size():
 		var entry := entries[i]
 		var y := _top() + i * ROW

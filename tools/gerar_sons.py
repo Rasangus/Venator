@@ -569,12 +569,22 @@ def fogo_grego(i):
                           (roar / np.abs(roar).max(), 0.7, 0.05), (rec("campfire-2", 0, 2.0, lo=80, fade=1.2), 0.5, 0.2)), 2.2), 0.4, 1.8, 2400)
 
 
+@sound(-13.5, 2)
+def agua_benta(i):
+    """O vidro quebra, a água se espalha e chia na pele dos mortos."""
+    return room(drive(mix((rec("ice-3", semi=1 - i, lo=600), 0.8), (rec("splash-1", semi=-2 - i, hi=6000), 1.0, 0.03),
+                          (rec("hiss-1", semi=-4, lo=300, fade=0.4), 0.45, 0.08), (thump(0.4, 130, 50, 10), 0.8, 0.02),
+                          (pad(1.2, (220, 329.6), 1200, 0.1, 0.9), 0.35, 0.05)), 1.5), 0.35, 1.6, 3200)
+
+
 @sound(-12.5)
 def cruz(_):
-    """Clarão da cruz: coro grave que se abre de uma vez, com um golpe de ar."""
+    """A luz da cruz, por 3 s: coro grave que se abre e se mantém, com um sopro de fogo por baixo."""
     burst = band(white(1.0), 300, 5000) * env(1.0, (0, 0), (0.03, 1), (0.25, 0.3), (1.0, 0))
-    return room(drive(mix((pad(1.8, (110, 164.8, 220, 329.6), 1600, 0.04, 1.5), 1.0), (burst / np.abs(burst).max(), 0.7),
-                          (thump(0.8, 130, 40, 6), 1.1), (rec("ground_slam-2", semi=-2), 0.5)), 1.6), 0.45, 2.2, 3000)
+    flow = band(white(3.3), 120, 1400) * env(3.3, (0, 0), (0.15, 1), (2.9, 0.9), (3.3, 0))
+    return room(drive(mix((pad(3.4, (110, 164.8, 220, 329.6), 1600, 0.08, 0.5), 1.0), (burst / np.abs(burst).max(), 0.5),
+                          (flow / np.abs(flow).max(), 0.55), (rec("campfire-2", 0, 3.0, lo=200, fade=0.6), 0.4, 0.1),
+                          (thump(0.8, 130, 40, 6), 0.9)), 1.5), 0.35, 1.4, 3000)
 
 
 @sound(-24.0)

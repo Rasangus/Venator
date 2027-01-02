@@ -27,6 +27,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 | 01/01/2027 | Modelo 3D, esqueleto e movimentos de Stefan na forma humana | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
 | 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca e de Jonathan | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 01/01/2027 | Modelos, ícones, efeitos e sons da água benta e da luz da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 
 ## IA
 | Data | Ferramenta | Uso |
@@ -59,3 +60,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 02/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Jonathan, gerada por Ramon em janeiro de 2027 |
 | 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca e de Jonathan (este a partir dessa imagem) |
 | 02/01/2027 | Claude (Claude Code) | Matriarca, a chefe da ponte: comportamento, golpes, arena, sons, cena de entrada e testes |
+| 01/01/2027 | Claude (Claude Code) | Água benta, luz contínua da cruz e ajustes do fogo grego e da cura: código, modelos, efeitos, sons, textos e testes (ideias de Ramon) |

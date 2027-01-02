@@ -21,7 +21,8 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Trocar de arma de fogo | X |
 | Curar | C |
 | Jogar fogo grego | G |
-| Erguer a cruz | V |
+| Jogar água benta | B |
+| Erguer a cruz e manter a luz por 3 s | V |
 | Cravar a estaca em ghoul caído ou ajoelhado; usar fogueira e itens | E |
 | No painel de melhorias da fogueira: escolher, melhorar, sair | W/S ou mouse, E ou clique, Espaço |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
@@ -39,8 +40,9 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scripts/player_moves.gd`: armas, com dano, alcance, tempos e animações de cada golpe.
 - `scripts/gun.gd`: armas de fogo, com dano, alcance e a recarga (duração, faixa de acerto e tempo travado).
 - `scenes/weapons/`: modelo de cada arma, com a empunhadura na origem. `melee_found` e `guns_found`, no nó `Player`, dizem quais Matteo já achou.
-- `scripts/relics.gd`: fogo grego e cruz, com dano, área, atordoamento, queima e recarga. O fogo no ar e a explosão ficam em `scripts/greek_fire.gd`; a queima, em `ignite`, de `scripts/ghoul.gd` (`burn_taken` muda quanto cada criatura sofre); o limite de atordoamento dos chefes, em `DAZE_LIMIT` e `DAZE_REST`, de `scripts/boss.gd`.
-- Para pôr um deles numa fase, instancie `scenes/props/fogo_grego.tscn` ou `scenes/props/cruz.tscn` na cena: `Stage` cuida de pegar, avisar e guardar. Um segundo fogo grego aumenta em um quantos Matteo leva. Para uma fase aberta direto já começar com eles, preencha `relics_found` e `max_fires` no nó `Player`.
+- `scripts/relics.gd`: fogo grego, água benta e cruz, com dano, área, tempos, queima e recarga. Os frascos no ar e o que fazem ao quebrar ficam em `scripts/thrown_flask.gd`; a queima, em `ignite`, de `scripts/ghoul.gd` (`burn_taken` muda quanto cada criatura sofre); o limite de atordoamento dos chefes, em `DAZE_LIMIT` e `DAZE_REST`, de `scripts/boss.gd`.
+- A luz da cruz é desenhada em `scripts/cross_beam.gd` e fere por `bask`, de `scripts/ghoul.gd`; quem não deve virar cinzas devolve `false` em `turns_to_ash`.
+- Para pôr um deles numa fase, instancie `scenes/props/fogo_grego.tscn`, `agua_benta.tscn` ou `cruz.tscn` na cena: `Stage` cuida de pegar, avisar e guardar. Um segundo frasco igual aumenta em um quantos Matteo leva. Para uma fase aberta direto já começar com eles, preencha `relics_found`, `max_fires` e `max_waters` no nó `Player`.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
 - `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora.

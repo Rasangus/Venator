@@ -66,7 +66,7 @@ func _fade_to(value: float) -> void:
 
 func _process(_delta: float) -> void:
 	# Embaixo, à esquerda; páginas altas sobem para caber.
-	list.position = Vector2(28, floorf(minf(overlay.size.y * 0.52, overlay.size.y - list.height() - 24)))
+	list.position = Vector2(28, maxf(4.0, floorf(minf(overlay.size.y * 0.52, overlay.size.y - list.height() - 24))))
 	overlay.queue_redraw()
 
 

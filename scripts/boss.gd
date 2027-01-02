@@ -142,6 +142,10 @@ func dies_to_bolt() -> bool:
 	return false
 
 
+func turns_to_ash() -> bool:
+	return false
+
+
 func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	# Uivando ou mudando de fase, ele não cambaleia.
 	if state == State.ROAR:
@@ -150,6 +154,10 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	_stun = maxf(_stun, 0.0)
 	_check_rage()
 	return result
+
+
+func _fill_share(attack: Dictionary) -> float:
+	return attack.get("boss_fills", 0.0)
 
 
 func _daze(time: float) -> bool:
