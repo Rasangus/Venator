@@ -1,4 +1,4 @@
-"""Gera a trilha do jogo em music/. Uso: python3 tools/gerar_musicas.py [menu exploracao lobisomem vampiro]
+"""Gera a trilha do jogo em music/. Uso: python3 tools/gerar_musicas.py [menu exploracao lobisomem vampiro matriarca floresta jonathan]
 
 Precisa de numpy, scipy, mido, ffmpeg, fluidsynth e do soundfont livre MuseScore General
 (no Ubuntu: apt install fluidsynth musescore-general-soundfont-lossless).
@@ -37,6 +37,7 @@ INSTRUMENTS = {
     "violinos_pizz": (20, 45), "celos_pizz": (40, 45), "baixos_pizz": (50, 45),
     "violino_solo": (17, 40), "celo_solo": (17, 42), "coro": (17, 52), "vozes": (17, 53),
     "trompas": (17, 60), "trombones": (17, 57), "tuba": (17, 58), "fagote": (17, 70),
+    "corne": (17, 69), "clarinete": (17, 71), "flauta": (0, 73),
     "orgao": (0, 19), "cravo": (8, 6), "piano": (0, 0), "harpa": (0, 46), "celesta": (0, 8),
     "sino": (8, 14), "sinos_tubulares": (0, 14), "timpanos": (0, 47), "taiko": (0, 116), "percussao": (128, 48),
 }
@@ -711,7 +712,398 @@ def vampiro():
     return s
 
 
-SONGS = {song.__name__: song for song in (menu, exploracao, lobisomem, vampiro)}
+def matriarca():
+    """A mãe da peste: marcha fúnebre e pesada, sinos, e uma canção de ninar que ela não esqueceu."""
+    s = Song("matriarca", bpm=96, intro=4, body=48, loudness=-15, room=3.6)
+    low = s.part("celos_curto", 1, 0.35, 0.3)
+    bass = s.part("baixos_curto", 3, 0.25, 0.25)
+    mid = s.part("violas_curto", 0, 0.1, 0.3)
+    drone = s.part("baixos", -3, 0.25, 0.4)
+    cluster = s.part("violas_trem", -3, 0.2, 0.6)
+    glass = s.part("violinos_trem", -6, -0.35, 0.6)
+    violins = s.part("violinos", 4, -0.4, 0.45)
+    bones = s.part("trombones", -4, 0.3, 0.45)
+    tuba = s.part("tuba", -2, 0.1, 0.4)
+    horns = s.part("trompas", -1, -0.3, 0.5)
+    choir = s.part("coro", 0, 0, 0.7)
+    voice = s.part("vozes", -1, -0.1, 0.8)
+    box = s.part("celesta", 3, 0.3, 0.8, loose=0.014)
+    bell = s.part("sinos_tubulares", -5, 0.25, 0.7)
+    church = s.part("sino", -9, -0.25, 0.9)
+    taiko = s.part("taiko", 2, 0, 0.45)
+    timpani = s.part("timpanos", 1, -0.1, 0.45)
+    kit = s.part("percussao", -4, 0, 0.55)
+
+    # Mi frígio. A canção de ninar e a harmonia dela.
+    lullaby = ("B4:1.5 C5:0.5 B4:1 G4:1 | A4:2 F4:2 | G4:1.5 A4:0.5 G4:1 E4:1 | F4:4 |"
+               "B4:1.5 C5:0.5 B4:1 G4:1 | D5:2 C5:2 | Bb4:2 A4:1 F4:1 | E4:4")
+    chords = (("E2", "G3 B3 E4"), ("F2", "A3 C4 F4"), ("C2", "G3 C4 E4"), ("D2", "A3 D4 F4"),
+              ("E2", "G3 B3 E4"), ("A1", "A3 C4 E4"), ("Bb1", "Bb3 D4 F4"), ("E2", "G3 B3 E4"))
+
+    def drag(beat, root, force=96, brass=False):
+        """Um passo dela: duas pancadas, um arrasto e a queda num trítono."""
+        for at, step, length, loud in ((0, 0, 0.8, 16), (1, 0, 0.4, -8), (1.5, 1, 0.4, 2), (2, 0, 0.8, 10), (3, 6, 0.8, 4)):
+            value = root + step if step != 6 else root - 6
+            bass.play(beat + at, [value if value >= 28 else value + 12], length, force + loud)
+            low.play(beat + at, [value + 12], length, force + loud - 4)
+            if brass:
+                bones.play(beat + at, [value + 12], length, 100)
+                tuba.play(beat + at, [value if value >= 28 else value + 12], length, 100)
+
+    def steps(beat, level):
+        """Tambores: as quatro mãos caindo."""
+        taiko.play(beat, "C3", 2, 104 + 4 * level)
+        taiko.play(beat + 2, "C3", 2, 90 + 4 * level)
+        kit.play(beat, [36], 2, 100)
+        if level >= 2:
+            for at in (1.5, 2.75, 3, 3.5):
+                taiko.play(beat + at, "G3", 1, 64 + 6 * level)
+        if level >= 3:
+            timpani.play(beat, "E2", 1.5, 104)
+            timpani.play(beat + 2, "E2", 0.9, 90)
+            timpani.play(beat + 3, "Bb1", 0.9, 98)
+
+    # Entrada: sobe do rio.
+    drone.play(0, "E2", 16)
+    drone.swell((0, 20), (12, 112), (16, 90))
+    cluster.play(0, "B3 C4 E4 F4", 16)
+    cluster.swell((0, 5), (8, 50), (15, 120), (15.9, 10))
+    for beat, force in ((0, 80), (4, 92), (8, 104), (10, 96), (12, 112), (13, 100), (14, 112), (14.5, 100), (15, 116), (15.5, 110)):
+        taiko.play(beat, "C3", 2, force)
+    bones.play(8, "E2 Bb2", 7.6)
+    bones.swell((0, 20), (8, 24), (15.5, 120), (16, 100))
+    church.play(0, "E3", 8, 90)
+    church.play(8, "E3", 8, 100)
+
+    # A: ela anda. Cordas graves, sinos, e da segunda vez o coro responde.
+    a = 16
+    kit.play(a, [49], 5, 108)
+    for bar in range(16):
+        beat = a + bar * 4
+        drag(beat, 40 if bar % 4 != 3 else 41, 92 if bar < 8 else 100, bar >= 8)
+        steps(beat, 1 if bar < 4 else 2)
+        if bar % 4 == 0:
+            bell.play(beat, "E4", 6, 92)
+        if bar % 4 == 2:
+            church.play(beat, "B2", 6, 84)
+        for k in range(8):
+            if bar >= 4:
+                mid.play(beat + k * 0.5, "E3 F3" if k % 4 == 3 else "E3", 0.35, 84 if k % 2 == 0 else 64)
+    bones.swell((a, 102), (a + 64, 108))
+    tuba.swell((0, 90), (a, 100), (a + 64, 108))
+    chant = "E4+B3:3 F4+C4:1 | E4+B3:4 | G4+D4:2 F4+C4:2 | E4+B3:4"
+    for k, lift in enumerate((0, 0, 0, 5)):
+        choir.line(a + k * 16, chant, up=lift - (12 if k == 0 else 0))
+        top = (64, 84, 98, 116)[k]
+        choir.swell((a + k * 16, top - 16), (a + k * 16 + 8, top), (a + k * 16 + 15.9, top - 20))
+
+    # B: a canção de ninar. Quase tudo para; só o peso dela continua.
+    b = a + 64
+    drone.play(b, "E2", 16.1)
+    drone.play(b + 16, "D2", 8.1)
+    drone.play(b + 24, "E2", 8)
+    drone.swell((a, 0), (b - 1, 0), (b, 60), (b + 16, 78), (b + 31.9, 50))
+    box.line(b, lullaby, 88, legato=1.8, up=12)
+    voice.line(b + 16, "B4:1.5 C5:0.5 B4:1 G4:1 | D5:2 C5:2 | Bb4:2 A4:1 F4:1 | E4:4")
+    voice.swell((0, 0), (b + 16, 60), (b + 22, 104), (b + 31.9, 30))
+    glass.play(b, "B5 C6", 32)
+    glass.swell((0, 0), (b, 6), (b + 12, 46), (b + 20, 26), (b + 31, 90), (b + 32, 0))
+    for bar in range(0, 8, 2):
+        taiko.play(b + bar * 4, "C3", 3, 92)
+        taiko.play(b + bar * 4 + 0.75, "C3", 3, 64)
+        church.play(b + bar * 4, "E3", 6, 78)
+    for bar, (root, names) in enumerate(chords):
+        mid.play(b + bar * 4 + 1, names, 0.5, 56)
+        mid.play(b + bar * 4 + 3, names, 0.5, 48)
+
+    # C: o grito. Tudo sobe de meio em meio tom.
+    c = b + 32
+    kit.play(c, [49, 36], 5, 112)
+    for bar in range(8):
+        beat = c + bar * 4
+        root = 40 + bar // 2
+        drag(beat, root, 98, True)
+        steps(beat, 2)
+        notes = [root + 12, root + 13, root + 18]
+        for k in range(8):
+            mid.play(beat + k * 0.5, [notes[(0, 1, 0, 2, 0, 1, 2, 1)[k]]], 0.4, 92 if k % 2 == 0 else 72)
+        choir.play(beat, [root + 12, root + 19, root + 24], 2.05)
+        choir.play(beat + 2, [root + 13, root + 19, root + 25], 2.05)
+        horns.line(beat, "E4:0.75 F4:0.25 E4:1 Bb4:2", up=bar // 2)
+    choir.swell((c, 84), (c + 30, 124), (c + 32, 104))
+    horns.swell((0, 90), (c, 92), (c + 30, 124), (c + 32, 104))
+    bones.swell((c, 100), (c + 30, 122), (c + 32, 108))
+    tuba.swell((c, 100), (c + 32, 110))
+    cluster.play(c + 16, "B4 C5 F5", 15.9)
+    cluster.swell((b, 0), (c + 16, 10), (c + 31, 122), (c + 32, 0))
+
+    # D: a canção de ninar vira marcha, com a orquestra inteira.
+    d = c + 32
+    for turn in (0, 1):
+        at = d + turn * 32
+        violins.line(at, lullaby, up=12)
+        horns.line(at, lullaby)
+        if turn:
+            voice.line(at, lullaby, up=12)
+        for bar, (root, names) in enumerate(chords):
+            beat = at + bar * 4
+            value = pitch(root)
+            for k, loud in ((0, 112), (1, 84), (1.5, 92), (2, 106), (3, 98)):
+                bass.play(beat + k, [value if value >= 28 else value + 12], 0.45, loud)
+                low.play(beat + k, [value + 12], 0.45, loud)
+            bones.play(beat, [value + 12, value + 19], 3.9)
+            tuba.play(beat, [value if value >= 28 else value + 12], 3.9)
+            choir.play(beat, [p + 12 * turn for p in pitches(names)], 4.05)
+            notes = pitches(names)
+            for k in range(8):
+                mid.play(beat + k * 0.5, [notes[(0, 1, 2, 1)[k % 4]]], 0.4, 92 if k % 2 == 0 else 72)
+            steps(beat, 3)
+            if bar % 4 == 0:
+                kit.play(beat, [49], 5, 112)
+                bell.play(beat, "E4" if bar == 0 else "B3", 6, 104)
+    for part, top in ((violins, 122), (horns, 116), (bones, 108), (tuba, 108), (choir, 118)):
+        part.swell((d, top - 14), (d + 20, top), (d + 32, top - 12), (d + 52, top + 4), (d + 63.9, top - 18))
+    voice.swell((d, 0), (d + 31.9, 0), (d + 32, 104), (d + 54, 120), (d + 63.9, 60))
+    return s
+
+
+# O tema de Jonathan é o de Matteo virado de cabeça para baixo: os dois saíram da mesma Ordem.
+JONATHAN = ("C#5:2 F#4:2 | G4:1 F#4:1 A4:2 | B4:1.5 A4:0.5 C#5:2 | D5:4 |"
+            "C#5:2 F4:2 | F#4:1 G#4:1 B4:2 | A4:1.5 B4:0.5 D5:2 | C#5:4")
+
+
+def floresta():
+    """Floresta enfeitiçada: harpa em roda, corne-inglês, madeira que range. O tema de Jonathan aparece de longe."""
+    s = Song("floresta", bpm=63, intro=4, body=64, loudness=-21, room=4.2, bar=3)
+    basses = s.part("baixos", -4, 0.3, 0.4)
+    cellos = s.part("celos", -5, 0.35, 0.5)
+    violas = s.part("violas_trem", -7, 0.15, 0.7)
+    glass = s.part("violinos", -7, -0.4, 0.8)
+    harp = s.part("harpa", 0, -0.25, 0.6, loose=0.018)
+    horn = s.part("corne", -2, -0.15, 0.65)
+    flute = s.part("flauta", -9, 0.35, 0.85)
+    clarinet = s.part("clarinete", -6, 0.2, 0.6)
+    pizz = s.part("celos_pizz", 1, 0.3, 0.6, loose=0.014)
+    celesta = s.part("celesta", -3, 0.4, 0.9, loose=0.02)
+    voices = s.part("vozes", -8, 0, 0.9)
+    wood = s.part("taiko", -3, -0.3, 0.9)
+
+    def breath(part, beat, names, length, top):
+        part.play(beat, names, length)
+        part.swell((beat - 0.01, 2), (beat + length * 0.5, top), (beat + length - 0.05, 2))
+
+    # Fá sustenido menor com a segunda abaixada. Cada linha: baixo, violoncelo e a roda da harpa.
+    wheel = (("F#1", "C#3", "F#3 C#4 A4"), ("F#1", "C#3", "F#3 C#4 G4"), ("B1", "D3", "F#3 B3 D4"), ("F#1", "C#3", "A3 C#4 F#4"),
+             ("D2", "A2", "F#3 A3 D4"), ("G1", "B2", "G3 B3 D4"), ("C#2", "G#2", "F3 G#3 C#4"), ("F#1", "C#3", "F#3 A3 C#4"))
+    breath(basses, 0, "F#1", 11, 56)
+    harp.line(6, "F#3:1 C#4:1 A4:4", 46, legato=2)
+    b = 12
+    for group in range(32):  # cada acorde dura dois compassos
+        beat = b + group * 6
+        low, cello, arp = wheel[group % 8]
+        section = group // 8
+        if group % 2 == 0:
+            breath(basses, beat, low, 11, 62)
+        if section in (1, 3):
+            breath(cellos, beat, cello, 5.9, 54)
+        if section == 2 and group % 4:  # no meio a harpa se cala e volta aos pedaços
+            continue
+        notes = arp.split()
+        harp.line(beat, f"{notes[0]}:1 {notes[1]}:1 {notes[2]}:4", 56, legato=1.9)
+        if section in (1, 3):
+            harp.line(beat + 3, f"-:1 {notes[1]}:1 {notes[0]}:1", 44, legato=1.9)
+            pizz.play(beat, low.replace("1", "2") if low[-1] == "1" else low, 1, 62)
+    # O corne-inglês canta; a flauta, longe, responde com o tema de Jonathan.
+    first = b + 24
+    end = horn.line(first, "C#4:3 D4:2 C#4:1 A3:3 B3:2 A3:1 G#3:3 F3:3 | -:6 | F#4:3 E4:2 D4:1 C#4:4 G3:2 F#3:6")
+    horn.swell((0, 0), (first, 30), (first + 6, 92), (first + 17.9, 20), (first + 24, 36), (first + 30, 98), (end - 1, 8), (end, 0))
+    answer = b + 66
+    end = flute.line(answer, "C#5:3 F#4:3 G4:2 F#4:1 A4:5")
+    flute.swell((0, 0), (answer, 20), (answer + 6, 86), (end, 0))
+    middle = b + 96
+    for beat, names, top in ((0, "F#3 C#4 G4", 60), (18, "D4 F#4 A4", 64), (42, "C#4 F#4 A4", 58)):
+        breath(voices, middle + beat, names, 11, top)
+    end = clarinet.line(middle + 6, "F#3:2 G3:1 F#3:3 | D3:2 F#3:1 C#3:6")
+    clarinet.swell((0, 0), (middle + 6, 20), (middle + 10, 82), (end, 0))
+    end = flute.line(middle + 33, "C#5:3 F4:3 F#4:1.5 G#4:1.5 A4:5")
+    flute.swell((middle + 33, 20), (middle + 40, 84), (end, 0))
+    second = b + 144
+    end = horn.line(second, "C#4:3 D4:2 C#4:1 A3:3 B3:2 A3:1 D4:3 F#4:3 | -:3 A4:3 | F#4:2 D4:1 A3:3 | G4:3 B3:3 | C#4:3 F4:3 | F#4:5")
+    horn.swell((second, 30), (second + 6, 94), (second + 17.9, 30), (second + 21, 40), (second + 27, 102), (end - 2, 20), (end, 0))
+    for beat, note, top in ((18, "G5", 44), (52, "C#6", 46), (92, "G5", 50), (118, "D6", 46), (160, "F#6", 42), (178, "G5", 48)):
+        breath(glass, b + beat, note, 9, top)
+    for beat, names in ((44, "C#4 D4"), (84, "F#3 G3"), (126, "F4 F#4"), (170, "C#4 D4")):
+        breath(violas, b + beat, names, 7, 62)
+    for beat, text in ((20, "C#6:0.5 A5:0.5 G5:3"), (61, "F#6:1 D6:3"), (104, "G5:0.5 C#6:0.5 F#6:4"), (140, "B5:1 G#5:3"), (183, "A5:0.5 G5:0.5 F#5:3")):
+        celesta.line(b + beat, text, 50, legato=2)
+    for beat in (11, 40.5, 71, 95.5, 113, 133, 158.5, 186):
+        wood.play(b + beat, "E4", 1, 52)
+        wood.play(b + beat + 0.4, "C4", 1, 38)
+    return s
+
+
+def jonathan():
+    """O traidor da Ordem: cantochão e órgão por cima de um redemoinho de cordas em tercinas."""
+    s = Song("jonathan", bpm=126, intro=5, body=60, loudness=-15, room=3.2)
+    organ = s.part("orgao", -6, 0, 0.5)
+    runs = s.part("violinos_curto", 1, -0.4, 0.35)
+    swirl = s.part("violas_curto", 0, 0.15, 0.3)
+    low = s.part("celos_curto", 1, 0.35, 0.3)
+    bass = s.part("baixos_curto", 2, 0.25, 0.25)
+    violins = s.part("violinos", 6, -0.45, 0.45)
+    violins2 = s.part("violinos2", 3, -0.2, 0.45)
+    fiddle = s.part("violino_solo", -1, -0.2, 0.55)
+    horns = s.part("trompas", 0, -0.3, 0.5)
+    bones = s.part("trombones", -6, 0.3, 0.45)
+    choir = s.part("coro", 0, 0, 0.65)
+    harp = s.part("harpa", 0, 0.35, 0.6)
+    bell = s.part("sinos_tubulares", -6, 0.3, 0.7)
+    taiko = s.part("taiko", 1, 0, 0.35)
+    timpani = s.part("timpanos", 0, 0.1, 0.4)
+    kit = s.part("percussao", -4, 0, 0.5)
+    third = 1 / 3
+
+    chords = (("F#1", "A3 C#4 F#4"), ("G1", "B3 D4 G4"), ("B1", "B3 D4 F#4"), ("D2", "A3 D4 F#4"),
+              ("C#2", "G#3 C#4 F4"), ("B1", "B3 D4 F#4"), ("D2", "A3 D4 F#4"), ("C#2", "G#3 C#4 F4"))
+
+    def whirl(beat, names, parts, force, up=0):
+        """Um compasso de tercinas subindo e descendo pelo acorde."""
+        notes = pitches(names)
+        ladder = notes + [n + 12 for n in notes]
+        for k in range(12):
+            for part in parts:
+                part.play(beat + k * third, [ladder[(0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 1)[k]] + up], 0.28, force + (16 if k % 3 == 0 else -8))
+
+    def pulse(beat, root, force):
+        value = pitch(root)
+        value = value if value >= 28 else value + 12
+        for k in range(4):
+            bass.play(beat + k, [value], 0.5, force + (10 if k % 2 == 0 else 0))
+            low.play(beat + k, [value + 12], 0.3, force + 6)
+            low.play(beat + k + 2 * third, [value + 12 + (7 if k % 2 else 0)], 0.28, force - 10)
+
+    def drums(beat, level):
+        taiko.play(beat, "C3", 1, 96 + 5 * level)
+        taiko.play(beat + 2, "C3", 1, 84 + 5 * level)
+        for k in (1 + 2 * third, 3, 3 + 2 * third):
+            taiko.play(beat + k, "G3", 0.5, 60 + 8 * level)
+        if level >= 2:
+            kit.play(beat, [36], 1, 104)
+            timpani.play(beat, "F#2", 1, 92)
+            timpani.play(beat + 2 + 2 * third, "C#2", 0.6, 84)
+            timpani.play(beat + 3, "C#2", 0.9, 94)
+
+    # Entrada: a missa começa errada.
+    organ.play(0, "F#2 C#3 F#3 A3 C#4", 7.8, 90)
+    organ.play(8, "G2 D3 G3 B3 D4", 7.8, 94)
+    organ.play(16, "C#2 C#3 G#3 B3 F4", 3.6, 100)
+    choir.line(4, "C#4:1 C#4:1 D4:1 C#4:1 | B3:2 D4:2 | C#4:1 C#4:1 B3:1 D4:1 | C#4+F4:3.6")
+    choir.swell((0, 30), (4, 64), (12, 90), (18, 122), (19.8, 90))
+    bell.play(0, "F#4", 7, 92)
+    bell.play(8, "F#4", 7, 98)
+    for k in range(12):
+        runs.play(16 + k * third, [61 + (0, 1, 4, 5, 7, 8, 11, 12, 13, 16, 17, 19)[k]], 0.28, 70 + 4 * k)
+        taiko.play(16 + k * third, "C3" if k % 3 == 0 else "G3", 0.5, 64 + 4 * k)
+
+    # A: cantochão sobre o redemoinho.
+    a = 20
+    kit.play(a, [49], 4, 104)
+    chant = ("F#4:1 F#4:1 G4:1 F#4:1 | F#4:1 E4:1 D4:2 | F#4:1 F#4:1 A4:1 B4:1 | A4:1 G4:1 F#4:2 |"
+             "C#4:1 C#4:1 D4:1 C#4:1 | F#4:1 G4:1 B4:2 | A4:1 G4:1 F#4:1 D4:1 | C#4:4")
+    for bar in range(16):
+        beat = a + bar * 4
+        root, names = chords[bar % 8]
+        whirl(beat, names, (swirl,) if bar < 8 else (swirl, runs), 78 if bar < 8 else 84, 0 if bar < 8 else 12)
+        pulse(beat, root, 92)
+        drums(beat, 1)
+        organ.play(beat, [pitch(root) + 12], 3.95, 84)
+    for turn in (0, 1):
+        choir.line(a + turn * 32, chant)
+        choir.line(a + turn * 32, chant, up=-12 if turn == 0 else -5)
+    choir.swell((a, 78), (a + 14, 96), (a + 32, 88), (a + 56, 112), (a + 64, 96))
+
+    # B: o tema dele nas trompas.
+    b = a + 64
+    horns.line(b, JONATHAN, up=-12)
+    horns.line(b, JONATHAN)
+    horns.swell((0, 90), (b, 100), (b + 14, 118), (b + 18, 100), (b + 30, 122), (b + 32, 90))
+    for bar, (root, names) in enumerate(chords):
+        beat = b + bar * 4
+        whirl(beat, names, (swirl, runs), 84, 12)
+        pulse(beat, root, 98)
+        drums(beat, 2)
+        bones.play(beat, [pitch(root) + 12, pitch(root) + 19], 3.8)
+        if bar % 4 == 0:
+            bell.play(beat, "F#4", 6, 96)
+            kit.play(beat, [49], 4, 96)
+    bones.swell((0, 90), (b, 92), (b + 32, 106))
+
+    # C: a voz dele de perto. Violino sozinho, harpa, e o começo do tema de Matteo embaixo.
+    c = b + 32
+    fiddle.line(c, JONATHAN)
+    fiddle.swell((0, 0), (c, 76), (c + 14, 112), (c + 17, 80), (c + 28, 118), (c + 32, 60))
+    for bar, (root, names) in enumerate(chords):
+        beat = c + bar * 4
+        notes = pitches(names)
+        for k in range(6):
+            harp.play(beat + k * 2 * third, [(notes + [n + 12 for n in notes])[(0, 1, 2, 4, 2, 1)[k]]], 1.5, 70)
+        organ.play(beat, [pitch(root) + 12, pitch(root) + 24], 3.95, 62)
+        taiko.play(beat, "C3", 2, 84)
+        bass.play(beat, [pitch(root) + (12 if pitch(root) < 28 else 0)], 0.8, 84)
+        if bar >= 4:
+            whirl(beat, names, (swirl,), 52 + 6 * (bar - 4))
+    horns.line(c, "F#3:2 C#4:2 | C4:1 B3:1 G3:2 | F#3:1.5 G#3:0.5 B3:2 | A3:4 | G#3:2 F3:2 | F#3:1 G#3:1 B3:2 | A3:1.5 G#3:0.5 F#3:2 | F3:4")
+    horns.swell((c + 0.01, 56), (c + 28, 82), (c + 32, 92))
+
+    # D: ele sai do chão. Tudo gira e sobe.
+    d = c + 32
+    for bar in range(12):
+        beat = d + bar * 4
+        lift = bar // 2
+        names = [54 + lift, 57 + lift, 60 + lift]
+        ladder = names + [n + 12 for n in names]
+        for k in range(12):
+            note = ladder[(0, 2, 1, 3, 2, 4, 3, 5, 4, 3, 2, 1)[k]]
+            runs.play(beat + k * third, [note + 12], 0.28, 88 + bar if k % 3 == 0 else 70 + bar)
+            swirl.play(beat + k * third, [note], 0.28, 86 + bar if k % 3 == 0 else 66 + bar)
+        pulse(beat, "F#1", 94 + bar)
+        drums(beat, 1 if bar < 4 else 2)
+        choir.play(beat, [n + 12 * (bar >= 6) for n in names], 4.05)
+        if bar % 2 == 0:
+            bones.play(beat, [42, 48], 7.6)
+            bones.swell((beat, 70 + 3 * bar), (beat + 5, 100 + 2 * bar), (beat + 7.9, 76 + 2 * bar))
+            organ.play(beat, [42, 54 + lift], 7.8, 82)
+    choir.swell((d, 64), (d + 24, 92), (d + 46, 126), (d + 48, 104))
+
+    # E: a Ordem inteira contra um homem só.
+    e = d + 48
+    kit.play(e, [49, 36], 5, 118)
+    for turn in (0, 1):
+        at = e + turn * 32
+        violins.line(at, JONATHAN, up=12)
+        violins2.line(at, JONATHAN)
+        horns.line(at, JONATHAN, up=-12 if turn == 0 else 0)
+        if turn:
+            fiddle.line(at, "F#5:2 C#6:2 | B5:1 A5:1 G5:2 | F#5:1.5 G5:0.5 B5:2 | A5:4 |"
+                            "F5:2 G#5:2 | B5:2 F#5:2 | A5:1 B5:1 D6:2 | C#6:4")  # Matteo responde por cima
+        for bar, (root, names) in enumerate(chords):
+            beat = at + bar * 4
+            whirl(beat, names, (swirl, runs) if turn else (swirl,), 90, 12)
+            pulse(beat, root, 106)
+            drums(beat, 3)
+            choir.play(beat, [p + 12 * turn for p in pitches(names)], 4.05)
+            bones.play(beat, [pitch(root) + 12, pitches(names)[0]], 3.8)
+            organ.play(beat, [pitch(root) + 12] + pitches(names), 3.9, 86)
+            if bar % 4 == 0:
+                bell.play(beat, "F#4" if bar == 0 else "C#4", 6, 104)
+                kit.play(beat, [49], 4, 108)
+    for part, top in ((violins, 120), (violins2, 116), (horns, 116), (bones, 104), (choir, 114)):
+        part.swell((e, top - 14), (e + 14, top), (e + 32, top - 10), (e + 56, top + 4), (e + 63.9, top - 20))
+    fiddle.swell((e, 0), (e + 31.9, 0), (e + 32, 100), (e + 56, 124), (e + 63.9, 80))
+    return s
+
+
+SONGS = {song.__name__: song for song in (menu, exploracao, lobisomem, vampiro, matriarca, floresta, jonathan)}
 
 if __name__ == "__main__":
     for chosen in sys.argv[1:] or SONGS:

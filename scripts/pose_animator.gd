@@ -21,7 +21,7 @@ const COAT_FOLLOW := 0.8
 const RUN_LEAN := 0.03
 const SIDES := {"l": "Left", "r": "Right"}
 ## Juntas guardadas em graus; as outras são quatérnios.
-const VECTORS := ["root", "pos", "jaw", "cape", "spin"]
+const VECTORS := ["root", "pos", "jaw", "cape", "spin", "reach", "hold", "mark"]
 const LEGS := ["leg_l", "knee_l", "leg_r", "knee_r"]
 
 ## Poses que substituem as dos ciclos quando a arma pede outra postura.

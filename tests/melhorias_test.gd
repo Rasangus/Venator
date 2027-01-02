@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	seed(5)
 	main = load("res://scenes/ponte.tscn").instantiate()
 	root.add_child(main)

@@ -22,20 +22,20 @@ const ATTACKS := {
 	# Fase 2: garras.
 	"claw_dash": {
 		"hits": [[0.5, 0.72]], "track": [[0.0, 0.42]], "moves": [[0.44, 0.7, 19.0]], "total": 1.2,
-		"damage": 30.0, "reach": 2.0, "arc": 160.0, "push": 8.0, "parryable": true, "sound": "ghoul_grito",
+		"damage": 30.0, "reach": 2.0, "arc": 160.0, "push": 8.0, "parryable": true, "sound": "vampiro_grito",
 	},
 	"dive": {
 		"hits": [[1.12, 1.32]], "track": [[0.0, 1.0]], "moves": [[0.95, 1.2, 14.0]], "total": 2.1,
-		"damage": 36.0, "reach": 2.4, "arc": 360.0, "push": 12.0, "parryable": false, "sound": "ghoul_grito",
+		"damage": 36.0, "reach": 2.4, "arc": 360.0, "push": 12.0, "parryable": false, "sound": "vampiro_grito",
 	},
 	# Só o gesto: os projéteis ou a névoa saem no instante de hits[0][0].
 	"cast": {
 		"hits": [[0.8, 0.8]], "track": [[0.0, 0.8]], "moves": [], "total": 1.5,
-		"damage": 0.0, "reach": 0.0, "arc": 0.0, "push": 0.0, "parryable": false, "sound": "ghoul_rosnado",
+		"damage": 0.0, "reach": 0.0, "arc": 0.0, "push": 0.0, "parryable": false, "sound": "vampiro_sopro",
 	},
 }
 
-const CLIPS := {
+const OWN_CLIPS := {
 	"combo": [
 		[0.28, "out", {"torso": Vector3(-2, -44, 0), "arm_r": Vector3(96, -68, 0), "elbow_r": Vector3(44, 0, 0), "sword": Vector3(-125, 80, 0),
 			"arm_l": Vector3(-30, 0, -14), "elbow_l": Vector3(70, 0, 0), "cape": Vector3(6, 0, 0),
@@ -132,4 +132,16 @@ const CLIPS := {
 		[1.6, "io", {"torso": Vector3(28, 0, 0), "head": Vector3(44, 0, 0), "arm_l": Vector3(20, 0, -96), "arm_r": Vector3(20, 0, 96), "elbow_l": Vector3(20, 0, 0), "elbow_r": Vector3(20, 0, 0), "cape": Vector3(24, 0, 50)}],
 		[2.4, "lin", {"torso": Vector3(32, 0, 0), "head": Vector3(50, 0, 0)}],
 	],
+	# Recolhe os braços e ergue as mãos abertas: os mortos obedecem.
+	"summon": [
+		[0.45, "io", {"torso": Vector3(-34, 0, 0), "head": Vector3(-6, 0, 0), "arm_l": Vector3(50, 10, -16), "arm_r": Vector3(50, -10, 16), "elbow_l": Vector3(60, 0, 0), "elbow_r": Vector3(60, 0, 0), "cape": Vector3(0, 0, 10),
+			"leg_l": Vector3(26, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(-6, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
+		[0.7, "lin", {"torso": Vector3(-38, 0, 0)}],
+		[0.88, "out", {"torso": Vector3(16, 0, 0), "head": Vector3(18, 0, 0), "arm_l": Vector3(140, 0, -42), "arm_r": Vector3(140, 0, 42), "elbow_l": Vector3(26, 0, 0), "elbow_r": Vector3(26, 0, 0), "cape": Vector3(20, 0, 46),
+			"leg_l": Vector3(8, 0, -6), "knee_l": Vector3(-8, 0, 0), "leg_r": Vector3(-8, 0, 6), "knee_r": Vector3(-8, 0, 0)}],
+		[1.45, "lin", {"torso": Vector3(18, 0, 0), "arm_l": Vector3(146, 0, -46), "arm_r": Vector3(146, 0, 46)}],
+	],
 }
+
+## O salto para trás dos outros inimigos é, aqui, o passo de névoa.
+static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.step})

@@ -366,6 +366,20 @@ def tiro_revolver(i):
                           (thump(0.35, 190, 60, 16), 0.8)), 2.2), 0.35, 1.2, 3600)
 
 
+@sound(-12.0, 2)
+def tiro_mosquete(i):
+    shot = rec("gunshot-1", *((0, 0.7), (2.035, 2.7))[i], semi=-4, fade=0.3)
+    crack = rec("gunshot-2", 1.405, 1.9, semi=-1, lo=400, fade=0.3)
+    return room(drive(mix((shot, 1.0), (crack, 0.7), (thump(0.7, 145, 38, 7), 1.2)), 2.6), 0.5, 2.0, 2400)
+
+
+@sound(-16.5, 2)
+def tiro_besta(i):
+    # A corda solta estala na madeira, e o virote sai com um sopro curto.
+    return room(mix((rec("wood_chop-3", semi=-3 - i, hi=3500, fade=0.1), 0.8), (rec("slap-1", semi=-4, hi=3000), 0.7),
+                    (rec("whoosh-3", 0, 0.35, semi=3, lo=500, fade=0.2), 0.5, 0.02), (thump(0.22, 190, 70, 18), 1.0)), 0.25, 0.9, 2600)
+
+
 @sound(-25.0)
 def clique_vazio(_):
     return mix((rec("lever-1", 0, 0.15, semi=-2, hi=5000), 1.0), (rec("impactWood_light_001", hi=2500), 0.4))
@@ -464,6 +478,148 @@ def lobisomem_uivo(_):
     howl = rec("wolf_howl-2", 0, 4.3, semi=-3, fade=1.2)
     chest = growl(rec("wolf_howl-2", 0, 4.3, semi=-15, hi=700, fade=1.0), 30, 0.5)[:len(howl)]
     return room(mix((howl, 1.0), (chest, 0.45), (rec("roar-3", 0.3, 2.3, semi=-5, hi=900, fade=1.2), 0.3)), 0.5, 2.4, 2400)
+
+
+# Matriarca: várias gargantas ao mesmo tempo, muito graves, com um choro agudo por cima do grito.
+
+@sound(-9.5, 3)
+def matriarca_rosnado(i):
+    name, end, semi = (("zombie-2", 1.4, -10), ("zombie-4", 0.78, -9), ("roar-2", 1.0, -9))[i]
+    return room(drive(mix((growl(rec(name, 0, end, semi, hi=3500, fade=0.3), 30, 0.5), 1.0),
+                          (growl(rec("zombie-1", 0.1, 1.0, semi=-7 - i, hi=2000, fade=0.3), 24, 0.6), 0.7, 0.05),
+                          (rec("roar-5", 0, 0.7, semi=-13, hi=500, fade=0.3), 0.7)), 2.2), 0.22, 1.2)
+
+
+@sound(-7.5)
+def matriarca_grito(_):
+    wail = growl(rec("zombie-3", semi=-5, lo=200, fade=0.3), 62, 0.35)
+    second = growl(rec("zombie-5", semi=-8, lo=150, fade=0.3), 48, 0.4)
+    return room(drive(mix((wail, 1.0), (second, 0.9, 0.18), (rec("zombie-3", semi=-9, lo=200, fade=0.3), 0.8, 0.5),
+                          (rec("roar-1", 0, 1.5, semi=-9, hi=1200, fade=0.8), 0.9), (rec("roar-3", 0, 1.6, semi=-8, hi=900, fade=0.8), 0.7, 0.55),
+                          (rec("hiss-2", 0, 0.9, semi=-9, lo=600, fade=0.4), 0.3, 0.2)), 2.3), 0.4, 2.2, 2600)
+
+
+@sound(-9.0, 3)
+def matriarca_ferido(i):
+    name, start, end, semi = (("zombie-5", 0.05, 0.6, -7), ("zombie-3", 0.02, 0.6, -9), ("zombie-1", 0.3, 0.9, -6))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, fade=0.25), 44, 0.45), 1.0),
+                          (rec("roar-4", 0.02, 0.65, semi=-10, hi=900, fade=0.3), 0.8)), 2.0), 0.2, 1.0)
+
+
+@sound(-13.0, 2)
+def matriarca_praga(i):
+    """Golfada: sai da boca dela e cai no chão."""
+    return room(mix((rec(pick(("squish-3", "squish-5"), i), 0, 0.3, semi=-9, fade=0.08), 1.0), (rec("splash-1", 0.03, 0.5, semi=-11, hi=2600), 0.8),
+                    (rec("bubbles-1", 0.05, 0.6, semi=-8, hi=1500), 0.4, 0.1), (thump(0.3, 130, 50, 12), 0.8)), 0.2, 0.9)
+
+
+# Vampiro.
+
+@sound(-9.0, 3)
+def vampiro_grito(i):
+    name, end, semi = (("zombie-3", None, 5), ("zombie-5", None, 6), ("roar-3", 1.3, 7))[i]
+    shriek = growl(rec(name, 0, end, semi, lo=250, fade=0.2), 90, 0.25)
+    return room(drive(mix((shriek, 1.0), (rec("roar-1", 0, 1.3, semi=-7, hi=1100, fade=0.6), 0.7),
+                          (rec(f"hiss-{i + 1}", 0, 0.8, semi=-3, lo=900, fade=0.3), 0.4)), 2.2), 0.34, 1.8, 3000)
+
+
+@sound(-13.0, 3)
+def vampiro_sopro(i):
+    """Respiração rouca, sem voz: arma os golpes de sangue e a transformação."""
+    breath = rec(pick(("breath-2", "breath-1", "breath-2"), i), semi=-9 - i, hi=3000, fade=0.15)
+    return room(drive(mix((breath, 1.0), (growl(rec("zombie-4", 0, 0.78, semi=-9, hi=1200, fade=0.3), 30, 0.6), 0.9),
+                          (rec("hiss-3", 0, 0.8, semi=-10, fade=0.4), 0.4)), 1.8), 0.3, 1.5, 2400)
+
+
+@sound(-11.5, 3)
+def vampiro_ferido(i):
+    name, start, end, semi = (("zombie-5", 0.05, 0.45, 4), ("zombie-3", 0.02, 0.4, 3), ("roar-4", 0.02, 0.5, 5))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, fade=0.2), 75, 0.3), 1.0),
+                          (rec("hiss-2", 0, 0.4, semi=-4, lo=700, fade=0.2), 0.4)), 1.8), 0.24, 1.2)
+
+
+@sound(-15.0, 2)
+def vampiro_nevoa(i):
+    """Some em névoa: o pano da capa estala e o ar é sugado."""
+    pull = rec("whoosh-1", 0, 1.0, semi=-6 - i, hi=4000)[::-1][-int(0.5 * SR):].copy()
+    pull[:4410] *= np.linspace(0, 1, 4410)
+    return room(mix((pull, 0.9), (rec("cloth4", 0.02, 0.4, semi=-3), 0.9), (air(0.7, 0.34, 0.16, 200, 900), 0.8),
+                    (rec("leaves-2", 0, 0.9, semi=-6, hi=5000, fade=0.5), 0.3, 0.1)), 0.3, 1.2, 2600)
+
+
+@sound(-14.0, 2)
+def vampiro_sangue(i):
+    return room(mix((rec(pick(("squish-3", "squish-5"), i), 0, 0.13, semi=-5), 1.0), (air(0.5, 0.1, 0.09, 240, 1300), 0.9),
+                    (rec("splash-1", 0.03, 0.4, semi=-9, hi=3500), 0.5), (thump(0.3, 150, 60, 14), 0.7)), 0.22, 1.0)
+
+
+# Fogo grego e cruz.
+
+@sound(-20.0, 2)
+def arremesso(i):
+    return room(mix((air(0.4, 0.12, 0.08, 260, 1100), 1.0), (rec("cloth4", 0.02, 0.36, semi=-1 - i), 0.5), (rec("matchstick-5", semi=-3), 0.3)), 0.1, 0.5)
+
+
+@sound(-11.5, 2)
+def fogo_grego(i):
+    """O pote quebra, a explosão abre e o óleo pega fogo."""
+    roar = band(white(2.0), 70, 900) * env(2.0, (0, 0), (0.12, 1), (0.6, 0.5), (2.0, 0))
+    return room(drive(mix((rec("ice-3", semi=-3 - i, lo=500), 0.6), (rec("lowFrequency_explosion_000", 0.1, semi=3 - i), 1.0, 0.02),
+                          (rec("explosionCrunch_002", 0, 1.2, semi=-3, fade=0.8), 0.7, 0.02), (thump(0.9, 120, 32, 5), 1.2, 0.02),
+                          (roar / np.abs(roar).max(), 0.7, 0.05), (rec("campfire-2", 0, 2.0, lo=80, fade=1.2), 0.5, 0.2)), 2.2), 0.4, 1.8, 2400)
+
+
+@sound(-13.5, 2)
+def agua_benta(i):
+    """O vidro quebra, a água se espalha e chia na pele dos mortos."""
+    return room(drive(mix((rec("ice-3", semi=1 - i, lo=600), 0.8), (rec("splash-1", semi=-2 - i, hi=6000), 1.0, 0.03),
+                          (rec("hiss-1", semi=-4, lo=300, fade=0.4), 0.45, 0.08), (thump(0.4, 130, 50, 10), 0.8, 0.02),
+                          (pad(1.2, (220, 329.6), 1200, 0.1, 0.9), 0.35, 0.05)), 1.5), 0.35, 1.6, 3200)
+
+
+@sound(-15.0, 2)
+def feitico(i):
+    """Folhas secas sugadas por um sopro grave, sem nota."""
+    pull = rec("whoosh-3", semi=-5 - i, hi=3500)[::-1].copy()
+    return room(mix((pull, 0.9), (rec("leaves-2", 0, 0.9, semi=-4 - i, lo=300, fade=0.4), 0.7), (rec("breath-2", 0, 0.9, semi=-7, hi=2200, fade=0.3), 0.6),
+                    (thump(0.6, 90, 45, 6), 0.5)), 0.28, 1.3, 2200)
+
+
+@sound(-13.0, 2)
+def raizes(i):
+    """Terra que abre e madeira verde que estala."""
+    return room(drive(mix((rec("ground_slam-2", semi=-3 - i, hi=2500, fade=0.3), 0.8), (rec("twig_snap-1", 0.05, semi=-9 - i), 0.8, 0.03),
+                          (rec("twig_snap-2", 0.1, semi=-12, hi=5000), 0.6, 0.12), (rec("leaves-4", 0, 0.8, semi=-3, lo=250, fade=0.4), 0.6),
+                          (thump(0.5, 130, 42, 9), 0.8)), 1.7), 0.15, 0.8)
+
+
+@sound(-12.5, 2)
+def pedra_quebra(i):
+    return room(drive(mix((rec("ground_slam-3", semi=1 - i, fade=0.3), 1.0), (rec("explosionCrunch_002", 0, 0.6, semi=2 - i, lo=200, fade=0.4), 0.5),
+                          (rec("wood_chop-3", 0, 0.5, semi=-5, fade=0.3), 0.5), (thump(0.4, 180, 55, 12), 0.9)), 1.8), 0.14, 0.7)
+
+
+@sound(-12.0, 3)
+def bruxo_ferido(i):
+    """Um homem: gemido curto e grave, sem o rosnado das criaturas."""
+    name, semi = (("gasp-1", -5), ("gasp-2", -4), ("gasp-1", -7))[i]
+    return room(drive(mix((rec(name, 0, 0.6, semi, hi=5000, fade=0.25), 1.0), (rec("breath-1", 0, 0.4, semi=-5, fade=0.2), 0.3)), 1.6), 0.2, 1.0)
+
+
+@sound(-12.5)
+def cruz(_):
+    """A luz da cruz, por 3 s: coro grave que se abre e se mantém, com um sopro de fogo por baixo."""
+    burst = band(white(1.0), 300, 5000) * env(1.0, (0, 0), (0.03, 1), (0.25, 0.3), (1.0, 0))
+    flow = band(white(3.3), 120, 1400) * env(3.3, (0, 0), (0.15, 1), (2.9, 0.9), (3.3, 0))
+    return room(drive(mix((pad(3.4, (110, 164.8, 220, 329.6), 1600, 0.08, 0.5), 1.0), (burst / np.abs(burst).max(), 0.5),
+                          (flow / np.abs(flow).max(), 0.55), (rec("campfire-2", 0, 3.0, lo=200, fade=0.6), 0.4, 0.1),
+                          (thump(0.8, 130, 40, 6), 0.9)), 1.5), 0.35, 1.4, 3000)
+
+
+@sound(-24.0)
+def cruz_pronta(_):
+    """A cruz recarregou: sopro grave e curto, sem toque agudo."""
+    return room(mix((pad(0.9, (110, 164.8), 700, 0.2, 0.6), 1.0), (rec("breath-2", semi=-7, hi=2000), 0.25)), 0.25, 1.0, 1800)
 
 
 # Itens, amostras e menu.
@@ -573,13 +729,27 @@ def hospital_noite(d):
     return wind(d, 45, 150) * drift(d, 0.6, 5) + 0.45 * wind(d, 180, 420) * drift(d, 0.05, 4) ** 2 + 0.04 * wind(d, 900, 2600)
 
 
+def mansao_noite(d):
+    # Salões vazios: vento na chaminé e a madeira da casa, longe.
+    return (wind(d, 60, 200) * drift(d, 0.5, 5) + 0.5 * wind(d, 240, 620) * drift(d, 0.02, 3) ** 2
+            + 0.05 * stretch("campfire-1", d, -8, 200, 2500))
+
+
+def floresta_noite(d):
+    # Copas altas ao vento e folhas secas no chão.
+    return (wind(d, 110, 520) * drift(d, 0.2, 5) + 0.5 * wind(d, 500, 1600) * drift(d, 0, 4) ** 2
+            + 0.22 * stretch("leaves-4", d, -5, 300, 5000) * drift(d, 0, 3) ** 2)
+
+
 def fogueira(d):
     return (stretch("campfire-1", d, 0, 70, 6000) + 0.8 * stretch("campfire-2", d, 1, 200, 9000)
             + 0.5 * stretch("campfire-3", d, 2, 400, 9000))
 
 
 LOOPS = {"rio_noite": (-18.0, 24, rio_noite), "cidade_noite": (-18.0, 32, cidade_noite),
-         "hospital_noite": (-21.0, 32, hospital_noite), "fogueira": (-23.0, 20, fogueira)}
+         "hospital_noite": (-21.0, 32, hospital_noite),
+         "floresta_noite": (-18.5, 32, floresta_noite),
+         "mansao_noite": (-21.0, 32, mansao_noite), "fogueira": (-23.0, 20, fogueira)}
 
 
 def write_loop(name):

@@ -252,6 +252,20 @@ const CLIPS := {
 		[0.86, "in", {"torso": Vector3(-44, 8, 0), "arm_r": Vector3(54, 8, 0), "elbow_r": Vector3(4, 0, 0), "sword": Vector3(-165, 0, 0), "arm_l": Vector3(54, -16, 0), "elbow_l": Vector3(10, 0, 0), "pos": Vector3(0, -0.24, 0), "leg_l": Vector3(58, 0, 0), "knee_l": Vector3(-66, 0, 0), "leg_r": Vector3(-36, 0, 0), "knee_r": Vector3(-28, 0, 0)}],
 		[1.2, "out", {"torso": Vector3(-46, 8, 0)}],
 	],
+	# Arremessa o fogo grego com a mão esquerda, por cima do ombro.
+	"throw": [
+		[0.2, "out", {"torso": Vector3(14, 44, 0), "arm_l": Vector3(186, 0, -16), "elbow_l": Vector3(62, 0, 0), "arm_r": Vector3(40, 0, 24),
+			"leg_l": Vector3(-24, 0, 0), "knee_l": Vector3(-22, 0, 0), "leg_r": Vector3(30, 0, 0), "knee_r": Vector3(-30, 0, 0)}],
+		[0.34, "in", {"torso": Vector3(-24, -36, 0), "arm_l": Vector3(84, -10, 0), "elbow_l": Vector3(4, 0, 0), "arm_r": Vector3(-26, 0, 28),
+			"leg_l": Vector3(34, 0, 0), "knee_l": Vector3(-36, 0, 0), "leg_r": Vector3(-26, 0, 0), "knee_r": Vector3(-16, 0, 0)}],
+		[0.58, "out", {"torso": Vector3(-26, -42, 0), "arm_l": Vector3(48, -20, 0)}],
+	],
+	# Ergue a cruz diante do corpo e a mantém no alto. As pernas ficam livres para andar.
+	"cross": [
+		[0.2, "out", {"torso": Vector3(-8, -12, 0), "head": Vector3(-8, 0, 0), "arm_l": Vector3(52, -30, 0), "elbow_l": Vector3(104, 0, 0), "arm_r": Vector3(-10, 0, 20)}],
+		[0.42, "in", {"torso": Vector3(8, -34, 0), "head": Vector3(6, 24, 0), "arm_l": Vector3(104, 30, 0), "elbow_l": Vector3(0, 0, 0), "arm_r": Vector3(-34, 0, 40)}],
+		[3.4, "lin", {"torso": Vector3(12, -34, 0), "arm_l": Vector3(108, 30, 0)}],
+	],
 	# Mira com a mão esquerda até o tiro sair.
 	"shoot": [
 		[0.1, "out", {"torso": Vector3(0, -34, 0), "arm_l": Vector3(90, 34, 0), "elbow_l": Vector3(0, 0, 0), "arm_r": Vector3(-14, 0, 26),
@@ -262,6 +276,16 @@ const CLIPS := {
 		[0.07, "out", {"torso": Vector3(8, -28, 0), "arm_l": Vector3(112, 30, 0), "elbow_l": Vector3(16, 0, 0), "arm_r": Vector3(-14, 0, 26),
 			"leg_l": Vector3(20, 0, 0), "knee_l": Vector3(-20, 0, 0), "leg_r": Vector3(-18, 0, 0), "knee_r": Vector3(-10, 0, 0)}],
 		[0.34, "io", {"torso": Vector3(0, -30, 0), "arm_l": Vector3(84, 30, 0), "elbow_l": Vector3(6, 0, 0)}],
+	],
+	# Arma longa: a esquerda sustenta o cano, a direita segura o punho junto ao ombro.
+	"shoot_long": [
+		[0.16, "out", {"torso": Vector3(-4, -38, 0), "arm_l": Vector3(84, 30, 0), "elbow_l": Vector3(0, 0, 0), "arm_r": Vector3(40, 34, 0), "elbow_r": Vector3(66, 0, 0),
+			"leg_l": Vector3(24, 0, 0), "knee_l": Vector3(-26, 0, 0), "leg_r": Vector3(-20, 0, 0), "knee_r": Vector3(-12, 0, 0)}],
+	],
+	"recoil_long": [
+		[0.07, "out", {"torso": Vector3(10, -32, 0), "arm_l": Vector3(100, 28, 0), "elbow_l": Vector3(10, 0, 0), "arm_r": Vector3(34, 34, 0), "elbow_r": Vector3(84, 0, 0),
+			"leg_l": Vector3(24, 0, 0), "knee_l": Vector3(-26, 0, 0), "leg_r": Vector3(-20, 0, 0), "knee_r": Vector3(-12, 0, 0)}],
+		[0.45, "io", {"torso": Vector3(-2, -36, 0), "arm_l": Vector3(80, 30, 0), "elbow_l": Vector3(4, 0, 0), "arm_r": Vector3(40, 34, 0), "elbow_r": Vector3(66, 0, 0)}],
 	],
 	# Recarga: a mão direita trabalha na arma, erguida diante do peito.
 	# Pólvora, ou abrir o tambor.

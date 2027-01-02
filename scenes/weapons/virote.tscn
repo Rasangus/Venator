@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/arma_aco.tres" id="1_aco"]
+[ext_resource type="Material" path="res://art/materials/arma_couro.tres" id="2_couro"]
+[ext_resource type="Material" path="res://art/materials/arma_madeira.tres" id="3_madeira"]
+
+[sub_resource type="BoxMesh" id="Haste"]
+size = Vector3(0.032, 0.4, 0.032)
+
+[sub_resource type="BoxMesh" id="Ponta"]
+size = Vector3(0.055, 0.1, 0.055)
+
+[sub_resource type="BoxMesh" id="Pena"]
+size = Vector3(0.085, 0.1, 0.016)
+
+[sub_resource type="BoxMesh" id="Pena2"]
+size = Vector3(0.016, 0.1, 0.085)
+
+[node name="Virote" type="Node3D"]
+
+[node name="Haste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = ExtResource("3_madeira")
+mesh = SubResource("Haste")
+
+[node name="Ponta" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+material_override = ExtResource("1_aco")
+mesh = SubResource("Ponta")
+
+[node name="Pena" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("Pena")
+
+[node name="Pena2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("Pena2")

@@ -1,6 +1,7 @@
 class_name Hud
 extends Control
 ## Interface em pixels do jogo: barras, mira travada, avisos e lista de controles.
+## Os textos chegam em português e são traduzidos ao desenhar (ver translations/en.po).
 
 const INK := Color("0b0c14")
 const FRAME := Color("94704f")
@@ -10,7 +11,7 @@ const STAMINA := Color("73834a")
 const POSTURE := Color("f6d08a")
 const TEXT := Color("d8dcd2")
 const MUTED := Color("a6b4bb")
-const VIAL := Color("9da362")
+const VIAL := Color("c8503c")
 
 ## Tamanhos em que as fontes caem exatamente na grade de pixels.
 const TEXT_SIZE := 8
@@ -20,17 +21,20 @@ const CONTROLS := [
 	["WASD", "andar"], ["Mouse", "mirar"], ["Clique esq.", "golpe leve"],
 	["Shift + clique", "golpe pesado"], ["Clique dir.", "aparar"], ["Espaço", "esquivar"],
 	["Shift", "correr"], ["Q", "travar mira"], ["F", "atirar"], ["R", "recarregar"],
-	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"], ["E", "estaca e usar"],
-	["F1", "esconder"],
+	["Roda", "arma branca"], ["X", "arma de fogo"], ["C", "curar"],
+	["G", "fogo grego"], ["B", "água benta"], ["V", "cruz"], ["E", "estaca e usar"],
+	["M", "mapa"], ["F1", "esconder"],
 ]
+## Itens especiais, na ordem da tela, e a tecla de cada um.
+const RELIC_KEYS := {"fogo_grego": "G", "agua_benta": "B", "cruz": "V"}
 ## Entrada do nome da zona: aparece, fica e some, em segundos.
 const ZONE_FADE := 0.7
 const ZONE_TIME := 4.0
 ## Desenhos dos avisos, um caractere por pixel: cores em ICON_COLORS.
 const ICONS := {
 	"sobretudo": [
-		"....bbbb....", "..bbbllbbb..", ".bbbbllbbbb.", ".bb.bllb.bb.", ".bb.bbbb.bb.", ".bb.dddd.bb.",
-		".bb.bbbb.bb.", "....bbdb....", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...", "...bbbdbb...",
+		"....kkkk....", "..kkkllkkk..", ".kkkkllkkkk.", ".kk.kllk.kk.", ".kk.kkkk.kk.", ".kk.rrrr.kk.",
+		".kk.kkkk.kk.", "....kkrk....", "...kkkrkk...", "...kkkrkk...", "...kkkrkk...", "...kkkrkk...",
 	],
 	"flintlock": [
 		"............", "............", ".......d....", "lssssssdd...", "lssssssssd..", "..bbbbbbbb..",
@@ -48,13 +52,41 @@ const ICONS := {
 		"............", "............", "............", ".......d....", "ssssssssdd..", "ssssssssssd.",
 		"....ssssss..", "....ssssbbb.", "......d.bbb.", "......ddbbb.", ".........bb.", "............",
 	],
-	"pele": [
-		"d..d....d..d", "dd.dddddd.dd", ".dddddddddd.", "..ddbbbbdd..", "..dbbbbbbd..", "..dbbllbbd..",
-		"..dbbbbbbd..", "..dbbllbbd..", "..dbbbbbbd..", ".dddbbbbddd.", ".dd.dddd.dd.", ".s...dd...s.",
+	"mosquete": [
+		"............", "s...........", ".ss.........", "..sss.......", "...bsss.....", "....bbssd...",
+		"......bbdd..", ".......lbb..", ".........bbb", "..........bb", "............", "............",
+	],
+	"besta": [
+		"...sss......", "..s...ss....", ".s......s...", "s.l.....s...", "s..b....s...", "s...b..s....",
+		".s...bs.....", ".s...sb.....", "..sss..bb...", "........bbb.", ".........bb.", "............",
+	],
+	"chapeu": [
+		"....kkkk....", "...kkkkkk...", "...kkkkkk...", "...kkkkkk...", "kkkkkkkkkkkk", ".kkkkkkkkkk.",
+		"............", "..kkkkkkkk..", "..kkkkkkkk..", "...kkkkkk...", "....kkkk....", ".....kk.....",
+	],
+	"claymore": [
+		"..........ss", ".........sss", "........sss.", ".......sss..", "......sss...", ".....sss....",
+		"..l.sss.....", "..lsss......", "...ls.......", "..bbll......", ".bb.........", "l...........",
+	],
+	"brasao": [
+		"............", "..llllll....", "..lrrrrl....", "..lrllrl....", "..lrrlrl....", "..lrllrl....",
+		"..lrrrrl....", "...lrrl.....", "...lrrl.....", "....ll......", "............", "............",
 	],
 	"amostra": [
 		"............", "....bbbb....", "....bbbb....", ".....ss.....", ".....ss.....", "....s..s....",
 		"....s..s....", "....srrs....", "....srrs....", "....srrs....", "....srrs....", ".....ss.....",
+	],
+	"fogo_grego": [
+		"......o.....", ".....olo....", ".....oo.....", "....bbb.....", "....ddd.....", "...bbbbb....",
+		"..bbbbbbb...", "..blbbbbb...", "..blbbbbd...", "..bbbbbdd...", "...bbddd....", "............",
+	],
+	"agua_benta": [
+		"....bb......", "....bb......", "....ww......", "....ww......", "...w..w.....", "..w....w....",
+		".w..ll..w...", ".w.llll.w...", ".wwwllwww...", ".wwwllwww...", "..wwwwww....", "............",
+	],
+	"cruz": [
+		".....ll.....", ".....ll.....", ".....ll.....", "..llllllll..", "..llllllll..", ".....ll.....",
+		".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", ".....ll.....", "............",
 	],
 	"chave": [
 		"............", "...lll......", "..l...l.....", "..l...l.....", "...lll......", "....l.......",
@@ -65,7 +97,7 @@ const ICONS := {
 		"..s.....s...", "..sgggggs...", "..sgggggs...", "..sgggggs...", "...sssss....", "............",
 	],
 }
-const ICON_COLORS := {"r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED}
+const ICON_COLORS := {"o": LIFE_LOST, "k": Color("52627a"), "r": LIFE, "g": VIAL, "b": FRAME, "d": Color("4a3226"), "l": POSTURE, "s": MUTED, "w": Color("a6d0dc")}
 const ARENA_CONTROLS := [["1 2 3", "ghouls na arena"], ["T", "trocar armadura"]]
 
 @export var title_font: Font
@@ -157,6 +189,7 @@ func _draw() -> void:
 	_draw_samples()
 	_draw_enemies()
 	_draw_weapons()
+	_draw_relics()
 	if player.state == Player.State.RELOAD:
 		_draw_reload()
 	if show_controls and not upgrades.visible:
@@ -202,22 +235,24 @@ func _draw_samples() -> void:
 	_text(text_font, Vector2(left, 20), count, TEXT_SIZE * 2, POSTURE if _samples_flash > 0.0 else TEXT)
 
 
-func draw_icon(icon: String, at: Vector2) -> void:
+## As `dark` primeiras linhas, de cima para baixo, saem apagadas.
+func draw_icon(icon: String, at: Vector2, dark := 0) -> void:
 	var rows: Array = ICONS[icon]
 	for y in rows.size():
 		for x in rows[y].length():
 			if rows[y][x] != ".":
-				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), ICON_COLORS[rows[y][x]])
+				var color: Color = ICON_COLORS[rows[y][x]]
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), color.lerp(INK, 0.7) if y < dark else color)
 
 
 ## Armas na mão, balas e estágios de recarga já concluídos.
 func _draw_weapons() -> void:
-	_text(text_font, Vector2(8, size.y - 27), player.weapon.name, TEXT_SIZE, TEXT)
+	_text(text_font, Vector2(8, size.y - 27), tr(player.weapon.name), TEXT_SIZE, TEXT)
 	var gun := player.gun
 	if gun == null:
 		return
 	var color := LIFE_LOST if player.gun_denied > 0.0 else TEXT
-	_text(text_font, Vector2(8, size.y - 17), gun.data.name, TEXT_SIZE, color)
+	_text(text_font, Vector2(8, size.y - 17), tr(gun.data.name), TEXT_SIZE, color)
 	if gun.stage > 0 or gun.ammo == 0:
 		_pips(Vector2(8, size.y - 12), gun)
 	else:
@@ -226,6 +261,29 @@ func _draw_weapons() -> void:
 			draw_rect(Rect2(at, Vector2(3, 5)).grow(1), INK)
 			if i < gun.ammo:
 				draw_rect(Rect2(at, Vector2(3, 5)), POSTURE)
+
+
+## Fogo grego e água benta, com quantos restam, e a cruz, que se acende de baixo para cima enquanto recarrega.
+func _draw_relics() -> void:
+	var left := 8.0
+	for id: String in RELIC_KEYS:
+		if id not in player.relics_found:
+			continue
+		var at := Vector2(left, size.y - 53)
+		draw_rect(Rect2(at, Vector2(25, 13)).grow(2), Color(INK, 0.75))
+		var denied := player.relic_denied == id and player.relic_denied_time > 0.0
+		var left_over := player.waters if id == "agua_benta" else player.fires
+		var count := str(left_over)
+		var usable := left_over > 0
+		if id == "cruz":
+			usable = player.cross_wait <= 0.0
+			count = "" if usable else str(ceili(player.cross_wait))
+			draw_icon(id, at, ceili(12.0 * player.cross_wait / Relics.CROSS.recharge))
+		else:
+			draw_icon(id, at, 0 if usable else 12)
+		_text(text_font, at + Vector2(16, 5), RELIC_KEYS[id], TEXT_SIZE, POSTURE if usable else MUTED)
+		_text(text_font, at + Vector2(16, 13), count, TEXT_SIZE, LIFE_LOST if denied else TEXT)
+		left += 32.0
 
 
 func _pips(at: Vector2, gun: Gun) -> void:
@@ -241,7 +299,7 @@ func _draw_reload() -> void:
 	var width := 64.0
 	var at := _on_screen(player.global_position + Vector3.UP * 2.3) + Vector2(-width / 2, -10)
 	var jammed := gun.jam_time > 0.0
-	_text(text_font, at + Vector2(width / 2, -4), "Travou!" if jammed else gun.stage_name(), TEXT_SIZE,
+	_text(text_font, at + Vector2(width / 2, -4), tr("Travou!" if jammed else gun.stage_name()), TEXT_SIZE,
 		LIFE_LOST if jammed else TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	draw_rect(Rect2(at, Vector2(width, 6)).grow(1), INK)
 	draw_rect(Rect2(at, Vector2(width, 6)), LIFE if jammed else Color("3b3f52"))
@@ -250,7 +308,7 @@ func _draw_reload() -> void:
 	var marker := Rect2(at + Vector2(floorf((width - 2) * gun.progress), -2), Vector2(2, 10))
 	draw_rect(marker.grow(1), INK)
 	draw_rect(marker, TEXT)
-	_pips(at + Vector2(width / 2 - 19, 11), gun)
+	_pips(at + Vector2(width / 2 + 1 - gun.data.stages.size() * 5, 11), gun)
 
 
 func _draw_armor() -> void:
@@ -260,14 +318,14 @@ func _draw_armor() -> void:
 		if i < player.armor:
 			draw_rect(Rect2(at + Vector2(1, 1), Vector2(5, 4)), MUTED)
 			draw_rect(Rect2(at + Vector2(2, 5), Vector2(3, 1)), MUTED)
-	_text(text_font, Vector2(28, 45), Player.ARMORS[player.armor].name, TEXT_SIZE, TEXT)
+	_text(text_font, Vector2(28, 45), tr(Player.ARMORS[player.armor].name), TEXT_SIZE, TEXT)
 
 
 func _draw_enemies() -> void:
 	var prompt := player.stake_candidate()
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		# As barras ficam sob os pés, para não tampar quem está atrás.
-		var at := _on_screen(ghoul.global_position if ghoul.state != Ghoul.State.DOWN else ghoul.stake_point()) + Vector2(0, 7)
+		var at := _on_screen(ghoul.stake_point()) + Vector2(0, 7)
 		if not ghoul.small_bars:
 			pass
 		elif ghoul.state == Ghoul.State.DOWN:
@@ -281,14 +339,14 @@ func _draw_enemies() -> void:
 		if ghoul == player.lock_target:
 			_draw_reticle(ghoul)
 		if ghoul == prompt and player.state != Player.State.STAKE:
-			_key_prompt(at + Vector2(0, 16), "E", "Estaca")
+			_key_prompt(at + Vector2(0, 16), "E", tr("Estaca"))
 
 
 ## Nome, vida e postura do chefe, embaixo.
 func _draw_boss() -> void:
 	var width := floorf(size.x * 0.5)
 	var at := Vector2(floorf((size.x - width) / 2), size.y - 14)
-	_text(text_font, at + Vector2(0, -3), boss_name, TEXT_SIZE, TEXT)
+	_text(text_font, at + Vector2(0, -3), tr(boss_name), TEXT_SIZE, TEXT)
 	_bar(Rect2(at, Vector2(width, 5)), boss.health / boss.max_health, LIFE, _lagged_boss)
 	if boss.posture > 1.0:
 		_bar(Rect2(at + Vector2(0, 6), Vector2(width, 1)), boss.posture / boss.max_posture, POSTURE)
@@ -304,7 +362,7 @@ func _on_screen(point: Vector3) -> Vector2:
 
 
 func _draw_reticle(ghoul: Ghoul) -> void:
-	var at := _on_screen(ghoul.global_position + Vector3.UP * 0.9)
+	var at := _on_screen(ghoul.touch_point(player.global_position) + Vector3.UP * 0.9)
 	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var corner := at + side * 7
 		draw_rect(Rect2(corner, Vector2.ONE).grow(1), INK)
@@ -325,19 +383,21 @@ func _key_prompt(at: Vector2, key: String, label: String) -> void:
 func _draw_nearby() -> void:
 	var stage := player.get_parent() as Stage
 	if stage and stage.nearby:
-		_key_prompt(_on_screen(stage.nearby.global_position) + Vector2(0, 24), "E", stage.nearby.label)
+		_key_prompt(_on_screen(stage.nearby.global_position) + Vector2(0, 24), "E", tr(stage.nearby.label))
 
 
 func _draw_hints() -> void:
 	for i in hints.size():
 		var line := hints[i]
-		var key_width := text_font.get_string_size(line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
-		var width := key_width + 5 + text_font.get_string_size(line.label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+		var key := tr(line.key)
+		var label := tr(line.label)
+		var key_width := text_font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x + 5
+		var width := key_width + 5 + text_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
 		var at := Vector2(floorf((size.x - width) / 2), _bottom() - 12 - (hints.size() - i) * 14)
 		draw_rect(Rect2(at, Vector2(width, 11)).grow(2), Color(INK, 0.75))
 		draw_rect(Rect2(at, Vector2(key_width, 11)), STAMINA if line.done else POSTURE)
-		draw_string(text_font, at + Vector2(3, 9), line.key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
-		_text(text_font, at + Vector2(key_width + 5, 9), line.label, TEXT_SIZE, MUTED if line.done else TEXT)
+		draw_string(text_font, at + Vector2(3, 9), key, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, INK)
+		_text(text_font, at + Vector2(key_width + 5, 9), label, TEXT_SIZE, MUTED if line.done else TEXT)
 
 
 func _draw_controls() -> void:
@@ -348,8 +408,8 @@ func _draw_controls() -> void:
 	draw_rect(box, Color(INK, 0.75))
 	for i in controls.size():
 		var y := box.position.y + 9 + i * line
-		draw_string(text_font, Vector2(box.position.x + 5, y), controls[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
-		draw_string(text_font, Vector2(box.position.x + 54, y), controls[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
+		draw_string(text_font, Vector2(box.position.x + 5, y), tr(controls[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, POSTURE)
+		draw_string(text_font, Vector2(box.position.x + 54, y), tr(controls[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, TEXT)
 
 
 func _draw_cursor() -> void:
@@ -366,17 +426,20 @@ func _draw_zone() -> void:
 	var shown := minf(_zone.time, ZONE_TIME - _zone.time) / ZONE_FADE
 	var alpha := ceilf(clampf(shown, 0.0, 1.0) * 5.0) / 5.0
 	var at := Vector2(size.x / 2, floorf(size.y * 0.3))
-	_text(title_font, at, _zone.name, TITLE_SIZE, Color(TEXT, alpha), HORIZONTAL_ALIGNMENT_CENTER)
-	var half := floorf(title_font.get_string_size(_zone.name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x / 2) + 8
+	var zone_name := tr(_zone.name)
+	_text(title_font, at, zone_name, TITLE_SIZE, Color(TEXT, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	var half := floorf(title_font.get_string_size(zone_name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x / 2) + 8
 	draw_rect(Rect2(floorf(at.x) - half, at.y + 8, half * 2, 1), Color(FRAME, alpha))
-	_text(text_font, at + Vector2(0, 21), _zone.detail, TEXT_SIZE, Color(MUTED, alpha), HORIZONTAL_ALIGNMENT_CENTER)
+	_text(text_font, at + Vector2(0, 21), tr(_zone.detail), TEXT_SIZE, Color(MUTED, alpha), HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_notice(notice: Dictionary) -> void:
 	var icon: Array = ICONS.get(notice.icon, [])
 	var left := 22.0 if icon else 6.0
 	var width := 0.0
-	for line: String in [notice.text, notice.detail]:
+	var text := tr(notice.text)
+	var detail := tr(notice.detail)
+	for line: String in [text, detail]:
 		width = maxf(width, text_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
 	var height := 24.0 if notice.detail else 15.0
 	var box := Rect2(floorf((size.x - width - left - 6) / 2), _bottom() - 16 - height, ceilf(width + left + 6), height)
@@ -384,14 +447,14 @@ func _draw_notice(notice: Dictionary) -> void:
 	draw_rect(box, INK)
 	if icon:
 		draw_icon(notice.icon, box.position + Vector2(5, floorf((height - 12) / 2)))
-	_text(text_font, box.position + Vector2(left, 11), notice.text, TEXT_SIZE, TEXT)
-	_text(text_font, box.position + Vector2(left, 20), notice.detail, TEXT_SIZE, MUTED)
+	_text(text_font, box.position + Vector2(left, 11), text, TEXT_SIZE, TEXT)
+	_text(text_font, box.position + Vector2(left, 20), detail, TEXT_SIZE, MUTED)
 
 
 func _draw_death() -> void:
 	var middle := floorf(size.y * 0.42)
 	draw_rect(Rect2(0, middle - 28, size.x, 42), Color(INK, 0.8))
-	_text(title_font, Vector2(size.x / 2, middle + 4), death_text, TITLE_SIZE, LIFE, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(title_font, Vector2(size.x / 2, middle + 4), tr(death_text), TITLE_SIZE, LIFE, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _bar(rect: Rect2, ratio: float, color: Color, lagged := 0.0) -> void:

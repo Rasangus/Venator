@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(3.4, 0.3, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.22, 1.9, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3.6, 1.8, 0.3)
+
+[node name="Baia" type="StaticBody3D"]
+
+[node name="Tabua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Tabua2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Tabua3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Poste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.95, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Poste2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.95, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_3")

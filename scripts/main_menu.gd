@@ -36,7 +36,7 @@ func _ready() -> void:
 		{"label": "Sair", "action": get_tree().quit},
 	]
 	if Progress.load_saved():
-		entries.push_front({"label": "Continuar", "action": _start.bind(Progress.resume), "note": "Do início da fase: %s" % Progress.saved_name()})
+		entries.push_front({"label": "Continuar", "action": _start.bind(Progress.resume), "note": "Do início da fase: %s", "note_value": Progress.saved_name()})
 	list.open(entries)
 	list.cancelled.connect(func() -> void: list.selected = list.entries.size() - 1)
 	# Ao abrir o jogo, a raiz ainda está montando a cena e não aceita o nó da música.
@@ -66,7 +66,7 @@ func _fade_to(value: float) -> void:
 
 func _process(_delta: float) -> void:
 	# Embaixo, à esquerda; páginas altas sobem para caber.
-	list.position = Vector2(28, floorf(minf(overlay.size.y * 0.52, overlay.size.y - list.height() - 24)))
+	list.position = Vector2(28, maxf(4.0, floorf(minf(overlay.size.y * 0.52, overlay.size.y - list.height() - 24))))
 	overlay.queue_redraw()
 
 

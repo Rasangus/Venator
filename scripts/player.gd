@@ -10,7 +10,7 @@ signal samples_gained
 const ARMORS: Array[Dictionary] = [
 	{"name": "Sem sobretudo", "damage": 1.0},
 	{"name": "Sobretudo", "damage": 0.75},
-	{"name": "Sobretudo reforçado", "damage": 0.6},
+	{"name": "Traje de caçador", "damage": 0.6},
 ]
 
 ## Amostras que um ponto custa, seja qual for.
@@ -23,7 +23,7 @@ const SKILLS := {
 	"agilidade": {"name": "Agilidade", "effects": [["Dano de tiro", 0.05], ["Stun de tiro", 0.10]]},
 }
 
-enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE }
+enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD, WAKE, THROW, CROSS }
 
 @export var camera_rig: CameraRig
 
@@ -40,8 +40,12 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export_group("Armas")
 ## Armas que Matteo já achou, na ordem em que são trocadas.
 @export var melee_found: Array[String] = ["sabre", "machado", "claymore"]
-@export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver"]
+@export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver", "mosquete", "besta"]
 @export var reload_speed := 1.5
+## Itens especiais já achados: "fogo_grego", "agua_benta" e "cruz" (ver Relics).
+@export var relics_found: Array[String] = []
+@export var max_fires := 0
+@export var max_waters := 0
 ## Graus em torno do cursor em que o tiro se ajusta ao inimigo.
 @export var gun_assist := 14.0
 ## Nós das mãos que seguram a arma branca e a de fogo.
@@ -68,9 +72,11 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export var parry_spam_rest := 0.4
 
 @export_group("Cura")
-@export var max_heals := 3
+@export var max_heals := FIRST_HEALS
 @export var heal_amount := 45.0
 
+## Curas com que Matteo começa o jogo.
+const FIRST_HEALS := 3
 const DODGE_TIME := 0.44
 const PARRY_TIME := 0.46
 const HEAL_TIME := 1.1
@@ -80,6 +86,8 @@ const DROP_TIME := 0.95
 const DEATH_TIME := 2.0
 const WAKE_TIME := 1.75
 const HEAL_MOMENT := 0.7
+## Duração dos gestos de recarga, que recomeçam nos estágios mais longos.
+const RELOAD_LOOP := 1.55
 const HURT_TIME := 0.42
 const STAKE_TIME := 1.0
 const STAKE_MOMENT := 0.42
@@ -99,6 +107,15 @@ var weapon := {}
 var gun: Gun
 ## Tempo restante do aviso de arma vazia ou aberta.
 var gun_denied := 0.0
+## Fogos gregos que restam. Descansar repõe.
+var fires := 0
+## O mesmo, para a água benta.
+var waters := 0
+## Segundos até a cruz poder ser usada de novo.
+var cross_wait := 0.0
+## Item especial que se tentou usar sem poder, e por quanto tempo avisar.
+var relic_denied := ""
+var relic_denied_time := 0.0
 ## Índice em ARMORS. Não se perde ao morrer.
 var armor := 0:
 	set(level):
@@ -129,9 +146,14 @@ var _buffer_time := 0.0
 var _stake_target: Ghoul
 var _done := false
 var _parry_wait := 0.0
+## Frasco na mão durante o arremesso, e o círculo que mostra onde ele vai cair.
+var _throwing := "fogo_grego"
+var _marker: Node3D
+var _beam: CrossBeam
 var _dropped_weapon: Node3D
 var _guns := {}
 var _gun_model: Node3D
+var _reload_loop := 0.0
 
 @onready var trail: SwordTrail = $Trail
 @onready var _melee_mount: Node3D = get_node(melee_hand)
@@ -148,6 +170,8 @@ func _ready() -> void:
 	ground_point = global_position
 	stamina = max_stamina
 	heals = max_heals
+	fires = max_fires
+	waters = max_waters
 	for id in guns_found:
 		_guns[id] = Gun.new(id)
 	equip_melee(melee_found[0])
@@ -163,6 +187,8 @@ func _physics_process(delta: float) -> void:
 	_read_commands(delta)
 	stamina_denied = maxf(0.0, stamina_denied - delta)
 	gun_denied = maxf(0.0, gun_denied - delta)
+	relic_denied_time = maxf(0.0, relic_denied_time - delta)
+	_recharge_cross(delta)
 	if _update_freeze(delta):
 		return
 	if is_on_floor() and state != State.DEAD:
@@ -187,6 +213,8 @@ func _physics_process(delta: float) -> void:
 		State.SHOOT: _process_shoot(delta)
 		State.RELOAD: _process_reload(delta)
 		State.WAKE: _process_still(WAKE_TIME, delta)
+		State.THROW: _process_throw(delta)
+		State.CROSS: _process_cross(delta)
 
 	_animate(delta)
 	trail.sample()
@@ -202,6 +230,9 @@ func respawn(animated := true) -> void:
 	health = max_health
 	stamina = max_stamina
 	heals = max_heals
+	fires = max_fires
+	waters = max_waters
+	cross_wait = 0.0
 	_buffer = ""
 	for owned: Gun in _guns.values():
 		owned.refill()
@@ -281,7 +312,7 @@ func _read_commands(delta: float) -> void:
 			Sfx.play(self, "sem_folego", -10.0)
 		else:
 			_remember("parry")
-	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun"]:
+	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "holy_water", "cross"]:
 		if Input.is_action_just_pressed(command):
 			_remember(command)
 	if Input.is_action_just_pressed("lock_on"):
@@ -302,12 +333,14 @@ func _can_act() -> bool:
 		State.PARRY: return state_time >= 0.34 or _done
 		State.HURT: return state_time >= 0.3
 		State.WAKE: return state_time >= 1.35
+		State.THROW: return state_time >= ThrownFlask.KINDS[_throwing].hit.chain
+		State.CROSS: return state_time >= Relics.CROSS.moment + Relics.CROSS.time
 	return false
 
 
-## A esquiva interrompe golpe, tiro, aparar e cura a qualquer momento; a recarga, qualquer comando interrompe.
+## A esquiva interrompe golpe, tiro, aparar, cura, fogo grego e cruz a qualquer momento; a recarga, qualquer comando interrompe.
 func _can_dodge_out() -> bool:
-	return state in [State.ATTACK, State.SHOOT, State.PARRY, State.HEAL]
+	return state in [State.ATTACK, State.SHOOT, State.PARRY, State.HEAL, State.THROW, State.CROSS]
 
 
 func _run_buffer() -> void:
@@ -351,6 +384,15 @@ func _run_buffer() -> void:
 				equip_gun(guns_found[(guns_found.find(gun.id) + 1) % guns_found.size()])
 				_enter(State.MOVE)
 				Sfx.play(self, "troca_arma")
+		"greek_fire":
+			if _may_use("fogo_grego", fires > 0):
+				_start_throw("fogo_grego")
+		"holy_water":
+			if _may_use("agua_benta", waters > 0):
+				_start_throw("agua_benta")
+		"cross":
+			if _may_use("cruz", cross_wait <= 0.0):
+				_enter(State.CROSS, "cross")
 
 
 func _wish() -> Vector3:
@@ -367,6 +409,10 @@ func _enter(next: State, clip := "") -> void:
 	state_time = 0.0
 	_done = false
 	trail.active = false
+	_end_beam()
+	if _marker:
+		_marker.queue_free()
+		_marker = null
 	model.stake.visible = false
 	if gun and next != State.RELOAD:
 		gun.abort()
@@ -386,7 +432,7 @@ func _process_move(delta: float) -> void:
 		_regen_wait = maxf(_regen_wait, 0.15)
 		_winded = stamina <= 0.0
 	if lock_target and not sprinting:
-		turn_to(flat_to(lock_target.global_position), 16.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 16.0, delta)
 	elif moving:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * (sprint_speed if sprinting else run_speed), acceleration, delta)
@@ -423,7 +469,7 @@ func _process_attack(delta: float) -> void:
 	if state_time >= _attack.lunge[0] and state_time < _attack.lunge[1]:
 		speed = _attack.lunge[2]
 		var target := _nearest_enemy(3.0, 60.0)
-		if target and flat_to(target.global_position).length() < 1.15:
+		if target and flat_to(target.touch_point(global_position)).length() - target.girth < 1.15:
 			speed = 0.0
 	var drift := Vector3.ZERO if speed > 0.0 else _wish() * ATTACK_DRIFT
 	_move_body(facing() * speed + drift, 90.0, delta)
@@ -476,13 +522,13 @@ func _process_still(duration: float, delta: float) -> void:
 func _process_heal(delta: float) -> void:
 	_move_body(_wish() * 1.3, acceleration, delta)
 	if lock_target:
-		turn_to(flat_to(lock_target.global_position), 10.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 10.0, delta)
 	if state_time >= HEAL_MOMENT and not _done:
 		_done = true
 		heals -= 1
 		health = minf(max_health, health + heal_amount)
 		Sfx.play(self, "cura_efeito")
-		Fx.burst(get_parent(), global_position + Vector3.UP, Fx.HEAL, 14, 2.5)
+		Fx.burst(get_parent(), global_position + Vector3.UP, Fx.CURE, 22, 2.5, Vector3.UP, 0.1, 0.8)
 	if state_time >= HEAL_TIME:
 		_enter(State.MOVE)
 
@@ -539,12 +585,15 @@ func equip_gun(id: String) -> void:
 		_gun_model.queue_free()
 	_gun_model = gun.data.scene.instantiate()
 	_gun_mount.add_child(_gun_model)
+	_update_hands()
 
 
-## A arma de fogo só sai do coldre para atirar e recarregar; recarregar ocupa as duas mãos.
+## A arma de fogo só sai do coldre para atirar e recarregar; recarregar e as armas longas ocupam as duas mãos.
 func _update_hands() -> void:
 	_gun_mount.visible = state in [State.SHOOT, State.RELOAD]
-	_melee_mount.visible = state != State.RELOAD
+	_melee_mount.visible = state != State.RELOAD and not (state == State.SHOOT and gun.data.has("long"))
+	if _gun_model is Crossbow:
+		_gun_model.show_state(gun.ammo > 0 or gun.stage > 0, gun.ammo > 0)
 
 
 func _start_shoot() -> void:
@@ -554,7 +603,7 @@ func _start_shoot() -> void:
 		gun_denied = 0.35
 		Sfx.play(self, "clique_vazio")
 		return
-	_enter(State.SHOOT, "shoot")
+	_enter(State.SHOOT, "shoot_long" if gun.data.has("long") else "shoot")
 
 
 func _process_shoot(delta: float) -> void:
@@ -569,14 +618,17 @@ func _process_shoot(delta: float) -> void:
 
 
 func _fire() -> void:
+	var bolt: bool = gun.data.has("bolt")
 	gun.ammo -= 1
-	model.play(PlayerMoves.CLIPS["recoil"])
+	_update_hands()
+	model.play(PlayerMoves.CLIPS["recoil_long" if gun.data.has("long") else "recoil"])
 	face(_aim(gun.data.range, gun_assist))
 	var direction := facing()
 	var muzzle := global_position + Vector3.UP * 1.25 + direction * 0.95
 	Sfx.play(self, gun.data.sound, 2.0, 0.04)
-	Fx.burst(get_parent(), muzzle, Fx.SPARK, 14, 7.0, direction, 0.08, 0.14)
-	Fx.burst(get_parent(), muzzle, Fx.ASH, 16, 2.2, direction + Vector3.UP * 0.5, 0.12, 0.8)
+	if not bolt:
+		Fx.burst(get_parent(), muzzle, Fx.SPARK, 14, 7.0, direction, 0.08, 0.14)
+		Fx.burst(get_parent(), muzzle, Fx.ASH, 16, 2.2, direction + Vector3.UP * 0.5, 0.12, 0.8)
 	camera_rig.shake(gun.data.shake)
 	push(-direction * gun.data.recoil)
 
@@ -587,12 +639,16 @@ func _fire() -> void:
 			Fx.tracer(get_parent(), muzzle, muzzle + ray * _clear_distance(ray, gun.data.range * 0.75))
 		for ghoul: Ghoul in _enemies():
 			if ghoul.is_active() and reaches(ghoul, gun.data.range, gun.data.spread * 2.0):
-				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.global_position).length()), "agilidade"))
+				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.touch_point(global_position)).length() - ghoul.girth), "agilidade"))
 		return
 
 	var target := _in_line(direction, gun.data.range)
-	var distance: float = flat_to(target.global_position).length() if target else _clear_distance(direction, gun.data.range)
-	Fx.tracer(get_parent(), muzzle, global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.0))
+	var distance: float = flat_to(target.touch_point(global_position)).length() - target.girth if target else _clear_distance(direction, gun.data.range)
+	var end := global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.2)
+	if bolt:
+		Fx.bolt(get_parent(), muzzle, end)
+	else:
+		Fx.tracer(get_parent(), muzzle, end)
 	if target:
 		target.take_hit(self, _empowered(gun.hit_at(distance), "agilidade"))
 	elif distance < gun.data.range:
@@ -603,12 +659,12 @@ func _fire() -> void:
 func _in_line(direction: Vector3, reach: float) -> Ghoul:
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
-		var offset := flat_to(ghoul.global_position)
+		var offset := flat_to(ghoul.touch_point(global_position))
 		var along := offset.dot(direction)
-		if ghoul.is_active() and along > 0.0 and along < reach and (offset - direction * along).length() < 0.5 \
-				and not wall_between(ghoul.global_position):
+		if ghoul.is_active() and along > 0.0 and along < reach + ghoul.girth and (offset - direction * along).length() < 0.5 + ghoul.girth \
+				and not wall_between(ghoul.touch_point(global_position)):
 			best = ghoul
-			reach = along
+			reach = along - ghoul.girth
 	return best
 
 
@@ -630,27 +686,151 @@ func _press_reload() -> void:
 				Fx.burst(get_parent(), global_position + Vector3.UP * 1.3 + facing() * 0.4, Fx.SPARK, 6, 2.5)
 			Gun.Result.MISS:
 				model.play(PlayerMoves.CLIPS["jam"])
+				_reload_loop = state_time + gun.data.jam
 				Sfx.play(self, "recarga_erro")
 	elif gun.can_reload():
 		gun.begin_stage()
-		_enter(State.RELOAD, "reload_%d" % gun.stage)
+		_enter(State.RELOAD, _reload_clip())
+		_reload_loop = RELOAD_LOOP
 		Sfx.play(self, "recarga_inicio")
 
 
 func _process_reload(delta: float) -> void:
 	var wish := _wish()
 	if lock_target:
-		turn_to(flat_to(lock_target.global_position), 10.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 10.0, delta)
 	elif wish.length_squared() > 0.01:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * reload_speed, acceleration, delta)
+	# Nos estágios longos, o gesto se repete.
+	if state_time >= _reload_loop:
+		_reload_loop = state_time + RELOAD_LOOP
+		model.play(PlayerMoves.CLIPS[_reload_clip()])
 	if gun.advance(delta) == Gun.Result.DONE:
 		_finish_stage("recarga_fim")
+
+
+## Armar a corda da besta usa o gesto da vareta; pôr o virote, o da bala.
+func _reload_clip() -> String:
+	return "reload_%d" % ([2, 1][gun.stage] if gun.data.has("bolt") else gun.stage)
 
 
 func _finish_stage(sound: String) -> void:
 	Sfx.play(self, sound if gun.stage > 0 else "recarga_pronta")
 	_enter(State.MOVE)
+
+
+# --- Fogo grego, água benta e cruz ---
+
+## Guarda um item especial. Outro igual aumenta em um quantos Matteo leva.
+func gain_relic(id: String) -> void:
+	if id == "fogo_grego":
+		max_fires += 1 if id in relics_found else Relics.FIRST_FIRES
+		fires = max_fires
+	elif id == "agua_benta":
+		max_waters += 1 if id in relics_found else Relics.FIRST_WATERS
+		waters = max_waters
+	if id not in relics_found:
+		relics_found.append(id)
+
+
+func _may_use(id: String, ready: bool) -> bool:
+	if id not in relics_found:
+		return false
+	if not ready:
+		relic_denied = id
+		relic_denied_time = 0.35
+		Sfx.play(self, "clique_vazio")
+	return ready
+
+
+func _recharge_cross(delta: float) -> void:
+	if cross_wait <= 0.0 or state == State.CROSS:
+		return
+	cross_wait = maxf(0.0, cross_wait - delta)
+	if cross_wait == 0.0 and state != State.DEAD:
+		Sfx.play(self, "cruz_pronta")
+
+
+## Para onde o frasco vai: o inimigo travado ou o cursor, até o alcance.
+func _throw_target() -> Vector3:
+	var offset := flat_to(lock_target.touch_point(global_position) if is_instance_valid(lock_target) else cursor)
+	return global_position + offset.limit_length(ThrownFlask.KINDS[_throwing].hit.range)
+
+
+func _start_throw(id: String) -> void:
+	_throwing = id
+	_enter(State.THROW, "throw")
+	model.show_flask(id)
+	# Mostra a área desde o preparo: dentro da do fogo grego, Matteo também se fere.
+	var kind: Dictionary = ThrownFlask.KINDS[id]
+	_marker = Fx.ring(kind.hit.radius, 0.14, kind.color)
+	get_parent().add_child(_marker)
+	_marker.global_position = _throw_target() + Vector3.UP * 0.07
+
+
+func _process_throw(delta: float) -> void:
+	var flask: Dictionary = ThrownFlask.KINDS[_throwing].hit
+	if not _done:
+		turn_to(flat_to(_throw_target()), 24.0, delta)
+		_marker.global_position = _throw_target() + Vector3.UP * 0.07
+	_move_body(_wish() * reload_speed, acceleration, delta)
+	if state_time >= flask.moment and not _done:
+		_done = true
+		if _throwing == "fogo_grego":
+			fires -= 1
+		else:
+			waters -= 1
+		model.show_flask("")
+		var thrown := ThrownFlask.new()
+		thrown.id = _throwing
+		thrown.marker = _marker
+		_marker = null
+		thrown.thrower = self
+		thrown.target = _throw_target()
+		# Sai de dentro do corpo, para não atravessar uma parede encostada.
+		thrown.position = get_parent().to_local(global_position + Vector3.UP * 1.6)
+		get_parent().add_child(thrown)
+		Sfx.play(self, "arremesso")
+	if state_time >= flask.total:
+		_enter(State.MOVE)
+
+
+func _process_cross(delta: float) -> void:
+	var cross := Relics.CROSS
+	var lit: float = state_time - cross.moment
+	var aim := flat_to(lock_target.touch_point(global_position) if is_instance_valid(lock_target) else cursor)
+	# A luz varre devagar: manter os ghouls dentro dela é a parte difícil.
+	turn_to(aim, 24.0 if lit < 0.0 else cross.turn, delta)
+	_move_body(_wish() * reload_speed, acceleration, delta)
+	if lit >= 0.0 and lit < cross.time:
+		_shine(delta)
+	elif _beam:
+		_end_beam()
+	if lit >= cross.time + cross.rest:
+		_enter(State.MOVE)
+
+
+func _shine(delta: float) -> void:
+	var cross := Relics.CROSS
+	if _beam == null:
+		_beam = CrossBeam.new()
+		_beam.reach = cross.reach
+		_beam.arc = cross.arc
+		get_parent().add_child(_beam)
+		camera_rig.shake(0.5)
+	_beam.follow(global_position, model.rotation.y, delta)
+	# A recarga cresce com o tempo de luz usado.
+	cross_wait = minf(cross.recharge, cross_wait + cross.recharge * delta / cross.time)
+	for ghoul: Ghoul in _enemies():
+		if reaches(ghoul, cross.reach, cross.arc):
+			ghoul.bask(cross.damage, delta)
+
+
+func _end_beam() -> void:
+	if _beam:
+		_beam.end()
+		_beam = null
 
 
 # --- Golpes recebidos ---
@@ -660,7 +840,7 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 		return HitResult.EVADED
 	if state == State.DODGE and state_time >= dodge_invulnerable.x and state_time <= dodge_invulnerable.y:
 		return HitResult.EVADED
-	var toward := flat_to(attacker.global_position)
+	var toward := flat_to(attack.get("from", attacker.global_position))
 	if state == State.PARRY and attack.parryable \
 			and state_time >= parry_window.x and state_time <= parry_window.y \
 			and rad_to_deg(facing().angle_to(toward)) < 90.0:
@@ -688,6 +868,16 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	else:
 		_enter(State.HURT, "hurt")
 	return HitResult.HIT
+
+
+## Dano que corrói, como o da poça de praga: não interrompe nem empurra.
+func sicken(damage: float) -> void:
+	if state in [State.DEAD, State.STAKE, State.WAKE]:
+		return
+	health = maxf(0.0, health - damage * ARMORS[armor].damage)
+	model.flash(Fx.HEAL, 0.1)
+	if health <= 0.0:
+		die()
 
 
 ## Mata Matteo na hora. `how` é o clipe: "death" cai de joelhos; "fall" se debate na queda,
@@ -770,10 +960,10 @@ func _enemies() -> Array[Node]:
 ## Direção do golpe: alvo travado, ou o inimigo perto da linha do cursor, ou o próprio cursor.
 func _aim(distance := 4.0, assist := aim_assist) -> Vector3:
 	if is_instance_valid(lock_target):
-		return flat_to(lock_target.global_position)
+		return flat_to(lock_target.touch_point(global_position))
 	var direction := flat_to(cursor)
 	var target := _nearest_enemy(distance, assist, direction)
-	return flat_to(target.global_position) if target else direction
+	return flat_to(target.touch_point(global_position)) if target else direction
 
 
 func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO) -> Ghoul:
@@ -781,10 +971,10 @@ func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO)
 		direction = facing()
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
-		var offset := flat_to(ghoul.global_position)
-		if ghoul.is_active() and offset.length() < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
+		var offset := flat_to(ghoul.touch_point(global_position))
+		if ghoul.is_active() and ghoul.is_seen() and offset.length() - ghoul.girth < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
 			best = ghoul
-			distance = offset.length()
+			distance = offset.length() - ghoul.girth
 	return best
 
 
@@ -805,10 +995,10 @@ func _find_lock(near: Vector3, range_limit := LOCK_RANGE) -> Ghoul:
 	var best: Ghoul = null
 	var best_distance := INF
 	for ghoul: Ghoul in _enemies():
-		if not ghoul.is_active() or flat_to(ghoul.global_position).length() > range_limit \
-				or wall_between(ghoul.global_position):
+		if not ghoul.is_active() or not ghoul.is_seen() or flat_to(ghoul.touch_point(global_position)).length() > range_limit \
+				or wall_between(ghoul.touch_point(global_position)):
 			continue
-		var distance := near.distance_to(ghoul.global_position)
+		var distance := near.distance_to(ghoul.touch_point(near))
 		if distance < best_distance:
 			best = ghoul
 			best_distance = distance
@@ -828,8 +1018,8 @@ func _set_lock(target: Ghoul) -> void:
 func _update_lock() -> void:
 	if lock_target == null:
 		return
-	if not is_instance_valid(lock_target) or lock_target.is_gone() \
-			or flat_to(lock_target.global_position).length() > LOCK_RANGE * 1.25:
+	if not is_instance_valid(lock_target) or lock_target.is_gone() or not lock_target.is_seen() \
+			or flat_to(lock_target.touch_point(global_position)).length() > LOCK_RANGE * 1.25:
 		_set_lock(_find_lock(global_position, 10.0))
 	elif not lock_target.is_active():
 		# Caído: passa para outro inimigo em pé, se houver.

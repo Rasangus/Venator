@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="2_latao"]
+[ext_resource type="Material" path="res://art/materials/rio.tres" id="3_rio"]
+[ext_resource type="Material" path="res://art/materials/folhagem.tres" id="4_folhagem"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.4
+bottom_radius = 0.5
+height = 0.14
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.1, 0.7, 0.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.36
+bottom_radius = 0.62
+height = 0.3
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.62
+bottom_radius = 0.36
+height = 0.3
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.74
+bottom_radius = 0.74
+height = 0.06
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(1.2, 1.7, 1.2)
+
+[node name="Globo" type="StaticBody3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Haste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("2_latao")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Terra" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, -0.342, 0, 0.342, 0.9397, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = ExtResource("3_rio")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Terra2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, -0.342, 0, 0.342, 0.9397, 0, 0, 0, 1, 0.1, 1.38, 0)
+material_override = ExtResource("4_folhagem")
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Aro" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, -0.342, 0, 0.342, 0.9397, 0, 0, 0, 1, 0.05, 1.24, 0)
+material_override = ExtResource("2_latao")
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_6")

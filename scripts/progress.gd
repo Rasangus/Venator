@@ -5,15 +5,30 @@ class_name Progress
 const BRIDGE := "res://scenes/ponte.tscn"
 const CITY := "res://scenes/cidade.tscn"
 const HOSPITAL := "res://scenes/hospital.tscn"
+const FOREST := "res://scenes/floresta.tscn"
+const MANSION := "res://scenes/mansao.tscn"
+const ENDING := "res://scenes/final.tscn"
 
 ## Fases em que se pode continuar.
-const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital"}
+const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital", FOREST: "Floresta", MANSION: "Mansão"}
 
 ## Os testes trocam, para não apagar o progresso de quem joga.
 static var save_path := "user://progresso.save"
 
+## Tempo jogado, em segundos, e mortes desde o começo do jogo. A tela final mostra os dois.
+static var played := 0.0
+static var deaths := 0
+
+## O que já foi visto de cada fase (ver StageMap.memory), pela cena dela.
+static var maps := {}
+
+## Cenas da história já vistas nesta partida; cada uma só toca uma vez.
+static var seen_scenes := {}
+
 static var _kept := {}
 static var _saved := {}
+## Fase em que o jogo salvo desta partida recomeça; vazio enquanto ela não tem um.
+static var _phase := ""
 
 
 static func keep(player: Player) -> void:
@@ -24,13 +39,23 @@ static func keep(player: Player) -> void:
 		"weapon": player.weapon.id,
 		"gun": player.gun.id if player.gun else "",
 		"heals": player.max_heals,
+		"relics": player.relics_found.duplicate(),
+		"fires": player.max_fires,
+		"waters": player.max_waters,
 		"samples": player.samples,
 		"skills": player.skills.duplicate(),
+		"played": played,
+		"deaths": deaths,
 	}
 
 
 static func clear() -> void:
 	_kept = {}
+	maps = {}
+	_phase = ""
+	seen_scenes = {}
+	played = 0.0
+	deaths = 0
 
 
 ## Devolve false se nada foi guardado: a fase foi aberta direto e vale o que está na cena.
@@ -45,10 +70,17 @@ static func restore(player: Player) -> bool:
 		player.equip_gun(_kept.gun)
 	player.max_heals = _kept.heals
 	player.heals = player.max_heals
-	# Jogos salvos antes das melhorias não têm estas chaves.
+	# Jogos salvos antes de cada novidade não têm estas chaves.
+	player.relics_found.assign(_kept.get("relics", []))
+	player.max_fires = _kept.get("fires", 0)
+	player.fires = player.max_fires
+	player.max_waters = _kept.get("waters", 0)
+	player.waters = player.max_waters
 	player.samples = _kept.get("samples", 0)
 	player.skills.merge(_kept.get("skills", {}), true)
 	player.apply_skills()
+	played = _kept.get("played", 0.0)
+	deaths = _kept.get("deaths", 0)
 	return true
 
 
@@ -62,12 +94,28 @@ static func new_game() -> void:
 ## Fim de uma fase: guarda Matteo, salva e abre a próxima.
 static func advance(player: Player, phase: String) -> void:
 	keep(player)
+	_phase = phase
+	_write()
+	_change_to(phase)
+
+
+## Atualiza só os mapas do jogo salvo, se esta partida já tem um.
+static func save_maps() -> void:
+	if _phase:
+		_write()
+
+
+static func _write() -> void:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
-		file.store_var({"phase": phase, "kept": _kept})
+		file.store_var({"phase": _phase, "kept": _kept, "maps": maps})
 	else:
 		push_warning("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
-	_change_to(phase)
+
+
+## Vampiro vencido: mostra o final. O jogo salvo continua no início da mansão.
+static func finish() -> void:
+	_change_to(ENDING)
 
 
 ## Lê o jogo salvo; false se não há nenhum que sirva.
@@ -90,6 +138,9 @@ static func saved_name() -> String:
 ## Recomeça da fase salva. Chame load_saved antes.
 static func resume() -> void:
 	_kept = _saved.kept
+	# Jogos salvos antes do mapa não têm esta chave.
+	maps = _saved.get("maps", {})
+	_phase = _saved.phase
 	_change_to(_saved.phase)
 
 

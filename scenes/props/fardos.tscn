@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/reboco_ocre.tres" id="1_reboco_ocre"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="2_couro"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1.3, 0.85, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.08, 0.9, 1.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(3, 1.8, 1.3)
+
+[node name="Fardos" type="StaticBody3D"]
+
+[node name="Fardo" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -0.75, 0.45, 0)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Corda" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -1.05, 0.45, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Corda2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -0.45, 0.45, 0)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Fardo2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 0.75, 0.45, 0.1)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Corda3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 0.45, 0.45, 0.1)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Corda4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 1.05, 0.45, 0.1)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Fardo3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, 0.05, 1.3, 0.05)
+material_override = ExtResource("1_reboco_ocre")
+mesh = SubResource("BoxMesh_1")
+
+[node name="Corda5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, -0.25, 1.3, 0.05)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Corda6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, 0.35, 1.3, 0.05)
+material_override = ExtResource("2_couro")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_3")

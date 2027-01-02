@@ -1,6 +1,6 @@
 class_name Gun
 extends RefCounted
-## Uma arma de fogo de Matteo: munição e recarga em estágios. Cada estágio concluído fica salvo,
+## Uma arma à distância de Matteo, de fogo ou a besta: munição e recarga em estágios. Cada estágio concluído fica salvo,
 ## mesmo que Matteo interrompa a recarga ou troque de arma.
 
 enum Result { NONE, HIT, MISS, DONE }
@@ -8,6 +8,8 @@ enum Result { NONE, HIT, MISS, DONE }
 ## Tempos em segundos. sweep = quanto o estágio leva sem apertar nada; zone = largura da faixa de
 ## acerto, em fração do estágio; jam = quanto um erro trava; fire = quando o tiro sai;
 ## falloff = [alcance com dano cheio, fração do dano no alcance máximo].
+## Opcionais: long = usa as duas mãos; bolt = dispara virote, sem pólvora;
+## kills = mata na hora quem Ghoul.dies_to_bolt() deixar; os outros levam o dano.
 const TABLE := {
 	"flintlock": {
 		"name": "Flintlock", "capacity": 1, "stages": ["Pólvora", "Bala", "Vareta", "Cão"],
@@ -29,6 +31,23 @@ const TABLE := {
 		"fire": 0.12, "chain": 0.34, "total": 0.5, "range": 14.0, "spread": 0.0, "falloff": [14.0, 1.0],
 		"damage": 32.0, "posture": 15.0, "stop": 0.05, "shake": 0.3, "push": 3.0, "recoil": 1.5,
 		"sound": "tiro_revolver", "heavy": false,
+	},
+	# O tiro mais forte das armas de fogo, lento para mirar e para recarregar.
+	"mosquete": {
+		"name": "Mosquete", "capacity": 1, "stages": ["Pólvora", "Bala", "Vareta", "Cão"],
+		"sweep": 2.3, "zone": 0.12, "jam": 1.0, "scene": preload("res://scenes/weapons/mosquete.tscn"), "long": true,
+		"fire": 0.36, "chain": 0.75, "total": 1.0, "range": 20.0, "spread": 0.0, "falloff": [20.0, 1.0],
+		"damage": 150.0, "posture": 70.0, "stop": 0.15, "shake": 0.8, "push": 10.0, "recoil": 6.0,
+		"sound": "tiro_mosquete", "heavy": true,
+	},
+	# Um virote mata qualquer ghoul; o preço são dois estágios muito longos. O dano é o que os chefes levam.
+	"besta": {
+		"name": "Besta", "capacity": 1, "stages": ["Corda", "Virote"],
+		"sweep": 9.0, "zone": 0.05, "jam": 1.5, "scene": preload("res://scenes/weapons/besta.tscn"), "long": true,
+		"bolt": true, "kills": true,
+		"fire": 0.3, "chain": 0.6, "total": 0.8, "range": 18.0, "spread": 0.0, "falloff": [18.0, 1.0],
+		"damage": 240.0, "posture": 60.0, "stop": 0.16, "shake": 0.35, "push": 7.0, "recoil": 1.0,
+		"sound": "tiro_besta", "heavy": true,
 	},
 }
 ## Onde a faixa de acerto pode começar, em fração do estágio.
@@ -125,5 +144,6 @@ func hit_at(distance: float) -> Dictionary:
 	var hit := data.duplicate()
 	for key: String in ["damage", "posture", "push"]:
 		hit[key] = data[key] * scale
+	hit.shot = true
 	hit.heavy = data.heavy and scale > 0.5
 	return hit

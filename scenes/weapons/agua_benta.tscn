@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/agua_benta.tres" id="agua"]
+[ext_resource type="Material" path="res://art/materials/arma_latao.tres" id="latao"]
+
+[sub_resource type="CylinderMesh" id="Bojo"]
+top_radius = 0.12
+bottom_radius = 0.14
+height = 0.14
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Ombro"]
+top_radius = 0.04
+bottom_radius = 0.12
+height = 0.08
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Gargalo"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.1
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Anel"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.03
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Tampa"]
+top_radius = 0.02
+bottom_radius = 0.055
+height = 0.06
+radial_segments = 6
+rings = 0
+
+[node name="AguaBenta" type="Node3D"]
+
+[node name="Bojo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+material_override = ExtResource("agua")
+mesh = SubResource("Bojo")
+
+[node name="Ombro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = ExtResource("agua")
+mesh = SubResource("Ombro")
+
+[node name="Gargalo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+material_override = ExtResource("agua")
+mesh = SubResource("Gargalo")
+
+[node name="Anel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Anel")
+
+[node name="Tampa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+material_override = ExtResource("latao")
+mesh = SubResource("Tampa")

@@ -1,17 +1,23 @@
 class_name Hospital
 extends Stage
-## Hospital: saguão com a fogueira, enfermaria, sala de cirurgia com o revólver e necrotério com a chave.
-## Ela abre o pátio, onde o lobisomem espera. O portão do saguão, aberto por dentro, encurta o caminho até ele.
+## Hospital: saguão com a fogueira, enfermaria, corredor e sala de cirurgia com o revólver.
+## O portão do pátio, onde o lobisomem espera, tem duas trancas. A oeste, isolamento e claustro levam ao gabinete
+## de Matteo, diretor do hospital, onde ficou a chave reserva; a leste, o necrotério leva à capela, com a outra. Cada ramo volta por um atalho que só abre por dentro.
 
 ## Passando deste ponto, depois do pátio, a fase acaba.
 const EXIT_Z := -73.0
+## O refeitório, a oeste, também passa deste Z.
+const EXIT_WIDTH := 4.0
 
-var has_key := false
+## Trancas do portão do pátio: capela e diretor.
+var keys := {}
 var finished := false
+var _stefan: Werewolf
 
 @onready var _court_gate: Barrier = $Passagens/PortaoPatio
-@onready var _shortcut: Barrier = $Passagens/Atalho
 @onready var _ambush: Encounter = $Encontros/Emboscada
+@onready var _chapel: Encounter = $Encontros/Capela
+@onready var _office: Encounter = $Encontros/Diretor
 @onready var _boss: Encounter = $Encontros/Lobisomem
 @onready var _fog: FogWall = $Nevoa
 @onready var _exit: Gate = $PortaoMansao
@@ -22,12 +28,16 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 1
 	$Revolver.used.connect(_on_revolver)
-	$Chave.used.connect(_on_key)
-	$Frasco.used.connect(_on_vial)
+	$Besta.used.connect(find_gun.bind("besta", $Besta, "Besta", "Um virote mata qualquer ghoul"))
+	$Chave.used.connect(_on_key.bind("capela"))
+	$ChaveDiretor.used.connect(_on_key.bind("diretor"))
+	$Frasco.used.connect(gain_vial.bind($Frasco))
 	_court_gate.used.connect(_on_court_gate)
-	_shortcut.used.connect(_on_shortcut)
+	for shortcut: Barrier in [$Passagens/Atalho, $Passagens/AtalhoDiretor, $Passagens/AtalhoLavanderia]:
+		shortcut.used.connect(_on_shortcut.bind(shortcut))
 	_boss.woken.connect(_on_boss_woken)
 	_boss.cleared.connect(_on_boss_defeated)
+	_hide_beast()
 
 
 func start() -> void:
@@ -39,58 +49,61 @@ func start() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if finished:
-		if not busy and Input.is_action_just_pressed("stake"):
-			get_tree().change_scene_to_file(Progress.HOSPITAL)
-	elif player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
+	if not finished and player.global_position.z < EXIT_Z and absf(player.global_position.x) < EXIT_WIDTH \
+			and player.state != Player.State.DEAD and not busy:
 		_finish()
 
 
 func _on_revolver() -> void:
 	player.guns_found.append("revolver")
 	player.equip_gun("revolver")
-	Sfx.play(player, "item")
+	await show_item("revolver", $Revolver)
 	notice("Revólver", "Seis tiros antes de recarregar", "revolver")
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT]], 15.0)
 	_ambush.wake()
 
 
-func _on_key() -> void:
-	has_key = true
-	_court_gate.label = "Abrir com a chave"
-	Sfx.play(player, "item")
-	notice("Chave do pátio", "Abre o portão do corredor", "chave")
-
-
-func _on_vial() -> void:
-	player.max_heals += 1
-	player.heals += 1
-	Sfx.play(player, "cura_efeito")
-	notice("Frasco", "Matteo agora leva %d curas" % player.max_heals, "frasco")
+func _on_key(from: String) -> void:
+	keys[from] = true
+	(_chapel if from == "capela" else _office).wake()
+	if from == "capela":
+		await show_item("chave_patio", $Chave)
+	else:
+		await show_item("chave_diretor", $ChaveDiretor)
+	var title := "Chave do pátio" if from == "capela" else "Chave do gabinete"
+	if keys.size() == 2:
+		_court_gate.label = "Abrir com as chaves"
+		notice(title, "As duas trancas do pátio já podem ser abertas", "chave")
+	else:
+		notice(title, "O portão do pátio tem outra tranca", "chave")
 
 
 func _on_court_gate() -> void:
-	if has_key:
+	if keys.size() == 2:
 		_court_gate.clear()
+	elif keys.is_empty():
+		_refuse("Duas trancas. Algo respira do outro lado")
 	else:
-		_refuse("Trancado. Algo respira do outro lado")
-
-
-func _on_shortcut() -> void:
-	if _shortcut.on_opening_side(player.global_position):
-		_shortcut.clear()
-	else:
-		_refuse("Não abre deste lado")
+		_refuse("Falta a chave do gabinete" if keys.has("capela") else "Falta a chave da capela")
 
 
 # --- Chefe ---
+
+## Até a cena em que ele se transforma, quem espera no pátio é Stefan em forma humana.
+func _hide_beast() -> void:
+	if Cutscene.enabled and not Progress.seen_scenes.has("lobisomem"):
+		for stefan: Werewolf in _boss.ghouls:
+			stefan.show_human(StefanMoves.CLIPS["stand"])
+
 
 func _on_boss_woken() -> void:
 	_fog.close()
 	Music.play("lobisomem", 1.0)
 	if hud:
 		hud.boss = _boss.ghouls[0]
-		hud.boss_name = "Lobisomem"
+		hud.boss_name = "Stefan, tenente da guarda"
+	_stefan = _boss.ghouls[0]
+	show_scene("lobisomem", _stefan)
 
 
 func _on_boss_defeated() -> void:
@@ -99,15 +112,17 @@ func _on_boss_defeated() -> void:
 	if hud:
 		hud.boss = null
 	Music.play(music, 5.0)
+	await show_scene("lobisomem_fim", _stefan)
 	if player.armor < 2:
 		player.armor = 2
-		Sfx.play(player, "cura_efeito")
-		notice("Sobretudo reforçado", "Pelo do lobisomem: 40% menos dano", "pele", 5.0)
-	notice("O portão da mansão se abriu")
+		await show_item("chapeu")
+		notice("Traje de caçador", "Matteo sofre 40% menos dano", "chapeu", 5.0)
+	notice("O portão da floresta se abriu")
 
 
 func _reset_encounters() -> void:
 	super()
+	_hide_beast()
 	_fog.open()
 	if hud:
 		hud.boss = null
@@ -116,9 +131,6 @@ func _reset_encounters() -> void:
 func _finish() -> void:
 	finished = true
 	busy = true
-	Music.stop(3.0)
 	player.controls_enabled = false
 	await _fade(1.0)
-	hud.clear_messages()
-	notice("Fim do hospital por enquanto", "E recomeça", "", INF)
-	busy = false
+	Progress.advance(player, Progress.FOREST)

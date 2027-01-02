@@ -26,6 +26,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	Settings.restore()
 	process_priority = 10 # depois da câmera
 	screen.texture = world_view.get_texture()
 	get_viewport().size_changed.connect(_update_resolution)
@@ -39,6 +40,10 @@ func _ready() -> void:
 	pause.name = "Pause"
 	pause.main = self
 	add_child(pause)
+	var map := MapPanel.new()
+	map.name = "Map"
+	map.main = self
+	add_child(map)
 
 
 func _update_resolution() -> void:
@@ -52,10 +57,10 @@ func _update_resolution() -> void:
 	hud.size = (window_size / pixel_scale).floor()
 
 
-## Atalhos de teste: F2 abre a ponte; F3, a cidade; F4, o hospital.
+## Atalhos de teste: F2 abre a ponte; F3, a cidade; F4, o hospital; F5, a mansão; F6, a floresta.
 func _unhandled_key_input(event: InputEvent) -> void:
 	for phase: Array in [["phase_bridge", Progress.BRIDGE], ["phase_city", Progress.CITY],
-			["phase_hospital", Progress.HOSPITAL]]:
+			["phase_hospital", Progress.HOSPITAL], ["phase_mansion", Progress.MANSION], ["phase_forest", Progress.FOREST]]:
 		if event.is_action_pressed(phase[0]):
 			Progress.clear()
 			get_tree().change_scene_to_file(phase[1])

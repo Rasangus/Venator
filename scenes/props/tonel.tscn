@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://art/materials/madeira.tres" id="1_madeira"]
+[ext_resource type="Material" path="res://art/materials/ferro.tres" id="2_ferro"]
+[ext_resource type="Material" path="res://art/materials/couro.tres" id="3_couro"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="4_latao"]
+[ext_resource type="Material" path="res://art/materials/tapete.tres" id="5_tapete"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 1.1
+bottom_radius = 1.1
+height = 2
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 1.16
+bottom_radius = 1.16
+height = 0.14
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.95
+bottom_radius = 0.95
+height = 0.08
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.1, 0.1, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(1.9, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.8, 0.02, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(2.1, 2.3, 2.2)
+
+[node name="Tonel" type="StaticBody3D"]
+
+[node name="Corpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.35, 0)
+material_override = ExtResource("1_madeira")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Aro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.35, -0.8)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Aro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.35, 0.8)
+material_override = ExtResource("2_ferro")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Tampa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.35, 1)
+material_override = ExtResource("3_couro")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Torneira" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.15)
+material_override = ExtResource("4_latao")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Berco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.6)
+material_override = ExtResource("3_couro")
+mesh = SubResource("BoxMesh_5")
+
+[node name="Berco2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.6)
+material_override = ExtResource("3_couro")
+mesh = SubResource("BoxMesh_5")
+
+[node name="Poca" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 0.1, 0.012, 1.5)
+material_override = ExtResource("5_tapete")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_7")

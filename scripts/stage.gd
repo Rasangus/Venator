@@ -10,6 +10,8 @@ const SAMPLES := preload("res://scenes/props/amostras.tscn")
 @export var stage_subtitle := ""
 ## Som de ambiente em sounds/, tocado sem parar.
 @export var ambience := "rio_noite"
+## Vida e postura dos inimigos comuns desta fase, em vezes a da cena de cada um. Cresce com as melhorias que Matteo junta.
+@export var foe_strength := 1.0
 ## Faixa de Music.TRACKS que toca na fase; vazio = silêncio.
 @export var music := "exploracao"
 
@@ -24,6 +26,14 @@ var nearby: Interactable
 ## Amostras deixadas onde Matteo morreu. Só existe um monte por vez.
 var lost_samples: SampleDrop
 
+## Áreas com nome grande na primeira visita: nome e retângulo (X e Z) de cada uma.
+var _zones := {}
+## O que aparece no mapa (M).
+var map: StageMap
+## Os mapas desta partida. Se outra começar, Progress troca os dele, e esta fase não escreve nos novos.
+var _maps := Progress.maps
+
+var _wind: AudioStreamPlayer
 var _sample_taught := false
 var _hint_time := 0.0
 var _hint_done := 0.0
@@ -37,38 +47,48 @@ func _ready() -> void:
 	for node in find_children("*", "Node3D", true, false):
 		if node is Encounter:
 			node.player = player
+			node.strength = foe_strength
 			encounters.append(node)
 		elif node is Interactable:
 			interactables.append(node)
 			if node is Bonfire:
 				node.used.connect(_on_bonfire_used.bind(node))
-	var wind := AudioStreamPlayer.new()
+			elif node is SampleCase:
+				node.used.connect(_on_sample_case.bind(node))
+			elif node is Pickup and node.relic:
+				node.used.connect(_on_relic_found.bind(node))
+		elif node.get_meta("zone", false):
+			_zones[node.get_meta("label")] = node.get_meta("rect")
+	_wind = AudioStreamPlayer.new()
+	var wind := _wind
 	wind.stream = Sfx.looped(ambience)
 	wind.bus = Sfx.BUS
 	wind.volume_db = -12.0
 	add_child(wind)
 	wind.play()
-	_bake_paths()
+	map = StageMap.new(self, _bake_paths())
 	start.call_deferred()
 
 
 ## Mapa dos caminhos livres, para os ghouls contornarem prédios. Portões ficam de fora, porque abrem.
-func _bake_paths() -> void:
+func _bake_paths() -> NavigationMesh:
 	var mesh := NavigationMesh.new()
 	mesh.agent_radius = 0.5
 	mesh.agent_height = 2.0
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	var solids := NavigationMeshSourceGeometryData3D.new()
+	# Um por um, cada filho que é um corpo iria parar na origem da fase; pelo grupo, fica no lugar.
+	mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
+	mesh.geometry_source_group_name = &"caminhos"
 	for child in get_children():
-		if child is Gate or child is Fighter or child is Encounter:
-			continue
-		var part := NavigationMeshSourceGeometryData3D.new()
-		NavigationServer3D.parse_source_geometry_data(mesh, part, child)
-		solids.merge(part)
+		if child is not Gate and child is not Fighter and child is not Encounter:
+			child.add_to_group(&"caminhos")
+	var solids := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, solids, self)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, solids)
 	var region := NavigationRegion3D.new()
 	region.navigation_mesh = mesh
 	add_child(region)
+	return mesh
 
 
 func start() -> void:
@@ -77,13 +97,42 @@ func start() -> void:
 	if hud:
 		hud.show_controls = false
 	enter_zone(stage_name, stage_subtitle)
+	# A ponte troca esta dica pelas suas.
+	if not StageMap.consulted:
+		hint([["M", "ver o mapa", func() -> bool: return StageMap.consulted]], 14.0)
+
+
+## Sair para o menu ou fechar o jogo não perde o que já foi visto.
+func _exit_tree() -> void:
+	_save_map()
+
+
+func _save_map() -> void:
+	_maps[scene_file_path] = map.memory()
+	Progress.save_maps()
 
 
 func _physics_process(delta: float) -> void:
+	Progress.played += delta
 	_update_hint(delta)
+	_watch_zones()
+	# Quem cai no rio não descobre nada.
+	if player.global_position.y > -0.5:
+		map.explore(to_local(player.global_position))
 	nearby = null if busy else _find_nearby()
 	if nearby and Input.is_action_just_pressed("stake"):
 		nearby.use()
+
+
+func _watch_zones() -> void:
+	if busy or player.state == Player.State.DEAD:
+		return
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	for zone: String in _zones:
+		if _zones[zone].has_point(at):
+			_zones.erase(zone)
+			enter_zone(zone)
+			return
 
 
 func in_combat() -> bool:
@@ -108,6 +157,7 @@ func _find_nearby() -> Interactable:
 
 func _on_bonfire_used(bonfire: Bonfire) -> void:
 	# Um passo para o lado do caminho, olhando adiante.
+	_save_map()
 	player.spawn_point = bonfire.global_position + Vector3(1.9, 0.1, 0)
 	if not bonfire.lit:
 		bonfire.ignite()
@@ -118,6 +168,7 @@ func _on_bonfire_used(bonfire: Bonfire) -> void:
 
 
 func _on_player_died() -> void:
+	Progress.deaths += 1
 	if hud:
 		hud.clear_messages()
 	busy = true
@@ -146,7 +197,10 @@ func _return_to_rest() -> void:
 	busy = false
 	if is_instance_valid(lost_samples) and not lost_samples.visible:
 		lost_samples.show()
-		notice("%s onde Matteo caiu" % ("1 amostra ficou" if lost_samples.amount == 1 else "%d amostras ficaram" % lost_samples.amount),
+		var left := tr("1 amostra ficou onde Matteo caiu")
+		if lost_samples.amount > 1:
+			left = tr("%d amostras ficaram onde Matteo caiu") % lost_samples.amount
+		notice(left,
 			"Morrer de novo antes de voltar lá as perde", "amostra", 5.0)
 
 
@@ -163,11 +217,99 @@ func _fade(to: float) -> void:
 	await tween.finished
 
 
+# --- Passagens ---
+
+func _on_shortcut(shortcut: Barrier) -> void:
+	if shortcut.on_opening_side(player.global_position):
+		shortcut.clear()
+	else:
+		_refuse("Não abre deste lado")
+
+
+# --- Cenas ---
+
+## Toca uma cena de StoryScene.SCENES, com o jogo parado, e volta quando ela acaba ou é pulada.
+## Cada uma só toca uma vez por partida: na segunda tentativa, o chefe já vem lutando.
+func show_scene(id: String, boss: Boss = null) -> void:
+	if not Cutscene.enabled or Progress.seen_scenes.has(id) or player.state == Player.State.DEAD:
+		return
+	Progress.seen_scenes[id] = true
+	var was_busy := busy
+	busy = true
+	var scene := StoryScene.new()
+	scene.id = id
+	scene.player = player
+	scene.hud = hud
+	scene.boss = boss
+	add_child(scene)
+	_wind.process_mode = Node.PROCESS_MODE_ALWAYS
+	scene.play()
+	await scene.finished
+	_wind.process_mode = Node.PROCESS_MODE_INHERIT
+	busy = was_busy
+
+
+# --- Itens ---
+
+## Para o jogo e mostra Matteo pegando ou vestindo um item (ver ItemScene.SCENES); volta quando a cena
+## acaba ou é pulada. Mude o estado do jogador antes, e chame `notice` depois. Id sem cena só toca o som.
+func show_item(id: String, pickup: Pickup = null) -> void:
+	if not ItemScene.enabled or not ItemScene.SCENES.has(id):
+		Sfx.play(player, "item")
+		return
+	# A armadura vem com a morte do último inimigo: espera a estaca ou o golpe terminar.
+	while busy or player.state != Player.State.MOVE or not player.is_on_floor():
+		if player.state == Player.State.DEAD:
+			return
+		await get_tree().physics_frame
+	busy = true
+	var scene := ItemScene.new()
+	scene.id = id
+	scene.player = player
+	scene.hud = hud
+	if pickup:
+		scene.source = pickup.get_node("Item")
+	add_child(scene)
+	_wind.process_mode = Node.PROCESS_MODE_ALWAYS
+	scene.play()
+	await scene.finished
+	_wind.process_mode = Node.PROCESS_MODE_INHERIT
+	busy = false
+
+
+func find_gun(id: String, pickup: Pickup, title: String, detail: String) -> void:
+	player.guns_found.append(id)
+	player.equip_gun(id)
+	await show_item(id, pickup)
+	notice(title, detail, id)
+	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT],
+		["X", "trocar de arma de fogo", func() -> bool: return player.gun.id != id]], 25.0)
+
+
+## Mais uma cura por descanso. Só o primeiro frasco tem cena.
+func gain_vial(pickup: Pickup) -> void:
+	var first := player.max_heals == Player.FIRST_HEALS
+	player.max_heals += 1
+	player.heals += 1
+	if first:
+		await show_item("frasco", pickup)
+	else:
+		Sfx.play(player, "cura_efeito")
+	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
+
+
 # --- Amostras ---
+
+func _on_sample_case(found: SampleCase) -> void:
+	player.samples += found.amount
+	Sfx.play(player, "amostras_recuperadas")
+	notice("Maleta de amostras", tr("%d amostras a mais") % found.amount, "amostra")
+
+
 
 func _on_samples_gained() -> void:
 	if not _sample_taught and player.samples == 1 and player.skills.values().max() == 0:
-		notice("Amostra de ghoul", "%d melhoram uma habilidade na fogueira" % Player.SKILL_COST, "amostra")
+		notice("Amostra de ghoul", tr("%d melhoram uma habilidade na fogueira") % Player.SKILL_COST, "amostra")
 	_sample_taught = true
 
 
@@ -219,7 +361,35 @@ func _improve() -> void:
 	busy = false
 
 
+# --- Fogo grego, água benta e cruz ---
+
+func _on_relic_found(item: Pickup) -> void:
+	var first := item.relic not in player.relics_found
+	player.gain_relic(item.relic)
+	if has_method("show_item"):
+		# A cena de pegar o item já toca o som.
+		await call("show_item", item.relic, item)
+	else:
+		Sfx.play(player, "item")
+	if item.relic == "cruz":
+		notice("Cruz", "Três segundos na luz e o ghoul vira cinzas", "cruz")
+		if first:
+			hint([["V", "erguer a cruz", func() -> bool: return player.state == Player.State.CROSS]], 40.0)
+	elif item.relic == "agua_benta":
+		if first:
+			notice("Água benta", "Fere todos na área. Descansar repõe", "agua_benta")
+			hint([["B", "jogar água benta no cursor", func() -> bool: return player.state == Player.State.THROW]], 40.0)
+		else:
+			notice("Água benta", tr("Matteo agora leva %d") % player.max_waters, "agua_benta")
+	elif first:
+		notice("Fogo grego", "Derruba todos na área. Fere Matteo também", "fogo_grego")
+		hint([["G", "jogar fogo grego no cursor", func() -> bool: return player.state == Player.State.THROW]], 40.0)
+	else:
+		notice("Fogo grego", tr("Matteo agora leva %d") % player.max_fires, "fogo_grego")
+
+
 # --- Textos ---
+# Escreva em português e ponha a tradução em translations/en.po. Texto com número: tr("... %d") % n.
 
 ## Nome grande na tela. Só ao entrar em uma zona nova; para o resto, use notice.
 func enter_zone(zone_name: String, detail := "") -> void:

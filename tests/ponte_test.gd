@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	Progress.save_path = "user://teste_ponte.save"
 	seed(5)
 	main = load("res://scenes/ponte.tscn").instantiate()
@@ -58,7 +59,8 @@ func _run() -> void:
 
 func _test_path() -> void:
 	_check(player.melee_found == ["sabre"] and player.gun == null and player.armor == 0, "começa só com o sabre, sem sobretudo")
-	_check(get_nodes_in_group("ghouls").size() == 9, "nove ghouls na ponte")
+	var ghouls := get_nodes_in_group("ghouls").size()
+	_check(ghouls == stage.find_children("*", "Marker3D").filter(func(marker: Node) -> bool: return marker.get_parent() is Encounter).size() and ghouls > 20, "todos os ghouls da fase (%d)" % ghouls)
 	_check(not main.hud.hints.is_empty(), "dica de movimento aparece")
 	await _wait(120)
 	_check(not stage.in_combat(), "ghouls dormem até Matteo chegar perto")
@@ -69,10 +71,15 @@ func _test_path() -> void:
 		encounter.process_mode = Node.PROCESS_MODE_DISABLED
 	for ghoul: Ghoul in get_nodes_in_group("ghouls"):
 		ghoul.collision_layer = 0
+	stage._boss.defeated = true
 	var reached := true
-	for point in PATH:
+	for point in PATH.slice(0, 4):
 		reached = reached and await _walk_to(point)
-	_check(reached, "caminho livre do início ao portão (z %.1f)" % player.global_position.z)
+	_check(reached, "caminho livre do início ao desabamento (z %.1f)" % player.global_position.z)
+	await _teleport(PATH[6] + Vector3(0, 0.1, 0))
+	for point in PATH.slice(7):
+		reached = reached and await _walk_to(point)
+	_check(reached, "caminho livre da volta da ilha ao portão (z %.1f)" % player.global_position.z)
 	await _walk_to(Vector3(0, 0, -140), 180)
 	_check(player.global_position.z > -131.0, "portão fechado segura Matteo (z %.1f)" % player.global_position.z)
 	await _teleport(Vector3(2.8, 0.1, -89))
@@ -81,7 +88,8 @@ func _test_path() -> void:
 	await _wait(420)
 	_check(player.state != Player.State.DEAD and player.model.visible and player.health == player.max_health
 		and player.global_position.distance_to(player.spawn_point) < 1.0, "volta ao ponto de descanso depois da queda")
-	await _teleport(Vector3(0, 0.1, 2))
+	await _teleport(Vector3(2.8, 0.1, -78))
+	stage._boss.defeated = false
 	for encounter in held:
 		encounter.process_mode = Node.PROCESS_MODE_INHERIT
 	stage._reset_encounters()
@@ -114,9 +122,10 @@ func _test_progress() -> void:
 	await _wait(5)
 	player.health = 30.0
 	player.heals = 0
+	var total := stage.find_children("*", "Marker3D").filter(func(marker: Node) -> bool: return marker.get_parent() is Encounter).size()
 	await _press("stake")
 	await _wait(175)
-	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == 9,
+	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == total,
 		"descansar cura e traz os ghouls de volta")
 	await _press("dodge")
 	await _wait(5)
@@ -151,12 +160,19 @@ func _test_progress() -> void:
 
 func _test_fights() -> void:
 	# Robô: luta de verdade contra um grupo, para achar quem fique preso no cenário.
-	for name: String in ["Alvo", "Passagem", "Portao"]:
+	for name: String in ["Alvo", "Passagem"]:
 		var group: Encounter = stage.get_node("Encontros/" + name)
-		await _teleport({"Alvo": Vector3(0, 0.1, -71), "Passagem": Vector3(2.8, 0.1, -90), "Portao": Vector3(0, 0.1, -113)}[name])
+		await _teleport({"Alvo": Vector3(0, 0.1, -71), "Passagem": Vector3(2.8, 0.1, -90)}[name])
 		var left := await _fight(group)
 		_check(left == 0, "robô vence o grupo %s" % name)
-	_check(stage.get_node("PortaoCidade").opened, "portão abre ao vencer a guarda")
+	# A luta com a Matriarca está em tests/matriarca_test.gd; aqui, só o que vem depois dela.
+	await _teleport(Vector3(0, 0.1, -113))
+	await _wait(5)
+	_check(stage._boss.awake and not stage.get_node("Nevoa").opened and not stage.get_node("PortaoCidade").opened, "a Matriarca desperta e a névoa fecha")
+	stage._boss.ghouls[0].health = 0.0
+	stage._boss.ghouls[0]._fall()
+	await _wait(200)
+	_check(stage.get_node("PortaoCidade").opened and stage.get_node("Nevoa").opened, "portão abre ao vencer a Matriarca")
 	await _wait(160)
 	await _walk_to(Vector3(0, 0, -128))
 	await _walk_to(Vector3(0, 0, -137), 200)

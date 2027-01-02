@@ -1,14 +1,21 @@
 class_name Bridge
 extends Stage
-## Ponte Carlos: fase curta e linear que ensina os controles. Os primeiros ghouls dão o sobretudo,
-## um corpo guarda a flintlock, e vencer o último grupo abre o portão da cidade.
+## Ponte Carlos: a primeira metade ensina os controles. Os primeiros ghouls dão o sobretudo e um corpo guarda
+## a flintlock. Uma grade que só abre pelo norte obriga o desvio pela Ilha Kampa, onde a chave do barqueiro abre
+## o caminho de volta. Diante do portão da cidade espera a Matriarca; vencê-la o abre.
 
 ## Passando deste ponto, debaixo da torre, a fase acaba.
 const EXIT_Z := -135.0
 ## Abaixo daqui, quem saiu da ponte não volta mais.
 const FALL_Y := -0.8
 const WATER_Y := -4.9
+## Daqui até o portão, na largura da ponte, é a luta com a Matriarca.
+const BOSS_Z := -111.5
+const BRIDGE_HALF := 5.0
+## Quanto a câmera se afasta na luta.
+const BOSS_VIEW := 1.3
 
+var has_key := false
 var finished := false
 
 var _taught := {}
@@ -18,7 +25,10 @@ var _splash_at := Vector3.ZERO
 
 @onready var _first: Encounter = $Encontros/Primeiro
 @onready var _carriage: Encounter = $Encontros/Carruagem
-@onready var _guards: Encounter = $Encontros/Portao
+@onready var _boss: Encounter = $Encontros/Matriarca
+@onready var _fogs: Array[FogWall] = [$Nevoa, $NevoaGuarita]
+@onready var _shortcut: Barrier = $Passagens/AtalhoPonte
+@onready var _island_gate: Barrier = $Passagens/PortaoIlha
 @onready var _gate: Gate = $PortaoCidade
 @onready var _river: ShaderMaterial = $Rio.material_override
 
@@ -27,11 +37,17 @@ func _ready() -> void:
 	super()
 	for encounter: Encounter in [_first, _carriage]:
 		encounter.cleared.connect(_on_first_ghouls.bind(encounter))
-	_guards.cleared.connect(_on_guards_cleared)
+	_boss.woken.connect(_on_boss_woken)
+	_boss.cleared.connect(_on_boss_defeated)
 	$Flintlock.used.connect(_on_flintlock)
+	$Chave.used.connect(_on_key)
+	_shortcut.used.connect(_on_shortcut.bind(_shortcut))
+	_island_gate.used.connect(_on_island_gate)
 
 
 func start() -> void:
+	Music.play(music)
+	await show_scene("abertura")
 	super()
 	_teach("move", [
 		["WASD", "andar", func() -> bool: return player.velocity.length() > 2.0],
@@ -46,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	if finished:
 		return
 	_watch_falls(delta)
+	_watch_boss()
 	_teach_by_events()
 	if player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
 		_finish()
@@ -110,6 +127,11 @@ func _reset_encounters() -> void:
 		_sunk = false
 		player.set_physics_process(true)
 	super()
+	_usual_view(0.02)
+	for fog in _fogs:
+		fog.open()
+	if hud:
+		hud.boss = null
 
 
 ## Cada dica aparece uma vez só.
@@ -127,19 +149,65 @@ func _on_first_ghouls(encounter: Encounter) -> void:
 	_taught[encounter] = true
 	if player.armor == 0 and _taught.has(_first) and _taught.has(_carriage):
 		player.armor = 1
-		Sfx.play(player, "cura_efeito")
+		await show_item("sobretudo")
 		notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
 
 
 func _on_flintlock() -> void:
 	player.guns_found.append("flintlock")
 	player.equip_gun("flintlock")
-	Sfx.play(player, "item")
+	await show_item("flintlock", $Flintlock)
 	notice("Flintlock", "Um tiro, depois quatro estágios de recarga", "flintlock")
 	_teach("shoot", [["F", "atirar na direção do cursor", _doing(Player.State.SHOOT)]], 40.0)
 
 
-func _on_guards_cleared() -> void:
+func _on_key() -> void:
+	has_key = true
+	_island_gate.label = "Abrir com a chave"
+	$Ilha/Encontros/Emboscada.wake()
+	await show_item("chave_barqueiro", $Chave)
+	notice("Chave do barqueiro", "Abre o portão ao lado do moinho", "chave")
+
+
+func _on_island_gate() -> void:
+	if has_key:
+		_island_gate.clear()
+	else:
+		_refuse("Trancado. O barqueiro devia ter a chave")
+
+
+# --- Chefe ---
+
+func _watch_boss() -> void:
+	if not _boss.awake and not _boss.defeated and not busy and player.state != Player.State.DEAD \
+			and player.global_position.z < BOSS_Z and absf(player.global_position.x) < BRIDGE_HALF:
+		_boss.wake()
+
+
+func _on_boss_woken() -> void:
+	for fog in _fogs:
+		fog.close()
+	Music.play("matriarca", 1.0)
+	player.camera_rig.lean_to = _boss.ghouls[0].get_node("Foco")
+	player.camera_rig.widen(BOSS_VIEW)
+	if hud:
+		hud.boss = _boss.ghouls[0]
+		hud.boss_name = "Matriarca, Flagelo da Praga"
+	show_scene("matriarca", _boss.ghouls[0])
+
+
+func _usual_view(time: float) -> void:
+	player.camera_rig.lean_to = null
+	player.camera_rig.widen(1.0, time)
+
+
+func _on_boss_defeated() -> void:
+	_usual_view(2.0)
+	for fog in _fogs:
+		fog.open()
+	if hud:
+		hud.boss = null
+	Music.play(music, 5.0)
 	if not _gate.opened:
 		_gate.open()
 		notice("O portão se abriu")

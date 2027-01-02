@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/mansao_world.tscn" id="1_mansao_world"]
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="2_main"]
+
+[node name="Mansao" instance=ExtResource("2_main")]
+world_scene = ExtResource("1_mansao_world")

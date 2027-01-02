@@ -43,7 +43,7 @@ func _run() -> void:
 	Sfx.play(at, "amostra")
 	var player: AudioStreamPlayer3D = root.get_child(-1)
 	_check(player.playing and player.bus == &"Efeitos", "Sfx.play sai no canal Efeitos")
-	for id: String in ["rio_noite", "cidade_noite", "hospital_noite", "fogueira"]:
+	for id: String in ["rio_noite", "cidade_noite", "hospital_noite", "floresta_noite", "mansao_noite", "fogueira"]:
 		var loop := Sfx.looped(id)
 		_check(loop.loop and loop.get_length() >= 20.0, "%s repete a cada %.0f s" % [id, loop.get_length()])
 	var main: Node = load("res://scenes/ponte.tscn").instantiate()

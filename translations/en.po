@@ -1,0 +1,971 @@
+# Textos do jogo em inglês. msgid é o texto em português, como está no código e nas cenas.
+# tests/idioma_test.gd acusa texto sem tradução ou que não cabe na tela.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# Menu
+msgid "Novo jogo"
+msgstr "New game"
+
+msgid "Continuar"
+msgstr "Continue"
+
+msgid "Opções"
+msgstr "Options"
+
+msgid "Controles"
+msgstr "Controls"
+
+msgid "Sair"
+msgstr "Quit"
+
+msgid "Sair do jogo"
+msgstr "Quit game"
+
+msgid "Menu principal"
+msgstr "Main menu"
+
+msgid "Voltar"
+msgstr "Back"
+
+msgid "Volume geral"
+msgstr "Master volume"
+
+msgid "Música"
+msgstr "Music"
+
+msgid "Efeitos"
+msgstr "Effects"
+
+msgid "Tela cheia"
+msgstr "Fullscreen"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Sim"
+msgstr "Yes"
+
+msgid "Não"
+msgstr "No"
+
+msgid "Do início da fase: %s"
+msgstr "From the start of: %s"
+
+msgid "A fase recomeça do início"
+msgstr "The level restarts from the beginning"
+
+# Lista de controles e dicas
+msgid "WASD"
+msgstr "WASD"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Espaço"
+msgstr "Space"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Roda"
+msgstr "Wheel"
+
+msgid "Clique esq."
+msgstr "Left click"
+
+msgid "Clique dir."
+msgstr "Right click"
+
+msgid "Shift + clique"
+msgstr "Shift + click"
+
+msgid "andar"
+msgstr "move"
+
+msgid "mirar"
+msgstr "aim"
+
+msgid "golpe leve"
+msgstr "light attack"
+
+msgid "golpe pesado"
+msgstr "heavy attack"
+
+msgid "aparar"
+msgstr "parry"
+
+msgid "esquivar"
+msgstr "dodge"
+
+msgid "correr"
+msgstr "run"
+
+msgid "travar mira"
+msgstr "lock on"
+
+msgid "travar a mira"
+msgstr "lock on"
+
+msgid "atirar"
+msgstr "shoot"
+
+msgid "atirar na direção do cursor"
+msgstr "shoot toward the cursor"
+
+msgid "recarregar"
+msgstr "reload"
+
+msgid "arma branca"
+msgstr "melee weapon"
+
+msgid "arma de fogo"
+msgstr "firearm"
+
+msgid "trocar de arma branca"
+msgstr "switch melee weapon"
+
+msgid "trocar de arma de fogo"
+msgstr "switch firearm"
+
+msgid "curar"
+msgstr "heal"
+
+msgid "estaca e usar"
+msgstr "stake / use"
+
+msgid "esconder"
+msgstr "hide this"
+
+msgid "todos os controles"
+msgstr "all controls"
+
+msgid "ghouls na arena"
+msgstr "ghouls in arena"
+
+msgid "trocar armadura"
+msgstr "change armor"
+
+msgid "cravar a estaca, ou ele se levanta"
+msgstr "drive the stake in, or it gets back up"
+
+msgid "começar um estágio da recarga"
+msgstr "start a reload stage"
+
+msgid "de novo, com o marcador na faixa"
+msgstr "again, with the marker in the zone"
+
+msgid "são 4 estágios, em partes ou seguidos"
+msgstr "4 stages, one at a time or in a row"
+
+# Armas
+msgid "Sabre"
+msgstr "Saber"
+
+msgid "Machado"
+msgstr "Axe"
+
+msgid "Claymore"
+msgstr "Claymore"
+
+msgid "Flintlock"
+msgstr "Flintlock"
+
+msgid "Bacamarte"
+msgstr "Blunderbuss"
+
+msgid "Revólver"
+msgstr "Revolver"
+
+msgid "Mosquete"
+msgstr "Musket"
+
+msgid "Besta"
+msgstr "Crossbow"
+
+msgid "Corda"
+msgstr "String"
+
+msgid "Virote"
+msgstr "Bolt"
+
+msgid "Pólvora"
+msgstr "Powder"
+
+msgid "Bala"
+msgstr "Ball"
+
+msgid "Chumbo"
+msgstr "Shot"
+
+msgid "Vareta"
+msgstr "Ramrod"
+
+msgid "Cão"
+msgstr "Hammer"
+
+msgid "Abrir"
+msgstr "Open"
+
+msgid "Ejetar"
+msgstr "Eject"
+
+msgid "Carregar"
+msgstr "Load"
+
+msgid "Fechar"
+msgstr "Close"
+
+msgid "Travou!"
+msgstr "Jammed!"
+
+# Armadura e melhorias
+msgid "Sem sobretudo"
+msgstr "No overcoat"
+
+msgid "Sobretudo"
+msgstr "Overcoat"
+
+msgid "Traje de caçador"
+msgstr "Hunter's Outfit"
+
+msgid "Melhorias"
+msgstr "Upgrades"
+
+msgid "Cada ponto custa %d amostras"
+msgstr "Each point costs %d samples"
+
+msgid "melhorar"
+msgstr "upgrade"
+
+msgid "sair"
+msgstr "leave"
+
+msgid "Vida"
+msgstr "Vitality"
+
+msgid "Vigor"
+msgstr "Endurance"
+
+msgid "Força"
+msgstr "Strength"
+
+msgid "Agilidade"
+msgstr "Agility"
+
+msgid "Vida máxima"
+msgstr "Max health"
+
+msgid "Fôlego máximo"
+msgstr "Max stamina"
+
+msgid "Dano corpo a corpo"
+msgstr "Melee damage"
+
+msgid "Stun corpo a corpo"
+msgstr "Melee stun"
+
+msgid "Dano de tiro"
+msgstr "Gun damage"
+
+msgid "Stun de tiro"
+msgstr "Gun stun"
+
+# Fases
+msgid "Ponte Carlos"
+msgstr "Charles Bridge"
+
+msgid "Cidade"
+msgstr "Old Town"
+
+msgid "Cidade Velha"
+msgstr "Old Town"
+
+msgid "Hospital"
+msgstr "Hospital"
+
+msgid "Praga, século XIX"
+msgstr "Prague, 19th century"
+
+msgid "Onde a praga começou"
+msgstr "Where the plague began"
+
+msgid "Matriarca, Flagelo da Praga"
+msgstr "Matriarch, Scourge of the Plague"
+
+msgid "Stefan, tenente da guarda"
+msgstr "Stefan, Lieutenant of the Guard"
+
+# Usar com E
+msgid "Usar"
+msgstr "Use"
+
+msgid "Estaca"
+msgstr "Stake"
+
+msgid "Acender a fogueira"
+msgstr "Light the bonfire"
+
+msgid "Descansar"
+msgstr "Rest"
+
+msgid "Pegar flintlock"
+msgstr "Take flintlock"
+
+msgid "Pegar machado"
+msgstr "Take axe"
+
+msgid "Pegar bacamarte"
+msgstr "Take blunderbuss"
+
+msgid "Pegar revólver"
+msgstr "Take revolver"
+
+msgid "Pegar mosquete"
+msgstr "Take musket"
+
+msgid "Pegar besta"
+msgstr "Take crossbow"
+
+msgid "Pegar a chave"
+msgstr "Take the key"
+
+msgid "Pegar o frasco"
+msgstr "Take the vial"
+
+msgid "Recuperar amostras"
+msgstr "Recover samples"
+
+msgid "Recuperar 1 amostra"
+msgstr "Recover 1 sample"
+
+msgid "Recuperar %d amostras"
+msgstr "Recover %d samples"
+
+msgid "Examinar as tábuas"
+msgstr "Examine the planks"
+
+msgid "Quebrar as tábuas"
+msgstr "Break the planks"
+
+msgid "Examinar o portão"
+msgstr "Examine the gate"
+
+msgid "Abrir o portão"
+msgstr "Open the gate"
+
+msgid "Abrir com a chave"
+msgstr "Open with the key"
+
+msgid "Entrar no hospital"
+msgstr "Enter the hospital"
+
+# Avisos
+msgid "Matteo caiu"
+msgstr "Matteo has fallen"
+
+msgid "Fogueira acesa"
+msgstr "Bonfire lit"
+
+msgid "Se Matteo cair, volta para cá"
+msgstr "If Matteo falls, he returns here"
+
+msgid "Amostra de ghoul"
+msgstr "Ghoul sample"
+
+msgid "%d melhoram uma habilidade na fogueira"
+msgstr "%d of them raise a skill at a bonfire"
+
+msgid "1 amostra ficou onde Matteo caiu"
+msgstr "1 sample was left where Matteo fell"
+
+msgid "%d amostras ficaram onde Matteo caiu"
+msgstr "%d samples were left where Matteo fell"
+
+msgid "Morrer de novo antes de voltar lá as perde"
+msgstr "Die again before reaching them and they are lost"
+
+msgid "Amostras recuperadas"
+msgstr "Samples recovered"
+
+msgid "Matteo sofre 25% menos dano"
+msgstr "Matteo takes 25% less damage"
+
+msgid "Um tiro, depois quatro estágios de recarga"
+msgstr "One shot, then a four-stage reload"
+
+msgid "O portão se abriu"
+msgstr "The gate has opened"
+
+msgid "Lento, desequilibra mais e quebra tábuas"
+msgstr "Slow, staggers more and breaks planks"
+
+msgid "Devastador de perto, fraco de longe"
+msgstr "Devastating up close, weak at range"
+
+msgid "Chave do hospital"
+msgstr "Hospital key"
+
+msgid "Abre o portão ao norte da praça"
+msgstr "Opens the gate north of the square"
+
+msgid "Frasco"
+msgstr "Vial"
+
+msgid "Matteo agora leva %d curas"
+msgstr "Matteo now carries %d heals"
+
+msgid "Tábuas bem pregadas. Um machado daria conta"
+msgstr "Firmly nailed planks. An axe would do it"
+
+msgid "Não abre deste lado"
+msgstr "Does not open from this side"
+
+msgid "Ainda há ghouls no pátio"
+msgstr "There are still ghouls in the courtyard"
+
+msgid "O tiro mais forte das armas de fogo"
+msgstr "The strongest shot of all firearms"
+
+msgid "Um virote mata qualquer ghoul"
+msgstr "One bolt kills any ghoul"
+
+msgid "Seis tiros antes de recarregar"
+msgstr "Six shots before reloading"
+
+msgid "Chave do pátio"
+msgstr "Courtyard key"
+
+msgid "Abre o portão do corredor"
+msgstr "Opens the corridor gate"
+
+msgid "Matteo sofre 40% menos dano"
+msgstr "Matteo takes 40% less damage"
+
+msgid "O portão da mansão se abriu"
+msgstr "The mansion gate has opened"
+
+msgid "E recomeça"
+msgstr "E to restart"
+
+# Arena de teste
+msgid "Praga respira"
+msgstr "Prague breathes"
+
+msgid "1, 2 ou 3 escolhem quantos ghouls vêm agora"
+msgstr "1, 2 or 3 choose how many ghouls come next"
+
+# Mansão e final
+msgid "Lenta, com o maior dano e alcance"
+msgstr "Slow, with the highest damage and reach"
+
+msgid "Pegar claymore"
+msgstr "Take the claymore"
+
+msgid "Mansão"
+msgstr "Mansion"
+
+msgid "O anfitrião o aguarda"
+msgstr "The host awaits you"
+
+msgid "A porta da mansão se abriu"
+msgstr "The mansion door has opened"
+
+msgid "Pegar a metade do brasão"
+msgstr "Take the crest half"
+
+msgid "Metade do brasão"
+msgstr "Crest half"
+
+msgid "A outra está na ala oposta"
+msgstr "The other is in the opposite wing"
+
+msgid "Brasão completo"
+msgstr "Crest complete"
+
+msgid "Abre a porta no fundo da galeria"
+msgstr "Opens the door at the end of the gallery"
+
+msgid "Encaixar o brasão"
+msgstr "Fit the crest"
+
+msgid "Examinar a porta"
+msgstr "Examine the door"
+
+msgid "Falta o brasão inteiro"
+msgstr "The whole crest is missing"
+
+msgid "Falta uma metade do brasão"
+msgstr "Half of the crest is missing"
+
+msgid "Lorde Dietrich"
+msgstr "Lord Dietrich"
+
+msgid "Amanhece"
+msgstr "Dawn breaks"
+
+msgid "O terraço se abriu"
+msgstr "The terrace has opened"
+
+msgid "O vampiro está morto."
+msgstr "The vampire is dead."
+
+msgid "Amanhece em Praga."
+msgstr "Dawn breaks over Prague."
+
+msgid "Fim"
+msgstr "The End"
+
+msgid "Tempo de jogo: %s"
+msgstr "Play time: %s"
+
+msgid "Mortes: %d"
+msgstr "Deaths: %d"
+
+msgid "Aperte qualquer tecla"
+msgstr "Press any key"
+
+# Mapa
+msgid "mapa"
+msgstr "map"
+
+msgid "ver o mapa"
+msgstr "open the map"
+
+msgid "Fogueira"
+msgstr "Bonfire"
+
+msgid "Fechado"
+msgstr "Closed"
+
+msgid "Aberto"
+msgstr "Open"
+
+msgid "Amostras"
+msgstr "Samples"
+
+msgid "fechar"
+msgstr "close"
+
+msgid "mover"
+msgstr "move"
+
+msgid "Matteo"
+msgstr "Matteo"
+
+msgid "Trancado. O barqueiro devia ter a chave"
+msgstr "Locked. The boatman should have the key"
+
+msgid "Chave do barqueiro"
+msgstr "Boatman's key"
+
+msgid "Abre o portão ao lado do moinho"
+msgstr "Opens the gate beside the mill"
+
+msgid "Abrir a maleta"
+msgstr "Open the case"
+
+msgid "Maleta de amostras"
+msgstr "Sample case"
+
+msgid "%d amostras a mais"
+msgstr "%d more samples"
+
+msgid "Trancado. A chave deve estar na alfândega"
+msgstr "Locked. The key must be at the customs house"
+
+msgid "Chave do gabinete"
+msgstr "Office key"
+
+msgid "As duas trancas do pátio já podem ser abertas"
+msgstr "Both courtyard locks can now be opened"
+
+msgid "O portão do pátio tem outra tranca"
+msgstr "The courtyard gate has another lock"
+
+msgid "Abrir com as chaves"
+msgstr "Open with the keys"
+
+msgid "Duas trancas. Algo respira do outro lado"
+msgstr "Two locks. Something breathes on the other side"
+
+msgid "Falta a chave do gabinete"
+msgstr "The office key is missing"
+
+msgid "Falta a chave da capela"
+msgstr "The chapel key is missing"
+
+msgid "Ilha Kampa"
+msgstr "Kampa Island"
+
+msgid "Cais"
+msgstr "Quay"
+
+msgid "Moinho"
+msgstr "Mill"
+
+msgid "Margem"
+msgstr "Riverbank"
+
+msgid "Pomar"
+msgstr "Orchard"
+
+msgid "Guarita"
+msgstr "Guardhouse"
+
+msgid "Largo da Ponte"
+msgstr "Bridge Square"
+
+msgid "Pátio dos Livreiros"
+msgstr "Booksellers' Yard"
+
+msgid "Praça da Cidade Velha"
+msgstr "Old Town Square"
+
+msgid "Curtumes"
+msgstr "Tanneries"
+
+msgid "Secadouro"
+msgstr "Drying Yard"
+
+msgid "Cemitério"
+msgstr "Cemetery"
+
+msgid "Mercado"
+msgstr "Market"
+
+msgid "Alfândega"
+msgstr "Customs House"
+
+msgid "Beco dos Fardos"
+msgstr "Bale Alley"
+
+msgid "Armazém"
+msgstr "Warehouse"
+
+msgid "Capela"
+msgstr "Chapel"
+
+msgid "Pátio do Hospital"
+msgstr "Hospital Yard"
+
+msgid "Saguão"
+msgstr "Entrance Hall"
+
+msgid "Enfermaria"
+msgstr "Ward"
+
+msgid "Botica"
+msgstr "Apothecary"
+
+msgid "Cirurgia"
+msgstr "Surgery"
+
+msgid "Necrotério"
+msgstr "Morgue"
+
+msgid "Pátio"
+msgstr "Courtyard"
+
+msgid "Isolamento"
+msgstr "Isolation Ward"
+
+msgid "Claustro"
+msgstr "Cloister"
+
+msgid "Refeitório"
+msgstr "Refectory"
+
+msgid "Gabinete de Matteo"
+msgstr "Matteo's Office"
+
+msgid "Lavanderia"
+msgstr "Laundry"
+
+msgid "Caldeiras"
+msgstr "Boiler Room"
+
+msgid "Jardim"
+msgstr "Garden"
+
+msgid "Sala de jantar"
+msgstr "Dining Room"
+
+msgid "Cozinha"
+msgstr "Kitchen"
+
+msgid "Biblioteca"
+msgstr "Library"
+
+msgid "Cripta"
+msgstr "Crypt"
+
+msgid "Galeria"
+msgstr "Gallery"
+
+msgid "Salão de baile"
+msgstr "Ballroom"
+
+msgid "Terraço"
+msgstr "Terrace"
+
+msgid "Estufa"
+msgstr "Greenhouse"
+
+msgid "Cocheira"
+msgstr "Coach House"
+
+msgid "Criadagem"
+msgstr "Servants' Quarters"
+
+msgid "Adega"
+msgstr "Wine Cellar"
+
+msgid "Aposentos do lorde"
+msgstr "Lord's Chambers"
+
+msgid "Observatório"
+msgstr "Observatory"
+
+msgid "Laboratório"
+msgstr "Laboratory"
+
+msgid "Capela profana"
+msgstr "Profane Chapel"
+
+msgid "fogo grego"
+msgstr "Greek fire"
+
+msgid "cruz"
+msgstr "cross"
+
+msgid "Fogo grego"
+msgstr "Greek fire"
+
+msgid "Cruz"
+msgstr "Cross"
+
+msgid "Pegar o fogo grego"
+msgstr "Take the Greek fire"
+
+msgid "Pegar a cruz"
+msgstr "Take the cross"
+
+msgid "Derruba todos na área. Fere Matteo também"
+msgstr "Brings down everyone in the blast. Hurts Matteo too"
+
+msgid "Três segundos na luz e o ghoul vira cinzas"
+msgstr "Three seconds in its light turns a ghoul to ashes"
+
+msgid "jogar fogo grego no cursor"
+msgstr "throw Greek fire at the cursor"
+
+msgid "erguer a cruz"
+msgstr "raise the cross"
+
+msgid "Matteo agora leva %d"
+msgstr "Matteo now carries %d"
+
+msgid "Grosso o bastante para cansar as garras."
+msgstr "Thick enough to tire out the claws."
+
+msgid "Uma bala. O guarda não teve tempo de usá-la."
+msgstr "One bullet. The guard never got to use it."
+
+msgid "Carregado até a boca. O dono fugiu antes."
+msgstr "Loaded to the muzzle. Its owner ran first."
+
+msgid "Um médico não deveria precisar de seis tiros."
+msgstr "A doctor should never need six shots."
+
+msgid "A estátua a guardou por séculos. Agora pesa em outras mãos."
+msgstr "The statue kept it for centuries. Now other hands bear the weight."
+
+msgid "A chave do hospital de Matteo, na mão de um morto."
+msgstr "The key to Matteo's hospital, in a dead man's hand."
+
+msgid "Do pátio. É de lá que vêm os uivos."
+msgstr "The courtyard key. That is where the howling comes from."
+
+msgid "O barqueiro não vai mais precisar dela."
+msgstr "The ferryman will not need it anymore."
+
+msgid "A chave reserva. Continua na mesa de Matteo."
+msgstr "The spare key. Still on Matteo's desk."
+
+msgid "Meio brasão. A casa esconde a outra parte."
+msgstr "Half a crest. The house hides the other part."
+
+msgid "As duas metades se encaixam. O salão espera."
+msgstr "The two halves fit together. The ballroom awaits."
+
+msgid "A água não o apaga. Os mortos também não."
+msgstr "Water cannot put it out. Neither can the dead."
+
+msgid "A fé de Matteo ainda queima."
+msgstr "Matteo's faith still burns."
+
+msgid "Mais um gole entre ele e o túmulo."
+msgstr "One more sip between him and the grave."
+
+msgid "pular"
+msgstr "skip"
+
+msgid "Silenciosa e lenta. Basta um virote."
+msgstr "Silent and slow. One bolt is enough."
+
+msgid "Longo, pesado e certeiro. Coisa de exército."
+msgstr "Long, heavy and true. A weapon of armies."
+
+msgid "Chega de modos."
+msgstr "Enough manners."
+
+msgid "A cidade está dominada pela praga."
+msgstr "The city is in the grip of the plague."
+
+msgid "Preciso derrotar o responsável por isso"
+msgstr "I must defeat the one responsible"
+
+msgid "antes do nascer do sol."
+msgstr "before the sun rises."
+
+msgid "É o machado de Stefan? O que está fazendo aqui?"
+msgstr "Is this Stefan's axe? What is it doing here?"
+
+msgid "Stefan, sou eu, Matteo, seu amigo."
+msgstr "Stefan, it's me, Matteo, your friend."
+
+msgid "Fuja, doutor, enquanto ainda dá tempo."
+msgstr "Run, doctor, while there is still time."
+
+msgid "Calma, Stefan, eu posso te ajudar. O que houve?"
+msgstr "Easy, Stefan, I can help you. What happened?"
+
+msgid "A lua, doutor. Eu estou contaminado."
+msgstr "The moon, doctor. I am infected."
+
+msgid "Argh!"
+msgstr "Argh!"
+
+msgid "Sinto muito, meu amigo."
+msgstr "I am so sorry, my friend."
+
+msgid "Não pude salvá-lo, mas vou te vingar."
+msgstr "I could not save you, but I will avenge you."
+
+msgid "A Igreja ainda manda padres para fazer seu trabalho sujo?"
+msgstr "Does the Church still send priests to do its dirty work?"
+
+msgid "Lorde Dietrich, São Miguel não precisa de convite."
+msgstr "Lord Dietrich, Saint Michael needs no invitation."
+
+msgid "Dietrich foi derrotado e a praga foi exterminada."
+msgstr "Dietrich is defeated and the plague is no more."
+
+msgid "A cidade pertence aos vivos mais uma vez."
+msgstr "The city belongs to the living once more."
+
+msgid "água benta"
+msgstr "holy water"
+
+msgid "Água benta"
+msgstr "Holy water"
+
+msgid "Pegar a água benta"
+msgstr "Take the holy water"
+
+msgid "Fere todos na área. Descansar repõe"
+msgstr "Hurts everyone in the area. Resting restores it"
+
+msgid "jogar água benta no cursor"
+msgstr "throw holy water at the cursor"
+
+msgid "Benzida por Matteo. Só queima quem já morreu."
+msgstr "Blessed by Matteo. It only burns the dead."
+
+# Floresta
+msgid "Floresta"
+msgstr "Forest"
+
+msgid "A caminho da mansão"
+msgstr "On the road to the mansion"
+
+msgid "O portão da floresta se abriu"
+msgstr "The gate to the forest has opened"
+
+msgid "Orla da Mata"
+msgstr "Forest Edge"
+
+msgid "Encruzilhada"
+msgstr "Crossroads"
+
+msgid "Charco"
+msgstr "The Mire"
+
+msgid "Árvore dos Enforcados"
+msgstr "The Hanging Tree"
+
+msgid "Serraria"
+msgstr "Sawmill"
+
+msgid "Capela da Ordem"
+msgstr "Chapel of the Order"
+
+msgid "Cabana"
+msgstr "Hovel"
+
+msgid "Barranco"
+msgstr "The Gully"
+
+msgid "Clareira"
+msgstr "The Glade"
+
+msgid "Queimar o fetiche"
+msgstr "Burn the effigy"
+
+msgid "Examinar as raízes"
+msgstr "Examine the roots"
+
+msgid "O último fetiche queimou"
+msgstr "The last effigy has burned"
+
+msgid "As raízes da trilha do norte caíram"
+msgstr "The roots on the north trail have fallen"
+
+msgid "Fetiche queimado"
+msgstr "Effigy burned"
+
+msgid "Ainda há %d prendendo as raízes do norte"
+msgstr "%d still bind the roots to the north"
+
+msgid "Três fetiches alimentam estas raízes"
+msgstr "Three effigies feed these roots"
+
+msgid "As raízes ainda não secaram"
+msgstr "The roots have not withered yet"
+
+msgid "Jonathan, traidor da Ordem"
+msgstr "Jonathan, traitor of the Order"
+
+msgid "Desista, Matteo. Você nunca vai conseguir me vencer."
+msgstr "Give up, Matteo. You will never defeat me."
+
+msgid "Enquanto Deus estiver comigo, o mal nunca prevalecerá."
+msgstr "While God is with me, evil shall never prevail."
+
+msgid "Existem poderes muito mais fortes do que seu deus."
+msgstr "There are powers far stronger than your god."
+
+msgid "A Ordem nunca deveria ter confiado em você, traidor."
+msgstr "The Order should never have trusted you, traitor."
+
+msgid "Haec pugna nunc finitur."
+msgstr "Haec pugna nunc finitur."
+
+msgid "Você escolheu trair a Ordem,"
+msgstr "You chose to betray the Order,"
+
+msgid "e aonde isso te levou, Jonathan?"
+msgstr "and where did that lead you, Jonathan?"

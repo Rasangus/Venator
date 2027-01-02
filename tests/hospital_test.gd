@@ -6,7 +6,6 @@ extends SceneTree
 
 const TO_REVOLVER: Array[Vector3] = [Vector3(-7, 0, -6.5), Vector3(-13.5, 0, -6.5), Vector3(-18, 0, -8), Vector3(-18, 0, -26), Vector3(-18.5, 0, -33.5),
 	Vector3(-14.5, 0, -34.3), Vector3(-9, 0, -33.5), Vector3(0, 0, -33.5), Vector3(11, 0, -33.3), Vector3(21.5, 0, -33.5), Vector3(28.9, 0, -33.6)]
-const TO_KEY: Array[Vector3] = [Vector3(28.6, 0, -34.6), Vector3(29.6, 0, -37.5), Vector3(30.4, 0, -42), Vector3(30.5, 0, -47), Vector3(30.5, 0, -55.4)]
 const KEY_TO_GATE: Array[Vector3] = [Vector3(30.5, 0, -47), Vector3(30.4, 0, -42), Vector3(29.6, 0, -37.5), Vector3(28.4, 0, -33.8), Vector3(21.5, 0, -33.5), Vector3(11, 0, -33.3), Vector3(0, 0, -34.8)]
 const BOSS := Vector3(0, 0.1, -47)
 
@@ -31,7 +30,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	seed(5)
+	Progress.save_path = "user://teste_hospital.save"
 	main = load("res://scenes/hospital.tscn").instantiate()
 	root.add_child(main)
 	await physics_frame
@@ -66,9 +67,14 @@ func _test_route() -> void:
 	_check("revolver" in player.guns_found and player.gun.id == "revolver" and player.gun.ammo == 6, "revólver achado, com 6 balas")
 	_check(stage.get_node("Encontros/Emboscada").awake, "pegar o revólver dispara a emboscada")
 	await _defeat(stage.get_node("Encontros/Emboscada"))
-	await _walk_all(TO_KEY, "cirurgia ao necrotério")
-	await _press("stake")
-	_check(stage.has_key, "chave achada")
+	# O caminho até as duas chaves é do partida_test.
+	for key: String in ["ChaveDiretor", "Chave"]:
+		await _teleport(stage.get_node(key).global_position + Vector3(0, 0.1, 1.2))
+		await _wait(5)
+		await _press("stake")
+		await _wait(5)
+	_check(stage.keys.size() == 2, "duas chaves achadas")
+	await _teleport(KEY_TO_GATE[0] + Vector3(0, 0.1, 0))
 	await _walk_all(KEY_TO_GATE, "de volta ao corredor")
 	await _press("stake")
 	_check(stage.get_node("FechoPortaoPatio").opened, "chave abre o pátio")
@@ -86,9 +92,11 @@ func _test_route() -> void:
 	await _wait(160)
 	await _walk_all([Vector3(3, 0, -50), Vector3(3, 0, -60), Vector3(0, 0, -64), Vector3(0, 0, -72.5)], "pátio ao portão da mansão")
 	_steer(Vector3.FORWARD)
-	await _wait(60)
+	await _wait(25)
 	_steer(Vector3.ZERO)
-	_check(stage.finished and main.hud.current_notice().begins_with("Fim do hospital"), "passar do portão encerra a fase")
+	_check(stage.finished, "passar do portão encerra a fase")
+	await _wait(60)
+	_check(current_scene != null and current_scene.scene_file_path == Progress.FOREST, "e abre a floresta")
 
 
 func _kill_boss() -> void:
@@ -123,7 +131,7 @@ func _test_state() -> void:
 		if player.state == Player.State.MOVE:
 			break
 	_check(player.flat_to(bonfire.global_position).length() < 2.5, "Matteo renasce na fogueira")
-	_check(not boss.awake and boss.ghouls[0].health == 1200.0 and stage.get_node("Nevoa").opened and main.hud.boss == null and Music.playing() == "exploracao", "o chefe recomeça inteiro e a névoa some")
+	_check(not boss.awake and boss.ghouls[0].health == 1700.0 and stage.get_node("Nevoa").opened and main.hud.boss == null and Music.playing() == "exploracao", "o chefe recomeça inteiro e a névoa some")
 
 	await _teleport(BOSS)
 	await _wait(5)

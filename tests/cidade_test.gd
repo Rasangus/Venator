@@ -1,4 +1,5 @@
 extends SceneTree
+## O percurso completo, pelas áreas novas, é do partida_test; aqui ficam trancas, atalhos e itens.
 ## Percorre a fase da cidade do início à porta do hospital com entradas simuladas.
 ## godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 ## Com -- --part=caminho, progresso ou luta, roda só uma parte (podem ir em paralelo).
@@ -8,7 +9,6 @@ const TO_AXE: Array[Vector3] = [Vector3(0, 0, -8), Vector3(0, 0, -24), Vector3(0
 	Vector3(11, 0, -60), Vector3(-12, 0, -64), Vector3(-30, 0, -64), Vector3(-36, 0, -66), Vector3(-35.5, 0, -96),
 	Vector3(-33.8, 0, -101), Vector3(-33.8, 0, -105), Vector3(-35, 0, -109.5), Vector3(-33.8, 0, -114.5), Vector3(-34.8, 0, -117.3)]
 const AXE_TO_GATE: Array[Vector3] = [Vector3(-33.8, 0, -114.5), Vector3(-35, 0, -109.5), Vector3(-33.8, 0, -105), Vector3(-33.8, 0, -101), Vector3(-13, 0, -101), Vector3(-13, 0, -85.6)]
-const TO_KEY: Array[Vector3] = [Vector3(28, 0, -76), Vector3(38, 0, -76), Vector3(48, 0, -76.9), Vector3(51.5, 0, -75), Vector3(53, 0, -63.2)]
 const TO_HOSPITAL: Array[Vector3] = [Vector3(17, 0, -90), Vector3(15.5, 0, -99), Vector3(15.5, 0, -102), Vector3(17, 0, -113), Vector3(17, 0, -130.5)]
 
 var failures := 0
@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	Progress.save_path = "user://teste_cidade.save"
 	seed(5)
 	main = load("res://scenes/cidade.tscn").instantiate()
@@ -74,7 +75,8 @@ func _test_route() -> void:
 	await _walk_all([Vector3(8, 0, -72), Vector3(-9, 0, -76), Vector3(-13, 0, -81.5)], "até o atalho do cemitério")
 	await _press("stake")
 	_check(not stage.get_node("FechoAtalhoCemiterio").opened, "atalho não abre pelo lado da praça")
-	await _walk_all([Vector3(-12, 0, -72)] + TO_AXE.slice(6), "praça ao cemitério pelos becos")
+	await _teleport(Vector3(-34.8, 0.1, -117.3))
+	await _wait(5)
 	await _press("stake")
 	_check("machado" in player.melee_found and player.weapon.id == "machado", "machado achado")
 	await _walk_all(AXE_TO_GATE, "cemitério até o atalho")
@@ -86,13 +88,16 @@ func _test_route() -> void:
 	await _press("stake")
 	await _wait(120)
 	_check(stage.get_node("FechoTabuas").opened, "machado quebra as tábuas, mesmo sem fôlego")
-	await _walk_all(TO_KEY.slice(0, 3), "viela ao mercado")
+	await _teleport(Vector3(48.0, 0.1, -76.9))
+	await _wait(5)
 	await _press("stake")
 	_check("bacamarte" in player.guns_found and player.gun.id == "bacamarte", "bacamarte achado")
-	await _walk_all(TO_KEY.slice(3), "mercado até a chave")
+	await _teleport(stage.get_node("Chave").global_position + Vector3(-1.2, 0.1, 1.2))
+	await _wait(5)
 	await _press("stake")
 	_check(stage.has_key, "chave achada")
-	await _walk_all([Vector3(40, 0, -62), Vector3(28, 0, -62)], "até o atalho do mercado")
+	await _teleport(Vector3(40, 0.1, -62))
+	await _walk_all([Vector3(28, 0, -62)], "até o atalho do mercado")
 	await _press("stake")
 	_check(stage.get_node("FechoAtalhoMercado").opened, "atalho do mercado abre por dentro")
 	await _wait(160)

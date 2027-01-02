@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1_pickup"]
+[ext_resource type="Material" path="res://art/materials/pedra.tres" id="2_pedra"]
+[ext_resource type="Material" path="res://art/materials/pedra_fuligem.tres" id="3_pedra_fuligem"]
+[ext_resource type="Material" path="res://art/materials/latao.tres" id="4_latao"]
+[ext_resource type="Material" path="res://art/materials/faixa.tres" id="5_faixa"]
+[ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="6_lampiao_luz"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.35
+bottom_radius = 0.45
+height = 0.9
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.95, 0.14, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(0.95, 1.2, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.5, 0.6, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(0.35, 0.35, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.36, 0.44, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(0.08, 0.3, 0.18)
+
+[node name="Brasao" type="Node3D"]
+script = ExtResource("1_pickup")
+label = "Pegar a metade do brasão"
+radius = 2.6
+
+[node name="Base" type="StaticBody3D" parent="."]
+
+[node name="Coluna" type="MeshInstance3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+material_override = ExtResource("2_pedra")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Tampo" type="MeshInstance3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+material_override = ExtResource("3_pedra_fuligem")
+mesh = SubResource("BoxMesh_2")
+
+[node name="Collision" type="CollisionShape3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Item" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, 0, 1.04, 0)
+
+[node name="Escudo" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+material_override = ExtResource("4_latao")
+mesh = SubResource("BoxMesh_4")
+
+[node name="Ponta" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = ExtResource("4_latao")
+mesh = SubResource("BoxMesh_5")
+
+[node name="Campo" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+material_override = ExtResource("5_faixa")
+mesh = SubResource("BoxMesh_6")
+
+[node name="Dente" type="MeshInstance3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.32, 0)
+material_override = ExtResource("6_lampiao_luz")
+mesh = SubResource("BoxMesh_7")
+
+[node name="Brilho" type="OmniLight3D" parent="Item"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.6)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 2
+omni_range = 3

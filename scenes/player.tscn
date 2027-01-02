@@ -6,7 +6,10 @@
 [ext_resource type="PackedScene" path="res://art/characters/sabre.glb" id="4"]
 [ext_resource type="Script" path="res://scripts/sword_trail.gd" id="5"]
 [ext_resource type="Material" path="res://art/materials/madeira.tres" id="6"]
-[ext_resource type="Material" path="res://art/materials/lampiao_luz.tres" id="7"]
+[ext_resource type="Material" path="res://art/materials/frasco_cura.tres" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/fogo_grego.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/cruz.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/agua_benta.tscn" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="Capsula"]
 radius = 0.35
@@ -64,6 +67,15 @@ material_override = ExtResource("7")
 mesh = SubResource("Frasco")
 
 [node name="Gun" type="Node3D" parent="Model"]
+
+[node name="FogoGrego" parent="Model" instance=ExtResource("8")]
+visible = false
+
+[node name="AguaBenta" parent="Model" instance=ExtResource("10")]
+visible = false
+
+[node name="Cruz" parent="Model" instance=ExtResource("9")]
+visible = false
 
 [node name="Trail" type="MeshInstance3D" parent="." unique_id=243202351]
 script = ExtResource("5")
