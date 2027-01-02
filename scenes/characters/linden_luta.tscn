@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/linden_model.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_besteiro.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art/characters/besta.glb" id="3"]
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Corpo" parent="." instance=ExtResource("2")]
+
+[node name="Sword" type="Node3D" parent="."]
+
+[node name="Arma" parent="Sword" instance=ExtResource("3")]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
+
+[node name="SwordL" type="Node3D" parent="."]
+
+[node name="Arma" parent="SwordL" instance=ExtResource("3")]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)

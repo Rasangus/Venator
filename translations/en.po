@@ -423,8 +423,17 @@ msgstr "Firmly nailed planks. An axe would do it"
 msgid "Não abre deste lado"
 msgstr "Does not open from this side"
 
-msgid "Ainda há ghouls no pátio"
-msgstr "There are still ghouls in the courtyard"
+msgid "Van Der Linden ainda está de pé"
+msgstr "Van Der Linden still stands"
+
+msgid "O caminho do hospital está livre"
+msgstr "The way to the hospital is clear"
+
+msgid "Van Der Linden, Caçador de Caçadores"
+msgstr "Van Der Linden, Hunter of Hunters"
+
+msgid "Está na hora do caçador virar a presa."
+msgstr "It is time for the hunter to become the prey."
 
 msgid "O tiro mais forte das armas de fogo"
 msgstr "The strongest shot of all firearms"

@@ -107,9 +107,9 @@ func _test_route() -> void:
 	await _wait(160)
 	await _walk_all(TO_HOSPITAL, "rua do hospital até a porta")
 	await _press("stake")
-	_check(not stage.finished, "a porta espera os ghouls do pátio")
-	stage.get_node("Encontros/Hospital").process_mode = Node.PROCESS_MODE_INHERIT
-	await _defeat(stage.get_node("Encontros/Hospital"))
+	_check(not stage.finished, "a porta espera a derrota do chefe")
+	stage.get_node("Encontros/Linden").process_mode = Node.PROCESS_MODE_INHERIT
+	await _defeat(stage.get_node("Encontros/Linden"))
 	await _press("stake")
 	for i in 120:
 		await physics_frame
@@ -185,7 +185,7 @@ func _test_state() -> void:
 func _test_fights() -> void:
 	var places := {"Karlova": Vector3(0, 0.1, -20), "Esquina": Vector3(12, 0.1, -37), "Praca": Vector3(6, 0.1, -58), "Beco": Vector3(-20, 0.1, -64),
 		"BecoNorte": Vector3(-36, 0.1, -69), "Frasco": Vector3(-34, 0.1, -82), "Cemiterio": Vector3(-30, 0.1, -101), "Viela": Vector3(27, 0.1, -76),
-		"Mercado": Vector3(39, 0.1, -76), "Emboscada": Vector3(52, 0.1, -64), "RuaHospital": Vector3(17, 0.1, -88), "Hospital": Vector3(17, 0.1, -114)}
+		"Mercado": Vector3(39, 0.1, -76), "Emboscada": Vector3(52, 0.1, -64), "RuaHospital": Vector3(17, 0.1, -88)}
 	for name: String in places:
 		var group: Encounter = stage.get_node("Encontros/" + name)
 		await _teleport(places[name])
