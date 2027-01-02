@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro"]:
+	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
 		_check(BONES.all(func(b: String) -> bool: return model.skeleton.find_bone(b) >= 0), file + ": ossos humanoides")
@@ -49,6 +49,7 @@ func _run() -> void:
 	await _check_ground("characters/ghoul_domestico_luta", DomesticoMoves.CLIPS)
 	await _check_ground("characters/lobisomem_luta", LobisomemMoves.CLIPS)
 	await _check_ground("characters/vampiro_luta", VampiroMoves.CLIPS)
+	await _check_ground("characters/stefan_cena", StefanMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 
