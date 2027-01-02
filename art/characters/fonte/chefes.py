@@ -116,11 +116,194 @@ def espada():
     return m.build("Espada")
 
 
+# ---------- Matriarca ----------
+
+FLESH, FLESH_D, FLESH_L, PUS, PUS_D = "4a2529", "2a161d", "74403d", "a8a04e", "6f6a3a"
+
+
+def rod(m, points, w, color, n=5):
+    """Tubo por pontos quaisquer: [(ponto, raio)]. w e color valem para todos ou um por ponto."""
+    from mathutils import Vector
+    pts = [Vector(p) for p, _ in points]
+    d = (pts[-1] - pts[0]).normalized()
+    u = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((0, 1, 0))).normalized()
+    v = d.cross(u)
+    loops = []
+    for i, (p, r) in enumerate(points):
+        bone = w[i] if isinstance(w, list) else w
+        loops.append([m.vert(pts[i] + (u * math.cos(math.tau * k / n) + v * math.sin(math.tau * k / n)) * r, bone) for k in range(n)])
+    tone = lambda i: color[min(i, len(color) - 1)] if isinstance(color, list) else color
+    for i in range(len(loops) - 1):
+        for k in range(n):
+            a = (k + 1) % n
+            m.face((loops[i][k], loops[i][a], loops[i + 1][a], loops[i + 1][k]), tone(i))
+    m.face(loops[0], tone(0))
+    m.face(loops[-1], tone(len(loops) - 1))
+
+
+def ball(m, c, r, w, color, n=6, flat=1.0):
+    m.tube([((c[0], c[1], c[2] + r * h * flat), r * a, r * a, w, color) for h, a in ((-.95, .3), (-.45, .88), (.35, .92), (.95, .35))], n=n)
+
+
+def merge(m, other, names):
+    """Junta outra malha trocando os nomes dos ossos."""
+    at = len(m.verts)
+    m.verts += other.verts
+    m.weights += [{names.get(b, b): x for b, x in w.items()} for w in other.weights]
+    m.faces += [tuple(i + at for i in f) for f in other.faces]
+    m.colors += other.colors
+
+
+def matriarca():
+    """Ghoul gigante sem olhos, de quatro braços, que brota de um monte de mortos da peste."""
+    SKIN, SKIN_L, SKIN_D, BLOOD, BLOOD_L = "756f74", base.SKIN, "57505c", "551a20", base.BLOOD
+    DARK, TOOTH, HAIR, CLOTH, CLOTH_D = "120c12", "d3c2a0", "1c1a20", "4a4038", "2b2628"
+    j = {"hips": (0, .12, .95), "spine": (0, .14, 1.55), "chest": (0, .12, 2.15), "neck": (0, -.06, 3.3), "head": (0, -.3, 3.62), "top": (0, -.35, 4.5),
+         "clav": (.2, .02, 3.02), "shoulder": (.74, .06, 3.05), "elbow": (2.1, .12, 3.05), "wrist": (3.5, .02, 3.05), "knuckle": (3.95, .02, 3.05), "tip": (4.5, .02, 3.0),
+         "hip": (.3, .12, .9), "knee": (.33, .06, .5), "ankle": (.35, .14, .12), "ball": (.35, -.1, .05), "toe": (.35, -.3, .05)}
+    low = {"shoulder": (.56, .06, 2.1), "elbow": (1.6, .12, 2.1), "wrist": (2.75, .04, 2.1), "knuckle": (3.1, .04, 2.1), "tip": (3.55, .04, 2.06)}
+    m = Mesh()
+    # monte: carne fundida, com mortos da peste ainda de roupa
+    tone = lambda seed: lambda a: (FLESH, FLESH_D, CLOTH_D, FLESH, "5b4a50", FLESH_D, FLESH_L)[int(a / 17 + seed) * 5 % 7]
+    start = len(m.verts)
+    m.tube([((0, .05, 0), 1.72, 1.72, "Root", tone(0)), ((.03, .05, .2), 1.62, 1.6, "Root", tone(2)), ((-.03, .08, .42), 1.38, 1.4, "Root", tone(5)), ((0, .08, .62), 1.16, 1.16, "Root", tone(3)),
+            ((.02, .1, .84), .92, .92, "Root", tone(1)), ((0, .1, 1.08), .74, .72, mix("Root", "Hips", .5), tone(4))], n=17, turn=.3)
+    # Calombos: cada ponto sai do lugar, sempre do mesmo jeito.
+    for i in range(start, len(m.verts)):
+        v = m.verts[i]
+        k = 1 + .085 * math.sin(i * 12.9898) if v.z > .05 else 1
+        m.verts[i] = type(v)((v.x * k, v.y * k, v.z + (.085 * math.sin(i * 78.233) if .05 < v.z < 1 else 0)))
+    shirts = ["3c4658", "5a4636", "4a4038", "6b5f52", "39404a", "50332f"]
+    for i in range(11):
+        a = math.tau * i / 11 + .25
+        r, z = ((1.32, .24), (1.0, .66), (1.2, .46))[i % 3]
+        t = (.5, -.46, .42)[i % 3]
+        dip = .16 * math.sin(i * 2.4)  # cada corpo cai para um lado
+        c, s_ = math.sin(a), -math.cos(a)
+        out = lambda k, h, q=0.0: (c * k + s_ * q * t, .05 + s_ * k - c * q * t, max(.06, h + dip * q))
+        rod(m, [(out(r, z, -.95), .13), (out(r + .1, z + .06, -.2), .215), (out(r + .06, z + .06, .6), .2), (out(r + .08, z + .04, .85), .09)], "Root", shirts[i % 6], n=6)
+        ball(m, out(r + .17, z + .03, 1.12), .15, "Root", ("7d7480", "93858c", "6f6672")[i % 3])
+        m.box(out(r + .13, z + .12, 1.16), (.25, .25, .1), "Root", "2b2628", rot=(20 * dip, 0, i * 33))
+        if i % 2:
+            rod(m, [(out(r + .1, z + .1, .4), .07), (out(1.5, z * .5 + .1, .1), .055), (out(1.76, .07, -.15), .04)], "Root", [shirts[i % 6], "7d7480"], n=5)
+            m.box(out(1.78, .06, -.2), (.12, .12, .06), "Root", "7d7480", rot=(0, 0, i * 40))
+        else:
+            rod(m, [(out(r, z, -.9), .11), (out(r + .2, z + .16, -1.35), .1), (out(r + .28, z - .1, -1.8), .07)], "Root", ["2e2c34", "2e2c34", "7d7480"], n=5)
+    # mãos que ainda se agarram a ela
+    for a, h in ((.5, 1.35), (2.3, 1.45), (3.9, 1.3), (5.5, 1.5)):
+        c, s_ = math.sin(a), -math.cos(a)
+        rod(m, [((c * .95, .05 + s_ * .95, .75), .075), ((c * .8, .05 + s_ * .8, 1.1), .055), ((c * .62, .08 + s_ * .55, h), .045)],
+            ["Root", mix("Root", "Hips", .4), "Hips"], [SKIN_D, SKIN], n=5)
+    # ventre inchado e costelas à mostra
+    front = lambda a: min(a, 360 - a)
+    belly = lambda a: FLESH_L if front(a) < 28 else SKIN if front(a) < 100 else SKIN_D
+    skin = lambda a: SKIN_L if front(a) < 65 else SKIN
+    m.tube([((0, .1, .85), .68, .62, mix("Root", "Hips", .6), FLESH), ((0, .06, 1.15), .58, .56, "Hips", FLESH_L), ((0, 0, 1.45), .6, .64, mix("Hips", "Spine", .5), belly),
+            ((0, 0, 1.75), .55, .58, "Spine", belly), ((0, .08, 2.0), .45, .42, mix("Spine", "Chest", .4), SKIN)], n=10)
+    rings = [((0, .09, 1.98), .45, .4, mix("Spine", "Chest", .5), FLESH_D)]
+    for i in range(6):
+        z = 2.08 + i * .14
+        wide = .5 + .13 * math.sin(math.pi * min(1, i / 5) * .62)
+        rings += [((0, .07, z), wide, wide * .78, "Chest", lambda a: SKIN_L if front(a) > 14 else FLESH), ((0, .07, z + .08), wide - .045, wide * .78 - .05, "Chest", FLESH_D if i < 5 else SKIN)]
+    rings += [((0, .05, 2.95), .62, .46, "Chest", SKIN), ((0, .02, 3.12), .56, .4, "Chest", SKIN_L), ((0, -.02, 3.28), .3, .28, "Chest", SKIN)]
+    m.tube(rings, n=10)
+    # espinha em pontas nas costas
+    for i in range(9):
+        z = 1.35 + i * .24
+        m.spike((0, .42 + .1 * math.sin(i / 8 * math.pi), z), (0, .7 + .12 * math.sin(i / 8 * math.pi), z + .1), .09, "Hips" if z < 1.5 else "Spine" if z < 2.0 else "Chest", SKIN_L if i % 2 else TOOTH, n=4)
+    # pescoço comprido
+    m.tube([((0, -.02, 3.15), .24, .24, "Chest", SKIN), ((0, -.12, 3.36), .17, .18, "Neck", SKIN_D), ((0, -.24, 3.58), .16, .18, mix("Neck", "Head", .5), SKIN), ((0, -.3, 3.72), .2, .22, "Head", SKIN)], n=8)
+    # cabeça sem olhos: testa lisa que desce até a boca, rasgada até as orelhas
+    face = lambda a: SKIN_L if front(a) < 75 else SKIN
+    m.tube([((0, -.3, 3.9), .28, .3, "Head", DARK), ((0, -.33, 3.93), .33, .4, "Head", BLOOD), ((0, -.34, 4.03), .345, .41, "Head", face), ((0, -.33, 4.2), .345, .4, "Head", face),
+            ((0, -.28, 4.42), .31, .35, "Head", SKIN_L), ((0, -.22, 4.58), .19, .22, "Head", SKIN)], n=10)
+    m.tube([((0, -.14, 3.66), .2, .17, "Head", SKIN_D), ((0, -.12, 3.95), .25, .2, "Head", SKIN_D)], n=8)
+    for s in (1, -1):
+        # onde haveria olhos, só a pele repuxada e costurada
+        m.box((s * .145, -.69, 4.2), (.15, .05, .05), "Head", SKIN_D, rot=(0, s * 14, s * 18))
+        for i in range(3):
+            m.box((s * (.1 + i * .045), -.716 + i * .013, 4.2 + i * .011), (.014, .03, .1), "Head", DARK, rot=(0, s * 14, 0))
+        m.box((s * .3, -.42, 4.02), (.08, .2, .09), "Head", SKIN_L, rot=(0, 0, s * 12))
+        m.box((s * .035, -.745, 4.07), (.03, .03, .06), "Head", DARK)
+    for i in range(11):
+        a = math.radians(-100 + i * 20)
+        x, y = math.sin(a) * .29, -.33 - math.cos(a) * .36
+        big = .17 if i in (3, 7) else .12
+        m.spike((x, y, 3.95), (x * .97, y * 1.0 + .01, 3.95 - big), .036, "Head", TOOTH, n=4)
+        if 0 < i < 10:
+            m.spike((x * .92, y + .03, 3.76), (x * .95, y + .03, 3.88), .03, "Jaw", TOOTH, n=4)
+    # mandíbula
+    m.tube([((0, -.3, 3.6), .15, .2, "Jaw", SKIN_D), ((0, -.33, 3.67), .24, .32, "Jaw", SKIN), ((0, -.33, 3.78), .29, .355, "Jaw", BLOOD), ((0, -.31, 3.74), .2, .25, "Jaw", FLESH_L)], n=10)
+    rod(m, [((0, -.25, 3.76), .09), ((0, -.5, 3.8), .08), ((0, -.72, 3.74), .035)], "Jaw", BLOOD_L, n=5)
+    # cabelo ralo e comprido
+    for i, a in enumerate((70, 95, 120, 145, 168, 192, 215, 240, 265, 290)):
+        t = math.radians(a)
+        x, y = math.sin(t), -math.cos(t)
+        g = []
+        for r, (z, k) in enumerate(((4.5, .24), (4.15, .4), (3.7, .44), (3.2, .5), (2.75 - .25 * (i % 3), .56))):
+            bone = "Head" if r < 2 else mix("Head", "Chest", .35) if r == 2 else mix("Head", "Chest", .8)
+            half = .085 if r < 4 else .02
+            g.append([((x * k + y * half, -.24 + y * k + .1 * max(0, r - 1) - x * half, z), bone), ((x * k - y * half, -.24 + y * k + .1 * max(0, r - 1) + x * half, z), bone)])
+        m.sheet(g, HAIR if i % 2 else "2b2628", HAIR, .03, center=(0, -.24))
+    # mortalha rasgada, atravessada no peito
+    for r0, tone in ((0, CLOTH), (1, CLOTH_D)):
+        g = []
+        for r in range(4):
+            line = []
+            for c in range(5):
+                x = -.52 + c * .26
+                z = 2.95 - r * .2 - (c - 2) * .17 - r0 * .16
+                y = .07 - math.sqrt(max(.02, 1 - (x / .68) ** 2)) * (.53 + .02 * r0)
+                line.append(((x, y, z - (.09 if r == 3 and c % 2 else 0)), "Chest"))
+            g.append(line)
+        m.sheet(g[:2 + r0], tone, CLOTH_D, .03, center=(0, .1))
+    # bubões
+    for c, r, b in (((.34, -.42, 1.62), .15, "Spine"), ((.2, -.52, 1.42), .1, "Hips"), ((-.42, -.3, 1.5), .13, "Hips"), ((-.3, -.36, 2.0), .09, "Spine"), ((.5, .12, 2.9), .15, "Chest"), ((.42, .3, 2.7), .12, "Chest"),
+                    ((-.46, .28, 2.98), .17, "Chest"), ((-.28, .42, 2.6), .11, "Chest"), ((.22, -.14, 3.25), .1, "Chest"), ((-.27, -.2, 4.38), .1, "Head"), ((-.18, -.12, 4.5), .08, "Head"),
+                    ((.9, -.85, .62), .2, "Root"), ((-1.05, -.4, .66), .17, "Root"), ((-.5, -1.25, .42), .15, "Root"), ((.6, 1.1, .6), .2, "Root"), ((-.8, .95, .62), .16, "Root")):
+        ball(m, c, r, b, PUS)
+        ball(m, (c[0], c[1] - r * .25, c[2] + r * .45), r * .62, b, PUS_D if r < .11 else "c9b866", n=5)
+    # braços: os de cima, enormes, e os de baixo
+    for at, k, names in ((j, 1.0, {}), (low, .8, {L + b: L + b + "2" for L in ("Left", "Right") for b in ("UpperArm", "LowerArm", "Hand", "MiddleProximal")} | {"LeftShoulder": "Chest", "RightShoulder": "Chest"})):
+        part = Mesh()
+        for s in (1, -1):
+            L = side(s)
+            SH, UP, LO, HA = L + "Shoulder", L + "UpperArm", L + "LowerArm", L + "Hand"
+            sx, sy, sz = at["shoulder"]
+            ex, ey, wx, wy = at["elbow"][0], at["elbow"][1], at["wrist"][0], at["wrist"][1]
+            part.tube([((s * (sx - .4), sy, sz - .06), .3 * k, .28 * k, SH, SKIN), ((s * (sx - .05), sy, sz), .29 * k, .27 * k, mix(SH, UP, .5), SKIN_L), ((s * (sx + .3), sy + .02, sz), .2 * k, .2 * k, UP, SKIN_L),
+                       ((s * (ex - .45), ey - .01, sz), .14 * k, .14 * k, UP, SKIN), ((s * (ex - .1), ey, sz), .15 * k, .15 * k, mix(UP, LO, .3), SKIN_D), ((s * (ex + .1), ey, sz), .165 * k, .16 * k, mix(UP, LO, .7), SKIN),
+                       ((s * (ex + .45), ey - .03, sz), .185 * k, .175 * k, LO, SKIN), ((s * (wx - .5), wy + .02, sz), .15 * k, .14 * k, LO, BLOOD), ((s * wx, wy, sz), .115 * k, .1 * k, mix(LO, HA, .5), BLOOD)], axis="x", n=8)
+            # cotovelo em osso e farrapos de pele
+            part.spike((s * ex, ey + .1 * k, sz), (s * (ex - .1), ey + .42 * k, sz + .03), .1 * k, mix(UP, LO, .5), TOOTH, n=4)
+            for i in range(3):
+                x = ex + .35 + i * .3
+                part.spike((s * x, ey - .02, sz - .1 * k), (s * (x - .05), ey - .02, sz - (.38 - .07 * i) * k), .08 * k, LO, BLOOD if i % 2 else SKIN_D, n=4, flat=.35)
+            ball(part, (s * (sx + .45), sy - .1 * k, sz + .1 * k), .11 * k, UP, PUS)
+            base.hand(part, s, (wx - .04, wy, sz), 4.3 * k, BLOOD, claw=TOOTH, claw_len=.3 * k, spread=.1 * k)
+        merge(m, part, names)
+    # pés escondidos no monte: o esqueleto humanoide os pede
+    for s in (1, -1):
+        L = side(s)
+        m.box((s * .35, -.05, .08), (.1, .4, .1), L + "Foot", FLESH_D)
+    extra = [("Jaw", "Head", (0, -.18, 3.86), (0, -.6, 3.7))]
+    for s in (1, -1):
+        L = side(s)
+        q = {k: (v[0] * s, v[1], v[2]) for k, v in low.items()}
+        extra += [(L + "UpperArm2", "Chest", q["shoulder"], q["elbow"]), (L + "LowerArm2", L + "UpperArm2", q["elbow"], q["wrist"]),
+                  (L + "Hand2", L + "LowerArm2", q["wrist"], q["knuckle"]), (L + "MiddleProximal2", L + "Hand2", q["knuckle"], q["tip"])]
+    arm = make_armature("Matriarca", humanoid(j, extra))
+    ob = m.build("MatriarcaMalha", arm)
+    # Parada: a postura e a respiração vêm do código (matriarca_model.gd).
+    animate(arm, ob, "idle-loop", 30, lambda t: {})
+    return arm, ob
+
+
 def main():
     reset()
     import bpy
     # A ordem fixa a paleta: personagem novo entra no fim.
-    made = {"ghoul_cavaleiro": cavaleiro(), "espada": (espada(),)}
+    made = {"ghoul_cavaleiro": cavaleiro(), "espada": (espada(),), "matriarca": matriarca()}
     save_atlas(os.path.join(OUT, "cores_chefes.png"))
     for name, obs in made.items():
         export(obs, os.path.join(OUT, name + ".glb"))
