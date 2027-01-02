@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/knight_ghoul.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_cavaleiro_luta.tscn" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.45
+height = 1.95
+
+[node name="GhoulCavaleiro" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.35
+script = ExtResource("1")
+max_health = 200.0
+run_speed = 4.4
+circle_speed = 1.7
+circle_distance = 4.2
+turn_rate = 7.0
+attack_pause = Vector2(1.0, 2.2)
+max_attackers = 1
+stun_limit = 110.0
+max_posture = 170.0
+rise_health = 90.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
+shape = SubResource("corpo")
+
+[node name="Model" parent="." instance=ExtResource("2")]
