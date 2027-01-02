@@ -133,7 +133,10 @@ const OWN_CLIPS := {
 }
 
 ## "hop" é o que o chefe comum faz depois da estaca; ela só recua a cabeça.
-static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.parried, "slam_l": _other_hand(OWN_CLIPS.slam_r)})
+static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.parried, "slam_l": _other_hand(OWN_CLIPS.slam_r),
+	# Na luz da cruz: inclina-se para longe da ponte, com as mãos de cima no rosto e as de baixo presas.
+	"cower": GhoulMoves.cowering({"torso": Vector3(6, 16, 0), "neck": Vector3(2, 0, 0), "head": Vector3(-10, -24, 10), "jaw": Vector3(40, 0, 0),
+		"arm_r": Vector3(92, 26, 0), "elbow_r": Vector3(100, 0, 0), "arm_l": Vector3(80, -30, 0), "elbow_l": Vector3(110, 0, 0), "reach": Vector3.ZERO})})
 
 
 ## O mesmo golpe com a outra mão: troca também qual delas segue o alvo.

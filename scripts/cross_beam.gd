@@ -3,9 +3,9 @@ extends Node3D
 ## A luz da cruz: um cone contínuo à frente de Matteo, que para nas paredes. Player o move e o encerra;
 ## aqui fica só o que se vê e ouve.
 
-const RAYS := 12
+const RAYS := 18
 ## Raios mais fortes, entre os do cone.
-const BRIGHT := 5
+const BRIGHT := 7
 
 var reach := 0.0
 var arc := 0.0
@@ -20,20 +20,21 @@ var _voice := AudioStreamPlayer3D.new()
 
 func _ready() -> void:
 	_floor.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_floor.vertex_color_use_as_albedo = true
 	_floor.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var shape := MeshInstance3D.new()
 	shape.mesh = _mesh
 	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shape)
 	_light.light_color = Fx.SPARK
-	_light.omni_range = 9.0
+	_light.omni_range = reach * 1.5
 	_light.position = Vector3(0, 1.6, -2.0)
 	add_child(_light)
 	var grain := BoxMesh.new()
 	grain.size = Vector3.ONE * 0.1
 	grain.material = Fx.flat(Fx.HOLY)
 	_sparks.mesh = grain
-	_sparks.amount = 40
+	_sparks.amount = 80
 	_sparks.lifetime = 0.55
 	_sparks.local_coords = true
 	_sparks.position = Vector3(0, 1.45, -0.7)
@@ -63,7 +64,7 @@ func follow(at: Vector3, yaw: float, delta: float) -> void:
 	reset_physics_interpolation()
 	# Cresce depressa ao acender e treme como chama.
 	var grown := reach * smoothstep(0.0, 0.18, _age)
-	_floor.albedo_color.a = 0.42 + 0.08 * sin(_age * 23.0)
+	_floor.albedo_color.a = 0.9 + 0.1 * sin(_age * 23.0)
 	_light.light_energy = 5.0 + sin(_age * 31.0)
 	var edge: Array[Vector3] = []
 	var space := get_world_3d().direct_space_state
@@ -77,6 +78,8 @@ func follow(at: Vector3, yaw: float, delta: float) -> void:
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _floor)
 	for i in RAYS:
 		for point: Vector3 in [Vector3.ZERO, edge[i], edge[i + 1]]:
+			# Some com a distância, para não cobrir o chão nem quem está nele.
+			_mesh.surface_set_color(Color(1, 1, 1, lerpf(0.42, 0.08, point.length() / reach)))
 			_mesh.surface_add_vertex(point + Vector3.UP * 0.08)
 	_mesh.surface_end()
 	# Raios que saem da cruz e varrem o cone.

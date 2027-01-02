@@ -195,6 +195,13 @@ func _scorch(damage: float) -> void:
 	_check_rage()
 
 
+func _process_cower(delta: float) -> void:
+	if _rage_due:
+		_start_rage()
+		return
+	super(delta)
+
+
 func _check_rage() -> void:
 	if not enraged and health > 0.0 and health <= max_health * rage_at:
 		_rage_due = true

@@ -36,4 +36,7 @@ const OWN_CLIPS := {
 	],
 }
 
-static var CLIPS := GhoulMoves.CLIPS.merged(OWN_CLIPS, true)
+## Encolhido rente ao chão, mesmo com as garras no rosto.
+static var CLIPS := GhoulMoves.CLIPS.merged(OWN_CLIPS, true).merged({"cower": GhoulMoves.cowering({
+	"torso": Vector3(-44, 18, 0), "head": Vector3(-4, -24, 8), "arm_r": Vector3(96, 26, 0), "elbow_r": Vector3(112, 0, 0),
+	"arm_l": Vector3(84, -30, 0), "elbow_l": Vector3(120, 0, 0)})})

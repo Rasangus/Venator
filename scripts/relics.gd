@@ -17,12 +17,13 @@ const WATER := {
 	"damage": 80.0, "posture": 0.0, "push": 2.0, "stop": 0.08, "heavy": false,
 	"shake": 0.35, "splash": true,
 }
-## Luz contínua em cone à frente, por `time`. Quem fica nela por `ash` vira cinzas, sem precisar da estaca;
+## Luz contínua em cone à frente, por `time`. Quem ela toca recua protegendo o rosto e não ataca; para quem já
+## recua ela chega `grip` mais longe, senão ele entraria e sairia da borda. Quem fica nela por `ash` vira cinzas, sem precisar da estaca;
 ## quem sai antes só leva `damage` por segundo, e os chefes, `boss_damage`. Não se gasta: recarrega sozinha em
 ## `recharge`, contados de quando a luz se apaga, mesmo interrompida.
 const CROSS := {
-	"moment": 0.42, "time": 3.0, "rest": 0.25, "ash": 1.0, "reach": 6.0, "arc": 60.0, "turn": 5.0,
-	"damage": 40.0, "boss_damage": 100.0, "recharge": 60.0,
+	"moment": 0.42, "time": 3.0, "rest": 0.25, "ash": 1.0, "reach": 9.0, "grip": 1.5, "arc": 90.0, "turn": 5.0,
+	"damage": 40.0, "boss_damage": 100.0, "recharge": 120.0,
 }
 ## Quantos fogos gregos o primeiro achado dá. Cada outro achado aumenta um.
 const FIRST_FIRES := 2

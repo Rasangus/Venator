@@ -105,3 +105,19 @@ const CLIPS := {
 		[0.5, "io", {"head": Vector3(-10, 0, 20), "arm_l": Vector3(10, 0, -70), "arm_r": Vector3(10, 0, 70)}],
 	],
 }
+
+## Na luz da cruz: braços cruzados diante do rosto, que se vira, e tremor. As pernas seguem o passo de costas.
+static var COWER := cowering({"torso": Vector3(-8, 20, 0), "head": Vector3(-14, -26, 8), "arm_r": Vector3(98, 30, 0), "elbow_r": Vector3(92, 0, 0),
+	"arm_l": Vector3(86, -34, 0), "elbow_l": Vector3(104, 0, 0)})
+
+
+## Um clipe que chega depressa à pose e treme nela pelo tempo da luz.
+static func cowering(pose: Dictionary) -> Array:
+	var clip := [[0.18, "out", pose]]
+	for i in 24:
+		var shaken := {}
+		for joint: String in pose:
+			var by := 3.0 if i % 2 else -3.0
+			shaken[joint] = pose[joint] + (Vector3(by, 0, 0) if joint.begins_with("arm") or joint == "head" else Vector3.ZERO)
+		clip.append([0.18 + 0.14 * (i + 1), "io", shaken])
+	return clip
