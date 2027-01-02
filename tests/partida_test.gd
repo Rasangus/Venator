@@ -2,7 +2,7 @@ extends SceneTree
 ## Robô que joga uma fase inteira: acha o caminho, luta com todos os grupos, usa portões e itens na ordem, vence o chefe e sai.
 ## Mede a duração e acusa onde ele fica preso. Não morre: a vida volta a cada golpe, e o dano levado é somado.
 ## godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=ponte|cidade|hospital|mansao
-## --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
+## --semente=N: outro acaso. --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
 
 const PHASES := {
 	"ponte": [Progress.BRIDGE, ["Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
@@ -28,6 +28,7 @@ var kills := 0
 var samples := 0
 var skip_optional := false
 var points := 0
+var luck := 7
 var boss_only := false
 var _spent := 0
 var _bosses: Array[Encounter] = []
@@ -44,9 +45,11 @@ func _run() -> void:
 			phase = arg.trim_prefix("--fase=")
 		elif arg.begins_with("--pontos="):
 			points = int(arg.trim_prefix("--pontos="))
+		elif arg.begins_with("--semente="):
+			luck = int(arg.trim_prefix("--semente="))
 		skip_optional = skip_optional or arg == "--direto"
 		boss_only = boss_only or arg == "--chefe"
-	seed(7)
+	seed(luck)
 	ItemScene.enabled = false
 	Progress.save_path = "user://teste_partida_%s.save" % phase
 	Progress.clear()
@@ -239,7 +242,8 @@ func _go(to: Vector3, reach := 0.6) -> bool:
 				next = path[maxi(k - 1, 1)]
 				break
 		for i in 6:
-			_steer(player.flat_to(Vector3(next.x, 0, next.y)).normalized())
+			# Um ghoul de tocaia pode estar bem no caminho: contorna.
+			_steer(player.flat_to(Vector3(next.x, 0, next.y)).normalized().rotated(Vector3.UP, 1.3 if stuck > 15 else 0.0))
 			await _tick("andar")
 		stuck = 0.0 if path.size() < best else stuck + 1.0
 		best = minf(best, path.size())
