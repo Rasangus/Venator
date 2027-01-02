@@ -376,7 +376,7 @@ func _check_stage(file: String) -> void:
 				tries += 1
 				blinks += int((made[0] as ShadowGhoul)._blink(ShadowGhoul.NEAR if i % 48 else ShadowGhoul.FAR))
 		for one in made:
-			if absf(one.global_position.y - player.global_position.y) > 0.6 or not one.is_on_floor():
+			if absf(one.global_position.y - player.global_position.y) > 0.6 or not _over_floor(one):
 				lost.append("%s em %s %s (Matteo em %s)" % [one.name, group.name, one.global_position, player.global_position])
 			one.free()
 	_check(lost.is_empty(), "%s: ninguém cai do mapa %s" % [file, ", ".join(lost)])
@@ -516,3 +516,10 @@ func _check(ok: bool, label: String) -> void:
 	print(("ok     " if ok else "FALHA  ") + label)
 	if not ok:
 		failures += 1
+
+
+## No meio de um salto ele não toca o chão, mas continua sobre o mapa.
+func _over_floor(one: Ghoul) -> bool:
+	var at := one.global_position
+	return one.is_on_floor() or not one.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at + Vector3.DOWN, 1)).is_empty()
