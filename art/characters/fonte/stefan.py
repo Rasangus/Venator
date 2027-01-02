@@ -1,4 +1,5 @@
 """Gera Stefan, tenente da guarda, antes de virar lobisomem: stefan.glb, com paleta própria (cores_stefan.png).
+Faz também lobisomem_farda.glb: o lobisomem com os restos da farda dele.
 Uso: pip install bpy && python stefan.py
 Medidas tiradas da imagem de referência de Ramon; mãos, botas, abas e ciclos vêm de personagens.py."""
 import math
@@ -10,7 +11,7 @@ sys.path.insert(0, HERE)
 from anims import gait, idle  # noqa: E402
 from lowpoly import (Mesh, animate, export, humanoid, make_armature, mix, reset,  # noqa: E402
                      save_atlas, side)
-from personagens import boot, coat, hand, skirt_bones, skirt_weight, spring_skirt  # noqa: E402
+from personagens import boot, coat, hand, lobisomem, skirt_bones, skirt_weight, spring_skirt  # noqa: E402
 
 OUT = os.path.dirname(HERE)
 SIZE = 1.04  # mais alto e largo que Matteo
@@ -136,14 +137,49 @@ def stefan():
     return arm, ob
 
 
+def uniform(m):
+    """Restos da farda de Stefan no lobisomem: a capa rasgada nos ombros, o cinto e a calça."""
+    COAT, COAT_L, TRIM, LINING = "2d1e1a", "37251f", "1b1a1c", "120e10"
+    # capa curta, rasgada em pontas, por cima da juba das costas
+    grid = []
+    for z, a, b in ((2.2, .2, .2), (2.1, .33, .3), (1.93, .41, .36), (1.74, .45, .4)):
+        line = []
+        for k in range(15):
+            t = 62 + (360 - 124) * k / 14
+            x, y = math.sin(math.radians(t)), -math.cos(math.radians(t))
+            torn = (0, .13, -.06, .09, -.1, .16, .02)[k % 7] if z < 1.8 else 0
+            line.append(((a * x, .03 + b * y, z + torn), "Chest"))
+        grid.append(line)
+    m.sheet(grid, lambda r, c: TRIM if r == 0 else COAT_L if r == 1 else COAT, LINING, .02)
+    # cinto com a fivela e barra do casaco em tiras
+    m.tube([((0, .032, 1.39), .222, .185, "Hips", "3a261b"), ((0, .031, 1.46), .215, .178, "Hips", "3a261b")], n=8)
+    m.box((0, -.155, 1.425), (.11, .03, .1), "Hips", "9aa0a4")
+    m.box((0, -.167, 1.425), (.06, .02, .052), "Hips", "3a261b")
+    for s in (1, -1):
+        L = side(s)
+        m.tube([((s * .24, .032, 2.03), .175, .172, mix(L + "Shoulder", L + "UpperArm", .6), COAT_L), ((s * .4, .036, 2.03), .165, .16, L + "UpperArm", TRIM),
+                ((s * .425, .036, 2.03), .168, .162, L + "UpperArm", TRIM)], axis="x", n=8)
+        m.box((s * .2, .02, 2.205), (.17, .08, .025), L + "Shoulder", TRIM, rot=(0, s * 14, 0))
+        m.box((s * .15, .02, 2.23), (.045, .045, .025), L + "Shoulder", "a87c3a", rot=(0, s * 14, 0))
+        # calça rasgada acima do joelho
+        m.tube([((s * .1, .03, 1.41), .125, .165, "Hips", "181e38"), ((s * .15, .02, 1.2), .165, .205, L + "UpperLeg", "222a4a"),
+                ((s * .175, -.03, .98), .138, .168, L + "UpperLeg", "181e38"), ((s * .18, -.045, .93), .14, .17, L + "UpperLeg", "181e38")], n=8)
+        for k in range(4):
+            t = math.radians(20 + 90 * k)
+            x, y = s * .18 + .11 * math.sin(t), -.045 - .135 * math.cos(t)
+            m.spike((x, y, .95), (x + .02 * math.sin(t), y - .02 * math.cos(t), .82), .06, L + "UpperLeg", "181e38", n=4, flat=.4)
+
+
 def main():
     reset()
     import bpy
-    obs = stefan()
+    made = {"stefan": stefan(), "lobisomem_farda": lobisomem(uniform)}
     save_atlas(os.path.join(OUT, "cores_stefan.png"))
-    export(obs, os.path.join(OUT, "stefan.glb"))
-    obs[1].data.calc_loop_triangles()
-    print(f"stefan {len(obs[1].data.loop_triangles)} triângulos")
+    for name, obs in made.items():
+        export(obs, os.path.join(OUT, name + ".glb"))
+        obs[1].data.calc_loop_triangles()
+        print(f"{name} {len(obs[1].data.loop_triangles)} triângulos")
+    made["lobisomem_farda"][0].location.x = 2.4
     bpy.data.images["cores"].pack()
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "stefan.blend"), compress=True)

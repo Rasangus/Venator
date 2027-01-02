@@ -391,7 +391,7 @@ func _take_shots() -> void:
 		if only in ["", shot[0]]:
 			await _shot(shot[0], Vector3(shot[1], 0.1, shot[2]), 20)
 	for shot: Array in [["saudacao", "", 20], ["combo", "combo", 52], ["estocada", "thrust", 40], ["capa", "cape_spin", 46], ["sangue", "cast", 66], ["nevoa", "mist", 10],
-			["transformacao", "transform", 110], ["garras", "claw_dash", 36], ["mergulho", "dive", 52], ["morte", "death", 160], ["quebrado", "broken", 40]]:
+			["transformacao", "transform", 110], ["garras", "claw_dash", 36], ["mergulho", "dive", 52], ["invocacao", "summon", 62], ["cavaleiros", "summon", 128], ["espadas", "summon", 260], ["morte", "death", 160], ["quebrado", "broken", 40]]:
 		if only in ["", "chefe", shot[0]]:
 			await _shot_boss(shot[0], shot[1], shot[2])
 	if only in ["", "terraco"]:
@@ -430,6 +430,10 @@ func _shot_boss(name: String, attack: String, frames: int) -> void:
 		vampire._break()
 	elif attack == "transform":
 		vampire._start_rage()
+	elif attack == "summon":
+		vampire.enraged = true
+		vampire.model.sword.hide()
+		vampire._wait = 0.0
 	elif attack == "death":
 		vampire.health = 1.0
 		vampire.take_hit(player, player.weapon.attacks.light1)

@@ -109,15 +109,6 @@ const OWN_CLIPS := {
 		[2.4, "lin", {"pos": Vector3(0, 1.1, 0), "cape": Vector3(40, 0, 78)}],
 		[2.9, "io", {"pos": Vector3.ZERO, "torso": Vector3(-14, 0, 0), "head": Vector3(8, 0, 0), "arm_l": Vector3(20, 0, -30), "arm_r": Vector3(20, 0, 30), "cape": Vector3(6, 0, 0)}],
 	],
-	# Recolhe os braços e ergue as mãos abertas: os mortos obedecem.
-	"summon": [
-		[0.45, "io", {"torso": Vector3(-34, 0, 0), "head": Vector3(-6, 0, 0), "arm_l": Vector3(50, 10, -16), "arm_r": Vector3(50, -10, 16), "elbow_l": Vector3(60, 0, 0), "elbow_r": Vector3(60, 0, 0), "cape": Vector3(0, 0, 10),
-			"leg_l": Vector3(26, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(-6, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
-		[0.7, "lin", {"torso": Vector3(-38, 0, 0)}],
-		[0.88, "out", {"torso": Vector3(16, 0, 0), "head": Vector3(18, 0, 0), "arm_l": Vector3(140, 0, -42), "arm_r": Vector3(140, 0, 42), "elbow_l": Vector3(26, 0, 0), "elbow_r": Vector3(26, 0, 0), "cape": Vector3(20, 0, 46),
-			"leg_l": Vector3(8, 0, -6), "knee_l": Vector3(-8, 0, 0), "leg_r": Vector3(-8, 0, 6), "knee_r": Vector3(-8, 0, 0)}],
-		[1.45, "lin", {"torso": Vector3(18, 0, 0), "arm_l": Vector3(146, 0, -46), "arm_r": Vector3(146, 0, 46)}],
-	],
 	"flinch": [
 		[0.07, "out", {"torso": Vector3(18, 24, 0), "arm_l": Vector3(10, 0, -40), "arm_r": Vector3(-6, 0, 36), "cape": Vector3(-8, 0, 0)}],
 		[0.38, "io", {"torso": Vector3(-2, 0, 0), "cape": Vector3(4, 0, 0)}],
@@ -140,6 +131,15 @@ const OWN_CLIPS := {
 			"leg_l": Vector3(4, 0, 0), "knee_l": Vector3(-96, 0, 0), "leg_r": Vector3(4, 0, 0), "knee_r": Vector3(-96, 0, 0)}],
 		[1.6, "io", {"torso": Vector3(28, 0, 0), "head": Vector3(44, 0, 0), "arm_l": Vector3(20, 0, -96), "arm_r": Vector3(20, 0, 96), "elbow_l": Vector3(20, 0, 0), "elbow_r": Vector3(20, 0, 0), "cape": Vector3(24, 0, 50)}],
 		[2.4, "lin", {"torso": Vector3(32, 0, 0), "head": Vector3(50, 0, 0)}],
+	],
+	# Recolhe os braços e ergue as mãos abertas: os mortos obedecem.
+	"summon": [
+		[0.45, "io", {"torso": Vector3(-34, 0, 0), "head": Vector3(-6, 0, 0), "arm_l": Vector3(50, 10, -16), "arm_r": Vector3(50, -10, 16), "elbow_l": Vector3(60, 0, 0), "elbow_r": Vector3(60, 0, 0), "cape": Vector3(0, 0, 10),
+			"leg_l": Vector3(26, 0, 0), "knee_l": Vector3(-40, 0, 0), "leg_r": Vector3(-6, 0, 0), "knee_r": Vector3(-34, 0, 0)}],
+		[0.7, "lin", {"torso": Vector3(-38, 0, 0)}],
+		[0.88, "out", {"torso": Vector3(16, 0, 0), "head": Vector3(18, 0, 0), "arm_l": Vector3(140, 0, -42), "arm_r": Vector3(140, 0, 42), "elbow_l": Vector3(26, 0, 0), "elbow_r": Vector3(26, 0, 0), "cape": Vector3(20, 0, 46),
+			"leg_l": Vector3(8, 0, -6), "knee_l": Vector3(-8, 0, 0), "leg_r": Vector3(-8, 0, 6), "knee_r": Vector3(-8, 0, 0)}],
+		[1.45, "lin", {"torso": Vector3(18, 0, 0), "arm_l": Vector3(146, 0, -46), "arm_r": Vector3(146, 0, 46)}],
 	],
 }
 
