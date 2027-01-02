@@ -156,9 +156,7 @@ def props():
     for x, z, y, a in ((-2.9, -.2, 4.5, 20), (-3.9, -.3, 4.75, 70), (.3, -2.7, 4.8, 110)):
         drop = y - 3
         s.mesh("Corda", (.05, drop, .05), "mata_palha", (x, y - drop / 2, z))
-        s.mesh("Corpo", (.5, 1.2, .36), "moldura", (x, 2.2, z), (0, a, 2))
-        s.mesh("Cabeca", (.3, .36, .3), "moldura", (x + .03, 2.95, z), (0, a, 14))
-        s.mesh("Pernas", (.34, .7, .26), "couro", (x, 1.3, z), (0, a, -2))
+        s.model("Corpo", "enforcado_b" if x < -3 else "enforcado_a", (x, 2.75, z), (0, a, 2))
     s.solid((1.7, 4.5, 1.7), (0, 2.2, 0))
     s.save("props/arvore_enforcados")
 

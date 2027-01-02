@@ -2,10 +2,10 @@ extends SceneTree
 ## Robô que joga uma fase inteira: acha o caminho, luta com todos os grupos, usa portões e itens na ordem, vence o chefe e sai.
 ## Mede a duração e acusa onde ele fica preso. Não morre: a vida volta a cada golpe, e o dano levado é somado.
 ## godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=ponte|cidade|hospital|floresta|mansao
-## --semente=N: outro acaso. --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
+## --semente=N: outro acaso. --pontos=N: melhorias com que ele chega à fase, divididas entre as habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
 
 const PHASES := {
-	"ponte": [Progress.BRIDGE, ["Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
+	"ponte": [Progress.BRIDGE, ["Sobretudo", "Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
 	"cidade": [Progress.CITY, ["Machado", "Passagens/AtalhoCemiterio", "Passagens/Tabuas", "Bacamarte", "Passagens/AtalhoMercado", "Chave",
 		"Passagens/AtalhoArmazem", "Passagens/PortaoHospital", "*", "EntradaHospital"], Vector3.ZERO],
 	"hospital": [Progress.HOSPITAL, ["ChaveDiretor", "Passagens/AtalhoDiretor", "Revolver", "Besta", "Chave", "Passagens/AtalhoLavanderia",
@@ -17,7 +17,7 @@ const PHASES := {
 }
 const CELL := 0.5
 ## Ponto dado e habilidade, em rodízio.
-const SKILLS := ["forca", "vida", "agilidade", "vigor"]
+const SKILLS := ["forca", "vida", "agilidade", "vigor", "mente"]
 
 var failures := 0
 var stage: Stage
@@ -33,6 +33,7 @@ var points := 0
 var luck := 7
 var boss_only := false
 var _spent := 0
+var _paid := 0
 var _bosses: Array[Encounter] = []
 
 
@@ -61,7 +62,7 @@ func _run() -> void:
 	player = stage.player
 	player.read_mouse = false
 	for i in points:
-		player.skills[SKILLS[i % 4]] += 1
+		player.skills[SKILLS[i % SKILLS.size()]] += 1
 	player.apply_skills()
 	for encounter in stage.encounters:
 		if encounter.boss:
@@ -83,7 +84,8 @@ func _run() -> void:
 			await _use(goal)
 	if phase == "ponte" and not boss_only and not skip_optional:
 		await _clear_rest()
-	for boss in _bosses:
+	# Na cidade, o caminho até a porta já passa pelo chefe, e a porta troca a fase.
+	for boss in _bosses if phase != "cidade" or boss_only else []:
 		var den: Vector3 = boss.get_child(0).global_position
 		if phase == "ponte":
 			den.x = 0.0 # a Matriarca fica do lado de fora da ponte
@@ -299,12 +301,13 @@ func _fight(encounter: Encounter) -> void:
 	_steer(Vector3.ZERO)
 	for action: String in ["attack", "stake"]:
 		Input.action_release(action)
-	# Cinco amostras, um ponto.
-	while player.samples >= Player.SKILL_COST:
-		player.samples -= Player.SKILL_COST
-		player.skills[SKILLS[(points + _spent) % 4]] += 1
+	while true:
+		var skill: String = SKILLS[(points + _spent) % SKILLS.size()]
+		var cost := player.skill_cost(skill)
+		if not player.raise_skill(skill):
+			break
+		_paid += cost
 		_spent += 1
-		player.apply_skills()
 
 
 ## Onde bater ou cravar a estaca.
@@ -315,7 +318,7 @@ func _part(ghoul: Ghoul) -> Vector3:
 func _heal() -> void:
 	if not is_instance_valid(player) or player.state == Player.State.DEAD:
 		return
-	samples = player.samples + _spent * Player.SKILL_COST
+	samples = player.samples + _paid
 	if player.health < player.max_health:
 		hits += 1
 		damage += 1.0 - player.health / player.max_health

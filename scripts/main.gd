@@ -36,10 +36,15 @@ func _ready() -> void:
 	hud.camera = camera_rig.camera
 	if world is Arena or world is Stage:
 		world.hud = hud
+	Progress.restore_points(hud.player)
 	var pause := PauseMenu.new()
 	pause.name = "Pause"
 	pause.main = self
 	add_child(pause)
+	var dev := DevMenu.new()
+	dev.name = "Dev"
+	dev.main = self
+	add_child(dev)
 	var map := MapPanel.new()
 	map.name = "Map"
 	map.main = self
@@ -55,15 +60,6 @@ func _update_resolution() -> void:
 	camera_rig.set_view_height(low_res.y)
 	hud.scale = Vector2.ONE * pixel_scale
 	hud.size = (window_size / pixel_scale).floor()
-
-
-## Atalhos de teste: F2 abre a ponte; F3, a cidade; F4, o hospital; F5, a mansão; F6, a floresta.
-func _unhandled_key_input(event: InputEvent) -> void:
-	for phase: Array in [["phase_bridge", Progress.BRIDGE], ["phase_city", Progress.CITY],
-			["phase_hospital", Progress.HOSPITAL], ["phase_mansion", Progress.MANSION], ["phase_forest", Progress.FOREST]]:
-		if event.is_action_pressed(phase[0]):
-			Progress.clear()
-			get_tree().change_scene_to_file(phase[1])
 
 
 func _process(_delta: float) -> void:

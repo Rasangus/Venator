@@ -1,4 +1,4 @@
-"""Gera a trilha do jogo em music/. Uso: python3 tools/gerar_musicas.py [menu exploracao lobisomem vampiro matriarca floresta jonathan]
+"""Gera a trilha do jogo em music/. Uso: python3 tools/gerar_musicas.py [menu exploracao lobisomem vampiro matriarca floresta jonathan cacador]
 
 Precisa de numpy, scipy, mido, ffmpeg, fluidsynth e do soundfont livre MuseScore General
 (no Ubuntu: apt install fluidsynth musescore-general-soundfont-lossless).
@@ -1103,7 +1103,202 @@ def jonathan():
     return s
 
 
-SONGS = {song.__name__: song for song in (menu, exploracao, lobisomem, vampiro, matriarca, floresta, jonathan)}
+def cacador():
+    """O caçador da cidade: caçada a galope em seis por oito. O tema de Matteo foge, e uma cópia dele vem atrás, em cânone."""
+    s = Song("cacador", bpm=186, intro=8, body=112, loudness=-15, room=2.8, bar=3)
+    low = s.part("celos_curto", 1, 0.35, 0.25)
+    bass = s.part("baixos_curto", 3, 0.25, 0.2)
+    mid = s.part("violas_curto", 0, 0.1, 0.3)
+    runs = s.part("violinos_curto", 2, -0.4, 0.35)
+    violins = s.part("violinos", 4, -0.45, 0.4)
+    chaser = s.part("violas", 1, 0.45, 0.4)
+    fiddle = s.part("violino_solo", -1, -0.3, 0.5)
+    cello = s.part("celo_solo", 0, 0.35, 0.5)
+    bassoon = s.part("fagote", -3, 0.15, 0.45)
+    horns = s.part("trompas", -1, -0.3, 0.5)
+    bones = s.part("trombones", -4, 0.3, 0.45)
+    choir = s.part("coro", -1, 0, 0.6)
+    pizz = s.part("celos_pizz", 3, 0.25, 0.45)
+    cluster = s.part("violinos_trem", -4, -0.2, 0.6)
+    bell = s.part("sinos_tubulares", -6, 0.3, 0.7)
+    taiko = s.part("taiko", 1, 0, 0.35)
+    timpani = s.part("timpanos", 0, -0.1, 0.4)
+    kit = s.part("percussao", -4, 0, 0.45)
+
+    chords = {"Dm": ("D2", "A3 D4 F4"), "A7": ("A1", "A3 C#4 G4"), "Bb": ("Bb1", "Bb3 D4 F4"), "Gm": ("G1", "Bb3 D4 G4")}
+    # O tema de Matteo no passo da caçada, e a harmonia dele.
+    hunted = ("D4:3 | A4:3 | G#4:1.5 A4:1.5 | F4:3 | E4:2 F4:1 | D4:3 | C#4:6 |"
+              "D4:3 | Bb4:3 | A4:1.5 G4:1.5 | E4:3 | F4:2 E4:1 | C#4:3 | D4:6")
+    path = "Dm Dm Dm Dm Bb Bb A7 A7 Gm Gm A7 A7 A7 A7 Dm Dm".split()
+    # Ré menor e lá com sétima se alternam, então a cópia pode entrar dois compassos depois e ainda combinar.
+    chase = ("D5:1 A4:0.5 D5:1 F5:0.5 | E5:1 C#5:0.5 A4:1.5 | F5:1 D5:0.5 A5:1 F5:0.5 | G5:1 E5:0.5 C#5:1.5 |"
+             "A5:1 G#5:0.5 A5:1 F5:0.5 | E5:1 G5:0.5 Bb5:1 A5:0.5 | F5:1 E5:0.5 D5:1 F5:0.5 | E5:1 C#5:0.5 A4:1.5")
+    call = "D4:0.5 D4:0.5 D4:0.5 A4:1.5 | A4:1 F4:0.5 D4:1.5"
+
+    def gallop(beat, chord, force=90, upper=True):
+        """Um compasso de galope: grave nos dois apoios, resposta nas colcheias."""
+        root, names = chords[chord]
+        value = pitch(root)
+        for k in (0, 1.5):
+            bass.play(beat + k, [value if value >= 28 else value + 12], 0.6, force + (14 if k == 0 else 4))
+        for k, loud in ((0, 12), (1, -8), (1.5, 6), (2.5, -6)):
+            low.play(beat + k, [value + 12], 0.35, force + loud)
+        if upper:
+            for k in (0.5, 1, 2, 2.5):
+                mid.play(beat + k, names, 0.3, force - 22)
+
+    def drums(beat, level, odd):
+        taiko.play(beat, "C3", 1, 90 + 6 * level)
+        if level >= 1:
+            taiko.play(beat + 1.5, "C3", 1, 74 + 6 * level)
+            taiko.play(beat + 2.5, "G3", 0.5, 62 + 6 * level)
+        if level >= 2:
+            for k, loud in ((0, 74), (1, 52), (1.5, 66), (2, 50), (2.5, 60)):
+                kit.play(beat + k, [38], 0.3, loud)
+        if level >= 3:
+            timpani.play(beat, "D2" if odd else "A2", 1, 100)
+            timpani.play(beat + 1.5, "A2" if odd else "D2", 0.8, 84)
+
+    def shots(beat):
+        """As duas bestas: dois estalos secos."""
+        for k in (0, 0.5):
+            kit.play(beat + k, [40], 0.4, 118)
+            taiko.play(beat + k, "C4", 0.4, 112)
+
+    # Entrada: a trompa de caça chama, longe e depois perto.
+    horns.line(0, call)
+    horns.line(6, call, up=5)
+    horns.line(12, "D4:0.5 D4:0.5 D4:0.5 A4:1.5 | A4+D4:3 | Bb4+E4:3 | A4+C#4:3")
+    horns.swell((0, 44), (5, 62), (6, 78), (11, 92), (12, 104), (18, 96), (23, 124), (24, 104))
+    cluster.play(0, "A4 Bb4", 23)
+    cluster.swell((0, 6), (12, 40), (22.5, 116), (23.5, 0))
+    for bar in range(4, 8):
+        for k in range(6):
+            taiko.play(bar * 3 + k * 0.5, "C3" if k % 3 == 0 else "G3", 0.5, 52 + bar * 6 + (14 if k % 3 == 0 else 0))
+    shots(23)
+
+    # A: a caçada sai. Galope, trompas em quintas.
+    a = 24
+    kit.play(a, [49, 36], 4, 108)
+    for bar in range(16):
+        beat = a + bar * 3
+        gallop(beat, ("Dm", "Dm", "Bb", "A7")[bar // 2 % 4], 88 + bar // 2)
+        drums(beat, 1 if bar < 8 else 2, bar % 2 == 0)
+        if bar % 8 == 7:
+            shots(beat + 2)
+    for at, notes in ((12, "F4+Bb4:0.5 F4+Bb4:0.5 F4+Bb4:0.5 D5+Bb4:1.5 | D5+Bb4:1 Bb4+F4:0.5 F4+D4:1.5 | E4+A4:3 | C#5+A4:3"),
+                      (24, "D4+A4:0.5 D4+A4:0.5 D4+A4:0.5 D5+A4:1.5 | D5+A4:1 A4+F4:0.5 F4+D4:1.5 | A4+F4:3 | D5+A4:3"),
+                      (36, "D5+Bb4:0.5 D5+Bb4:0.5 D5+Bb4:0.5 F5+D5:1.5 | F5+D5:1 D5+Bb4:0.5 Bb4+F4:1.5 | C#5+A4:3 | E5+A4:3")):
+        horns.line(a + at, notes)
+    horns.swell((a + 12, 92), (a + 22, 110), (a + 24, 96), (a + 34, 112), (a + 36, 104), (a + 47, 122), (a + 48, 90))
+
+    # B: o cânone. Violinos fogem, violas vêm dois compassos atrás.
+    b = a + 48
+    for bar in range(16):
+        beat = b + bar * 3
+        gallop(beat, "Dm" if bar % 2 == 0 else "A7", 84, bar >= 8)
+        drums(beat, 1 if bar < 8 else 2, bar % 2 == 0)
+    violins.line(b, chase)
+    violins.line(b + 24, chase)
+    chaser.line(b + 6, chase, up=-12)
+    chaser.line(b + 30, chase[:chase.rindex("F5:1 E5:0.5")].rstrip(" |"), up=-12)
+    violins.swell((0, 90), (b, 96), (b + 20, 116), (b + 24, 100), (b + 44, 120), (b + 48, 100))
+    chaser.swell((0, 90), (b + 6, 102), (b + 26, 120), (b + 30, 106), (b + 47, 124))
+
+    # C: o tema de Matteo inteiro nos metais, com as cordas correndo por cima.
+    c = b + 48
+    kit.play(c, [49, 36], 4, 112)
+    bones.line(c, hunted, up=-12)
+    horns.line(c, hunted)
+    bones.swell((0, 90), (c, 98), (c + 18, 114), (c + 24, 98), (c + 40, 118), (c + 48, 92))
+    horns.swell((c, 102), (c + 18, 116), (c + 24, 102), (c + 40, 124), (c + 47.9, 92))
+    for bar, chord in enumerate(path):
+        beat = c + bar * 3
+        gallop(beat, chord, 92)
+        drums(beat, 3, bar % 2 == 0)
+        notes = pitches(chords[chord][1])
+        ladder = notes + [n + 12 for n in notes]
+        for k in range(6):
+            runs.play(beat + k * 0.5, [ladder[((0, 2, 1, 3, 2, 4), (5, 3, 4, 2, 3, 1))[bar % 2][k]] + 12], 0.34, 88 if k % 3 == 0 else 68)
+        if bar % 4 == 0:
+            bell.play(beat, "D4" if chord == "Dm" else "A3", 5, 92)
+
+    # D: os dois se escondem na neblina. Passos em pizzicato, e cada frase recebe a resposta do outro.
+    d = c + 48
+    for bar in range(16):
+        beat = d + bar * 3
+        chord = ("Dm", "Dm", "Bb", "A7")[bar // 2 % 4]
+        root = pitch(chords[chord][0]) + 12
+        pizz.play(beat, [root], 0.6, 96)
+        pizz.play(beat + 1.5, [root + 7], 0.6, 74)
+        if bar % 2:
+            pizz.play(beat + 2.5, [root + 6], 0.5, 66)
+        taiko.play(beat, "C3", 2, 66 + bar)
+        taiko.play(beat + 0.5, "C3", 2, 44 + bar)
+        if bar % 4 == 3:
+            shots(beat + 2)
+    fiddle.line(d, "D5:1 A4:0.5 D5:1 F5:0.5 | A5:1 G#5:0.5 A5:1.5 | -:6 | F5:1 D5:0.5 Bb5:1 F5:0.5 | D5:3 | -:6 |"
+                   "A5:1 F5:0.5 D5:1 F5:0.5 | A5:1 G#5:0.5 D6:1.5 | -:6 | D6:1 Bb5:0.5 F5:1 D5:0.5 | Bb4:3 | -:6")
+    cello.line(d, "-:6 | D3:1 A2:0.5 D3:1 F3:0.5 | A3:1 G#3:0.5 A3:1.5 | -:6 | E3:1 C#3:0.5 A3:1 G3:0.5 | E3:3 |"
+                  "-:6 | A3:1 F3:0.5 D3:1 F3:0.5 | A3:1 G#3:0.5 D4:1.5 | -:6 | C#4:1 A3:0.5 G3:1 E3:0.5 | A2:3")
+    fiddle.swell((0, 0), (d, 84), (d + 24, 98), (d + 48, 112))
+    cello.swell((0, 0), (d, 88), (d + 24, 102), (d + 48, 118))
+    bassoon.line(d + 24, "D3:3 | D3:3 | F3:3 | F3:3 | Bb2:3 | D3:3 | C#3:3 | E3:3")
+    bassoon.swell((0, 0), (d + 24, 60), (d + 47, 96), (d + 48, 0))
+    cluster.play(d + 24, "D5 Eb5", 23.5)
+    cluster.swell((c, 0), (d + 24, 4), (d + 47, 112), (d + 47.5, 0))
+
+    # E: o cânone aperta. Três vozes, cada uma no encalço da outra.
+    e = d + 48
+    kit.play(e, [49, 36], 4, 112)
+    for bar in range(16):
+        beat = e + bar * 3
+        gallop(beat, "Dm" if bar % 2 == 0 else "A7", 92 + bar // 2, True)
+        drums(beat, 2 if bar < 8 else 3, bar % 2 == 0)
+        choir.play(beat, ("A3 D4 F4" if bar < 8 else "D4 F4 A4") if bar % 2 == 0 else ("A3 C#4 E4" if bar < 8 else "C#4 G4 A4"), 3.05)
+    for at in (0, 24):
+        violins.line(e + at, chase)
+        chaser.line(e + 6 + at, chase if at == 0 else chase[:chase.rindex("F5:1 E5:0.5")].rstrip(" |"), up=-12)
+    horns.line(e + 12, chase, up=-12)
+    horns.line(e + 36, "D4:1 A3:0.5 D4:1 F4:0.5 | E4:1 C#4:0.5 A3:1.5 | F4:1 D4:0.5 A4:1 F4:0.5 | G4:1 E4:0.5 C#4:1.5")
+    violins.swell((e, 102), (e + 24, 110), (e + 47, 124))
+    chaser.swell((e + 6, 108), (e + 47, 126))
+    horns.swell((e + 11, 90), (e + 12, 94), (e + 36, 108), (e + 47, 124))
+    choir.swell((0, 0), (e, 60), (e + 24, 86), (e + 46, 122), (e + 48, 100))
+
+    # F: o confronto. O tema de Matteo em cima, a trompa de caça embaixo, coro e sinos.
+    f = e + 48
+    for turn in (0, 1):
+        at = f + turn * 48
+        kit.play(at, [49, 36], 5, 118)
+        violins.line(at, hunted, up=12 + 12 * turn)
+        chaser.line(at, hunted, up=12 * turn)
+        bones.line(at, hunted, up=-12)
+        for bar, chord in enumerate(path):
+            beat = at + bar * 3
+            root, names = chords[chord]
+            gallop(beat, chord, 98)
+            drums(beat, 3, bar % 2 == 0)
+            choir.play(beat, [p + 12 * turn for p in pitches(names)], 3.05)
+            notes = pitches(names)
+            if bar % 2 == 0:  # chamada de caça nas notas do acorde
+                top = notes[1:]
+                for k in (0, 0.5, 1):
+                    horns.play(beat + k, top, 0.4, 100)
+                horns.play(beat + 1.5, top, 2.9, 100)
+            ladder = notes + [n + 12 for n in notes]
+            for k in range(6):
+                runs.play(beat + k * 0.5, [ladder[((0, 2, 1, 3, 2, 4), (5, 3, 4, 2, 3, 1))[bar % 2][k]] + 12], 0.34, 86 if k % 3 == 0 else 66)
+            if bar % 4 == 0:
+                bell.play(beat, "D4" if chord == "Dm" else "A3", 5, 104)
+                kit.play(beat, [49], 4, 100)
+        shots(at + 46.5)
+    for part, top in ((violins, 122), (chaser, 118), (bones, 112), (horns, 106), (choir, 116)):
+        part.swell((f, top - 14), (f + 40, top), (f + 48, top - 10), (f + 88, top + 4), (f + 95.9, top - 20))
+    return s
+
+
+SONGS = {song.__name__: song for song in (menu, exploracao, lobisomem, vampiro, matriarca, floresta, jonathan, cacador)}
 
 if __name__ == "__main__":
     for chosen in sys.argv[1:] or SONGS:

@@ -47,4 +47,7 @@ const OWN_CLIPS := {
 	],
 }
 
-static var CLIPS := GhoulMoves.CLIPS.merged(OWN_CLIPS, true)
+## Ombros largos demais para as mãos chegarem ao rosto na pose comum.
+static var CLIPS := GhoulMoves.CLIPS.merged(OWN_CLIPS, true).merged({"cower": GhoulMoves.cowering({
+	"torso": Vector3(-14, 16, 0), "head": Vector3(-24, -20, 8), "arm_r": Vector3(112, 26, 0), "elbow_r": Vector3(56, 0, 0),
+	"arm_l": Vector3(102, -30, 0), "elbow_l": Vector3(64, 0, 0)})})

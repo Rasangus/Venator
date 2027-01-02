@@ -2,8 +2,8 @@
 
 [ext_resource type="Material" path="res://art/materials/mata_tronco.tres" id="1_mata_tronco"]
 [ext_resource type="Material" path="res://art/materials/mata_palha.tres" id="2_mata_palha"]
-[ext_resource type="Material" path="res://art/materials/moldura.tres" id="3_moldura"]
-[ext_resource type="Material" path="res://art/materials/couro.tres" id="4_couro"]
+[ext_resource type="PackedScene" path="res://art/props/enforcado_a.glb" id="3_enforcado_a"]
+[ext_resource type="PackedScene" path="res://art/props/enforcado_b.glb" id="4_enforcado_b"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
 top_radius = 0.55
@@ -65,21 +65,12 @@ rings = 0
 size = Vector3(0.05, 1.5, 0.05)
 
 [sub_resource type="BoxMesh" id="BoxMesh_10"]
-size = Vector3(0.5, 1.2, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_11"]
-size = Vector3(0.3, 0.36, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_12"]
-size = Vector3(0.34, 0.7, 0.26)
-
-[sub_resource type="BoxMesh" id="BoxMesh_13"]
 size = Vector3(0.05, 1.75, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_14"]
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
 size = Vector3(0.05, 1.8, 0.05)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
 size = Vector3(1.7, 4.5, 1.7)
 
 [node name="ArvoreEnforcados" type="StaticBody3D"]
@@ -189,61 +180,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 3.75, -0.2)
 material_override = ExtResource("2_mata_palha")
 mesh = SubResource("BoxMesh_9")
 
-[node name="Corpo" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.9391, -0.0328, 0.342, 0.0349, 0.9994, 0, -0.3418, 0.0119, 0.9397, -2.9, 2.2, -0.2)
-material_override = ExtResource("3_moldura")
-mesh = SubResource("BoxMesh_10")
-
-[node name="Cabeca" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.9118, -0.2273, 0.342, 0.2419, 0.9703, 0, -0.3319, 0.0827, 0.9397, -2.87, 2.95, -0.2)
-material_override = ExtResource("3_moldura")
-mesh = SubResource("BoxMesh_11")
-
-[node name="Pernas" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.9391, 0.0328, 0.342, -0.0349, 0.9994, 0, -0.3418, -0.0119, 0.9397, -2.9, 1.3, -0.2)
-material_override = ExtResource("4_couro")
-mesh = SubResource("BoxMesh_12")
+[node name="Corpo" parent="." instance=ExtResource("3_enforcado_a")]
+transform = Transform3D(0.9391, -0.0328, 0.342, 0.0349, 0.9994, 0, -0.3418, 0.0119, 0.9397, -2.9, 2.75, -0.2)
 
 [node name="Corda2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 3.875, -0.3)
 material_override = ExtResource("2_mata_palha")
-mesh = SubResource("BoxMesh_13")
-
-[node name="Corpo2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.3418, -0.0119, 0.9397, 0.0349, 0.9994, 0, -0.9391, 0.0328, 0.342, -3.9, 2.2, -0.3)
-material_override = ExtResource("3_moldura")
 mesh = SubResource("BoxMesh_10")
 
-[node name="Cabeca2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.3319, -0.0827, 0.9397, 0.2419, 0.9703, 0, -0.9118, 0.2273, 0.342, -3.87, 2.95, -0.3)
-material_override = ExtResource("3_moldura")
-mesh = SubResource("BoxMesh_11")
-
-[node name="Pernas2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.3418, 0.0119, 0.9397, -0.0349, 0.9994, 0, -0.9391, -0.0328, 0.342, -3.9, 1.3, -0.3)
-material_override = ExtResource("4_couro")
-mesh = SubResource("BoxMesh_12")
+[node name="Corpo2" parent="." instance=ExtResource("4_enforcado_b")]
+transform = Transform3D(0.3418, -0.0119, 0.9397, 0.0349, 0.9994, 0, -0.9391, 0.0328, 0.342, -3.9, 2.75, -0.3)
 
 [node name="Corda3" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.9, -2.7)
 material_override = ExtResource("2_mata_palha")
-mesh = SubResource("BoxMesh_14")
-
-[node name="Corpo3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.3418, 0.0119, 0.9397, 0.0349, 0.9994, 0, -0.9391, 0.0328, -0.342, 0.3, 2.2, -2.7)
-material_override = ExtResource("3_moldura")
-mesh = SubResource("BoxMesh_10")
-
-[node name="Cabeca3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.3319, 0.0827, 0.9397, 0.2419, 0.9703, 0, -0.9118, 0.2273, -0.342, 0.33, 2.95, -2.7)
-material_override = ExtResource("3_moldura")
 mesh = SubResource("BoxMesh_11")
 
-[node name="Pernas3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.3418, -0.0119, 0.9397, -0.0349, 0.9994, 0, -0.9391, -0.0328, -0.342, 0.3, 1.3, -2.7)
-material_override = ExtResource("4_couro")
-mesh = SubResource("BoxMesh_12")
+[node name="Corpo3" parent="." instance=ExtResource("3_enforcado_a")]
+transform = Transform3D(-0.3418, 0.0119, 0.9397, 0.0349, 0.9994, 0, -0.9391, 0.0328, -0.342, 0.3, 2.75, -2.7)
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-shape = SubResource("BoxShape3D_15")
+shape = SubResource("BoxShape3D_12")

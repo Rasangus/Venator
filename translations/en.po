@@ -136,9 +136,6 @@ msgstr "heal"
 msgid "estaca e usar"
 msgstr "stake / use"
 
-msgid "esconder"
-msgstr "hide this"
-
 msgid "todos os controles"
 msgstr "all controls"
 
@@ -234,8 +231,11 @@ msgstr "Hunter's Outfit"
 msgid "Melhorias"
 msgstr "Upgrades"
 
-msgid "Cada ponto custa %d amostras"
-msgstr "Each point costs %d samples"
+msgid "O próximo ponto custa %d amostras"
+msgstr "The next point costs %d samples"
+
+msgid "Nível %d"
+msgstr "Level %d"
 
 msgid "melhorar"
 msgstr "upgrade"
@@ -267,8 +267,17 @@ msgstr "Melee damage"
 msgid "Stun corpo a corpo"
 msgstr "Melee stun"
 
-msgid "Dano de tiro"
-msgstr "Gun damage"
+msgid "Dano à distância"
+msgstr "Ranged damage"
+
+msgid "Velocidade de ataque"
+msgstr "Attack speed"
+
+msgid "Mente"
+msgstr "Mind"
+
+msgid "Cura"
+msgstr "Healing"
 
 msgid "Stun de tiro"
 msgstr "Gun stun"
@@ -423,8 +432,17 @@ msgstr "Firmly nailed planks. An axe would do it"
 msgid "Não abre deste lado"
 msgstr "Does not open from this side"
 
-msgid "Ainda há ghouls no pátio"
-msgstr "There are still ghouls in the courtyard"
+msgid "Van Der Linden ainda está de pé"
+msgstr "Van Der Linden still stands"
+
+msgid "O caminho do hospital está livre"
+msgstr "The way to the hospital is clear"
+
+msgid "Van Der Linden, Caçador de Caçadores"
+msgstr "Van Der Linden, Hunter of Hunters"
+
+msgid "Está na hora do caçador virar a presa."
+msgstr "It is time for the hunter to become the prey."
 
 msgid "O tiro mais forte das armas de fogo"
 msgstr "The strongest shot of all firearms"
@@ -517,12 +535,6 @@ msgstr "Dawn breaks over Prague."
 
 msgid "Fim"
 msgstr "The End"
-
-msgid "Tempo de jogo: %s"
-msgstr "Play time: %s"
-
-msgid "Mortes: %d"
-msgstr "Deaths: %d"
 
 msgid "Aperte qualquer tecla"
 msgstr "Press any key"
@@ -810,8 +822,8 @@ msgstr "Matteo's faith still burns."
 msgid "Mais um gole entre ele e o túmulo."
 msgstr "One more sip between him and the grave."
 
-msgid "pular"
-msgstr "skip"
+msgid "segure para pular"
+msgstr "hold to skip"
 
 msgid "Silenciosa e lenta. Basta um virote."
 msgstr "Silent and slow. One bolt is enough."
@@ -969,3 +981,163 @@ msgstr "You chose to betray the Order,"
 
 msgid "e aonde isso te levou, Jonathan?"
 msgstr "and where did that lead you, Jonathan?"
+
+msgid "Pegar o sobretudo"
+msgstr "Take the overcoat"
+
+# Contagem final e créditos
+msgid "Inimigos mortos"
+msgstr "Enemies slain"
+
+msgid "Ghouls"
+msgstr "Ghouls"
+
+msgid "Caçadores"
+msgstr "Hunters"
+
+msgid "Mega ghouls"
+msgstr "Mega ghouls"
+
+msgid "Sombrios"
+msgstr "Shades"
+
+msgid "Gárgulas"
+msgstr "Gargoyles"
+
+msgid "Domésticos"
+msgstr "House servants"
+
+msgid "Criadas"
+msgstr "Maids"
+
+msgid "Mordomos"
+msgstr "Butlers"
+
+msgid "Cozinheiros"
+msgstr "Cooks"
+
+msgid "Besteiros"
+msgstr "Crossbowmen"
+
+msgid "Cavaleiros"
+msgstr "Knights"
+
+msgid "Chefes"
+msgstr "Bosses"
+
+msgid "Matriarca"
+msgstr "Matriarch"
+
+msgid "Van Der Linden"
+msgstr "Van Der Linden"
+
+msgid "Stefan"
+msgstr "Stefan"
+
+msgid "Jonathan"
+msgstr "Jonathan"
+
+msgid "Itens encontrados"
+msgstr "Items found"
+
+msgid "%d de %d"
+msgstr "%d of %d"
+
+msgid "Armas"
+msgstr "Weapons"
+
+msgid "Roupas"
+msgstr "Outfits"
+
+msgid "Frascos de cura"
+msgstr "Healing vials"
+
+msgid "Maletas de amostras"
+msgstr "Sample cases"
+
+msgid "Chaves e brasão"
+msgstr "Keys and crest"
+
+msgid "Partida"
+msgstr "This run"
+
+msgid "Tempo de jogo"
+msgstr "Play time"
+
+msgid "Mortes de Matteo"
+msgstr "Matteo's deaths"
+
+msgid "Créditos"
+msgstr "Credits"
+
+msgid "Criado por"
+msgstr "Created by"
+
+msgid "História, falas e direção"
+msgstr "Story, dialogue and direction"
+
+msgid "Programação, modelos 3D, animações, cenários, músicas, efeitos sonoros e tradução"
+msgstr "Programming, 3D models, animation, environments, music, sound effects and translation"
+
+msgid "Imagens de referência dos personagens"
+msgstr "Character reference images"
+
+msgid "Movimentos de andar, correr e guarda"
+msgstr "Walking, running and guard motions"
+
+msgid "Gravações dos efeitos sonoros"
+msgstr "Sound effect recordings"
+
+msgid "Autores do OpenGameArt e do Freesound"
+msgstr "OpenGameArt and Freesound authors"
+
+msgid "Instrumentos das músicas"
+msgstr "Music instruments"
+
+msgid "Fontes"
+msgstr "Fonts"
+
+msgid "Ferramentas"
+msgstr "Tools"
+
+msgid "Agradecimentos especiais"
+msgstr "Special thanks"
+
+msgid "Criador do universo Bad Moon, que inspirou este jogo"
+msgstr "Creator of the Bad Moon universe, which inspired this game"
+
+msgid "Organização da AI Game Jam"
+msgstr "The AI Game Jam organizers"
+
+msgid "Obrigado por jogar."
+msgstr "Thank you for playing."
+
+msgid "Segure uma tecla para acelerar. Esc para sair"
+msgstr "Hold any key to speed up. Esc to leave"
+
+msgid "Ir para a fase"
+msgstr "Go to stage"
+
+msgid "Características"
+msgstr "Attributes"
+
+msgid "Dar amostras"
+msgstr "Give samples"
+
+msgid "Controles na tela"
+msgstr "Show controls"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "Pontos e amostras vão junto"
+msgstr "Points and samples come along"
+
+msgid "Direita sobe, esquerda desce, sem gastar"
+msgstr "Right raises, left lowers, for free"
+
+msgid "Matteo tem %s amostras"
+msgstr "Matteo has %s samples"
+
+msgid "Esc"
+msgstr "Esc"

@@ -1,9 +1,9 @@
 extends SceneTree
 ## Cenas da história: começam, param o jogo, acabam, podem ser puladas e não se repetem.
-## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou matriarca, lobisomem, lobisomem_fim, jonathan, jonathan_furia, jonathan_fim, vampiro, vampiro_furia, final)
+## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou matriarca, linden, lobisomem, lobisomem_fim, jonathan, jonathan_furia, jonathan_fim, vampiro, vampiro_furia, final)
 ## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros; com --pt, em português.
 
-const PLACES := {"abertura": "ponte", "matriarca": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "jonathan": "floresta", "jonathan_furia": "floresta", "jonathan_fim": "floresta",
+const PLACES := {"abertura": "ponte", "matriarca": "ponte", "linden": "cidade", "lobisomem": "hospital", "lobisomem_fim": "hospital", "jonathan": "floresta", "jonathan_furia": "floresta", "jonathan_fim": "floresta",
 	"vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
 
 var failures := 0
@@ -68,9 +68,9 @@ func _run() -> void:
 	if id == "lobisomem_fim":
 		_check(stage.find_children("*", "ItemScene", false, false).size() == 1, "o chapéu vem logo depois")
 		while paused:
-			Input.action_press("dodge")
-			await _wait(2)
-			Input.action_release("dodge")
+			Input.action_press("stake")
+			await _wait(65)
+			Input.action_release("stake")
 			await _wait(2)
 	_check(not paused and main.hud.visible and player.visible and player.camera_rig.camera.near == 1.0, "e devolve o jogo")
 	if id == "abertura":
@@ -122,7 +122,7 @@ func _trigger() -> void:
 	elif boss is Werewolf:
 		_check(boss.human.visible and not boss.model.visible, "antes da luta, Stefan é humano")
 	# Chega andando, no meio de um golpe.
-	await _teleport(Vector3(0, 0.1, Bridge.BOSS_Z + 0.5) if id == "matriarca" else boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
+	await _teleport(Vector3(0, 0.1, Bridge.BOSS_Z + 0.5) if id == "matriarca" else Vector3(17, 0.1, City.COURT_Z + 0.5) if id == "linden" else boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
 	player.strike(Vector3.FORWARD)
 	for i in 60:
 		player.global_position.z -= 0.05
@@ -157,11 +157,11 @@ func _test_second_try() -> void:
 	await _wait(2)
 	_check(paused, "em outra partida, toca de novo")
 	await _wait(30)
-	Input.action_press("dodge")
-	await _wait(2)
-	Input.action_release("dodge")
+	Input.action_press("stake")
+	await _wait(65)
+	Input.action_release("stake")
 	await _wait(4)
-	_check(not paused and player.state == Player.State.MOVE and stage._boss.ghouls[0].state == Ghoul.State.CHASE, "Espaço pula, sem esquivar")
+	_check(not paused and player.state == Player.State.MOVE and stage._boss.ghouls[0].state == Ghoul.State.CHASE, "segurar E pula")
 
 
 func _save(name: String) -> void:

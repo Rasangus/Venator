@@ -224,6 +224,8 @@ func _run() -> void:
 	await _wait(40)
 	_check(ghoul.health == 100.0 and player.gun.ammo == 1, "esquiva cancela a besta sem gastar o virote")
 
+	await _test_aim_assist()
+
 	# Recarga: acertar a faixa, esperar e errar.
 	var fast := await _reload_stage("flintlock", "hit")
 	var slow := await _reload_stage("flintlock", "wait")
@@ -423,3 +425,68 @@ func _check(ok: bool, label: String) -> void:
 	print(("ok     " if ok else "FALHA  ") + label)
 	if not ok:
 		failures += 1
+
+
+## Com a mira solta, o tiro se corrige para o inimigo mais próximo a até 5 graus de cada lado.
+func _test_aim_assist() -> void:
+	var ray: Vector3 = -player.camera_rig.camera.global_basis.z
+	for id: String in Gun.TABLE:
+		var reach: float = Gun.TABLE[id].range
+		var missed := 0
+		var shots := 0
+		var before := 0
+		# O cursor no corpo do inimigo, como o jogador o vê, dos pés à cabeça e em toda volta.
+		for turn in 8:
+			for share: float in [0.35, 0.9]:
+				for height: float in [0.1, 0.9, 1.5]:
+					await _reset(reach * share)
+					player.equip_gun(id)
+					player.gun.refill()
+					var away := Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 8.0) * reach * share
+					ghoul.global_position = player.global_position + away
+					if player.wall_between(ghoul.global_position):
+						continue
+					player.cursor = ghoul.global_position + Vector3.UP * height - ray * (height / ray.y)
+					shots += 1
+					if rad_to_deg(player.flat_to(player.cursor).angle_to(away)) >= 14.0:
+						before += 1
+					player._start_shoot()
+					await _wait(roundi(Gun.TABLE[id].fire * 60) + 3)
+					if ghoul.health == 100.0:
+						missed += 1
+		_check(missed == 0, "%s: cursor no corpo acerta em qualquer direção (%d erros em %d; antes, %d)" % [id, missed, shots, before])
+
+	for side: float in [-1.0, 1.0]:
+		# A beira do corpo fica a mais ou menos 2 graus do centro, a 10 m.
+		for degrees: float in [6.5, 12.0]:
+			await _reset(10.0)
+			player.equip_gun("revolver")
+			player.cursor = player.global_position + Vector3(0, 0, -10).rotated(Vector3.UP, deg_to_rad(degrees * side))
+			# Conta a mira no chão e na altura da arma: por isso os dois lados não são iguais.
+			var off: float = player._off_aim(ghoul, player.flat_to(ghoul.global_position))
+			player._start_shoot()
+			await _wait(12)
+			_check((ghoul.health < 100.0) == (off <= 5.0), "tiro a %.0f graus (%.1f da beira do corpo): %s" % [degrees * side, off, "acerta" if ghoul.health < 100.0 else "passa"])
+
+	await _reset(10.0)
+	var near: Ghoul = ghoul
+	var far: Ghoul = load("res://scenes/ghoul.tscn").instantiate()
+	far.ai_enabled = false
+	far.target = player
+	arena.add_child(far)
+	far.health = 100.0
+	near.global_position = player.global_position + Vector3(0, 0, -8).rotated(Vector3.UP, deg_to_rad(5))
+	far.global_position = player.global_position + Vector3(0, 0, -12).rotated(Vector3.UP, deg_to_rad(-5))
+	await _wait(2)
+	player.cursor = player.global_position + Vector3(0, 0, -5)
+	player._start_shoot()
+	await _wait(12)
+	_check(near.health < 100.0 and far.health == 100.0, "entre dois, o tiro vai no mais próximo")
+	await _wait(40)
+	var left := near.health
+	player.gun.refill()
+	player.cursor = far.global_position
+	player._start_shoot()
+	await _wait(12)
+	_check(far.health < 100.0 and near.health == left, "com o cursor em cima do outro, vai nele")
+	far.free()

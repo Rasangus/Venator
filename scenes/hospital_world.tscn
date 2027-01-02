@@ -8926,7 +8926,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -33.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 0, -48.6)
 
 [node name="FogueiraCapela" parent="." instance=ExtResource("70_fogueira")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -49.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.6, 0, -63.8)
 
 [node name="Chave" parent="." instance=ExtResource("72_corpo_chave")]
 transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 51.6, 0, -60.3)

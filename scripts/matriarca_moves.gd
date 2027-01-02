@@ -74,14 +74,14 @@ const OWN_CLIPS := {
 	],
 	# A boca aponta para cima; a praga sai em 0,95.
 	"spit": [
-		[0.7, "io", {"torso": Vector3(-44, 0, 0), "neck": Vector3(-24, 0, 0), "head": Vector3(-10, 0, 0), "jaw": Vector3(4, 0, 0), "arm_r": Vector3(60, 0, 20), "elbow_r": Vector3(100, 0, -30), "arm_l": Vector3(60, 0, -20), "elbow_l": Vector3(100, 0, 30)}],
+		[0.7, "io", {"torso": Vector3(-44, 0, 0), "neck": Vector3(-24, 0, 0), "head": Vector3(-10, 0, 0), "jaw": Vector3(4, 0, 0), "arm_r": Vector3(70, 0, 80), "elbow_r": Vector3(60, 0, -40), "arm_l": Vector3(70, 0, -80), "elbow_l": Vector3(60, 0, 40)}],
 		[0.94, "in", {"torso": Vector3(4, 0, 0), "neck": Vector3(28, 0, 0), "head": Vector3(46, 0, 0), "jaw": Vector3(58, 0, 0), "arm_r": Vector3(20, 0, 70), "elbow_r": Vector3(40, 0, 0), "arm_l": Vector3(20, 0, -70), "elbow_l": Vector3(40, 0, 0)}],
 		[1.4, "lin", {"torso": Vector3(2, 0, 0), "neck": Vector3(26, 0, 0), "head": Vector3(44, 0, 0), "jaw": Vector3(52, 0, 0)}],
 		[1.8, "io", {"torso": Vector3(-20, 0, 0), "neck": Vector3(-14, 0, 0), "head": Vector3(12, 0, 0), "jaw": Vector3(10, 0, 0), "arm_r": Vector3(78, 0, 56), "elbow_r": Vector3(70, 0, -30), "arm_l": Vector3(78, 0, -56), "elbow_l": Vector3(70, 0, 30)}],
 	],
 	# Chama os dois mega ghouls.
 	"scream": [
-		[0.7, "io", {"torso": Vector3(-56, 0, 0), "neck": Vector3(-20, 0, 0), "head": Vector3(-6, 0, 0), "jaw": Vector3(4, 0, 0), "arm_r": Vector3(70, 0, 10), "elbow_r": Vector3(90, 0, -30), "arm_l": Vector3(70, 0, -10), "elbow_l": Vector3(90, 0, 30)}],
+		[0.7, "io", {"torso": Vector3(-56, 0, 0), "neck": Vector3(-20, 0, 0), "head": Vector3(-6, 0, 0), "jaw": Vector3(4, 0, 0), "arm_r": Vector3(70, 0, 90), "elbow_r": Vector3(60, 0, -40), "arm_l": Vector3(70, 0, -90), "elbow_l": Vector3(60, 0, 40)}],
 		[1.0, "out", {"torso": Vector3(-6, 0, 0), "neck": Vector3(-4, 0, 0), "head": Vector3(18, 0, 0), "jaw": Vector3(62, 0, 0), "arm_r": Vector3(20, 0, 112), "elbow_r": Vector3(30, 0, 40), "arm_l": Vector3(20, 0, -112), "elbow_l": Vector3(30, 0, -40)}],
 		[1.25, "io", {"head": Vector3(14, 16, 6), "torso": Vector3(-8, 6, 0)}],
 		[1.5, "io", {"head": Vector3(18, -16, -6), "torso": Vector3(-5, -6, 0)}],
@@ -92,12 +92,12 @@ const OWN_CLIPS := {
 	],
 	# O primeiro quadro está todo debaixo d'água. As mãos agarram a ponte e ela sobe.
 	"rise": [
-		[0.0, "lin", {"torso": Vector3(0, 0, 0), "neck": Vector3(-6, 0, 0), "head": Vector3(-10, 0, 0), "jaw": Vector3(2, 0, 0), "arm_r": Vector3(10, 0, 14), "elbow_r": Vector3(20, 0, 0), "arm_l": Vector3(10, 0, -14), "elbow_l": Vector3(20, 0, 0),
+		[0.0, "lin", {"torso": Vector3(0, 0, 0), "neck": Vector3(-6, 0, 0), "head": Vector3(-10, 0, 0), "jaw": Vector3(2, 0, 0), "arm_r": Vector3(-16, 0, 20), "elbow_r": Vector3(6, 0, 0), "arm_l": Vector3(-16, 0, -20), "elbow_l": Vector3(6, 0, 0),
 			"arm2_r": Vector3(174, 0, 30), "elbow2_r": Vector3(10, 0, 0), "arm2_l": Vector3(174, 0, -30), "elbow2_l": Vector3(10, 0, 0), "reach": Vector3(0, 0, 14), "hold": Vector3.ZERO}],
-		[0.5, "out", {"reach": Vector3(0, 0, 5.6), "hold": Vector3.ZERO, "arm2_r": Vector3(174, 0, 34), "elbow2_r": Vector3(6, 0, 0), "arm2_l": Vector3(174, 0, -34), "elbow2_l": Vector3(6, 0, 0)}],
-		[0.72, "in", {"reach": Vector3(0, 0, 3.4), "hold": Vector3(1, 0, 0), "torso": Vector3(-2, 0, 0)}],
-		[0.95, "in", {"reach": Vector3(0, 0, 2.7), "hold": Vector3(1, 1, 0), "torso": Vector3(-6, 0, 0), "neck": Vector3(-8, 0, 0), "head": Vector3(4, 0, 0), "arm_r": Vector3(-20, 0, 50), "arm_l": Vector3(-20, 0, -50)}],
-		[1.2, "lin", {"reach": Vector3(0, 0, 2.9), "hold": Vector3(1, 1, 0), "torso": Vector3(-8, 0, 0), "neck": Vector3(-10, 0, 0), "arm_r": Vector3(-20, 0, 60), "arm_l": Vector3(-20, 0, -60)}],
+		[0.5, "out", {"reach": Vector3(0, 0, 4.8), "hold": Vector3.ZERO, "arm2_r": Vector3(174, 0, 34), "elbow2_r": Vector3(6, 0, 0), "arm2_l": Vector3(174, 0, -34), "elbow2_l": Vector3(6, 0, 0)}],
+		[0.72, "in", {"reach": Vector3(0, 0, 2.5), "hold": Vector3(1, 0, 0), "torso": Vector3(-2, 0, 0)}],
+		[0.95, "in", {"reach": Vector3(0, 0, 2.1), "hold": Vector3(1, 1, 0), "torso": Vector3(-6, 0, 0), "neck": Vector3(-8, 0, 0), "head": Vector3(4, 0, 0), "arm_r": Vector3(-20, 0, 50), "arm_l": Vector3(-20, 0, -50)}],
+		[1.2, "lin", {"reach": Vector3(0, 0, 2.3), "hold": Vector3(1, 1, 0), "torso": Vector3(-8, 0, 0), "neck": Vector3(-10, 0, 0), "arm_r": Vector3(-20, 0, 60), "arm_l": Vector3(-20, 0, -60)}],
 		[1.7, "io", {"reach": Vector3.ZERO, "torso": Vector3(-10, 0, 0), "neck": Vector3(0, 0, 0), "head": Vector3(20, 0, 0), "jaw": Vector3(20, 0, 0), "arm_r": Vector3(10, 0, 100), "arm_l": Vector3(10, 0, -100)}],
 		[1.95, "out", {"torso": Vector3(0, 0, 0), "neck": Vector3(4, 0, 0), "head": Vector3(24, 0, 0), "jaw": Vector3(56, 0, 0), "arm_r": Vector3(20, 0, 100), "elbow_r": Vector3(40, 0, 20), "arm_l": Vector3(20, 0, -100), "elbow_l": Vector3(40, 0, -20)}],
 		[2.6, "io", {"torso": Vector3(-20, 0, 0), "neck": Vector3(-14, 0, 0), "head": Vector3(12, 0, 0), "jaw": Vector3(10, 0, 0), "arm_r": Vector3(78, 0, 56), "elbow_r": Vector3(70, 0, -30), "arm_l": Vector3(78, 0, -56), "elbow_l": Vector3(70, 0, 30)}],
@@ -114,10 +114,10 @@ const OWN_CLIPS := {
 	# Desaba por cima do parapeito: a cabeça fica no piso, ao alcance da estaca. O último quadro se segura.
 	"broken": [
 		[0.25, "out", {"torso": Vector3(-4, 10, 0), "head": Vector3(36, 0, 14), "jaw": Vector3(46, 0, 0), "arm_r": Vector3(90, 0, 70), "arm_l": Vector3(90, 0, -70), "elbow_r": Vector3(30, 0, 0), "elbow_l": Vector3(30, 0, 0), "reach": Vector3.ZERO}],
-		[0.8, "in", {"torso": Vector3(-63, 0, 0), "neck": Vector3(-26, 0, 0), "head": Vector3(14, 0, 10), "jaw": Vector3(28, 0, 0), "mark": Vector3(4.2, 0, -1.0), "reach": Vector3(1, 1, 0), "arm_r": Vector3(96, 0, 40), "elbow_r": Vector3(10, 0, 0), "arm_l": Vector3(96, 0, -40), "elbow_l": Vector3(10, 0, 0)}],
-		[1.0, "out", {"torso": Vector3(-59, 0, 0), "neck": Vector3(-22, 0, 0)}],
-		[1.2, "in", {"torso": Vector3(-63, 0, 0), "neck": Vector3(-26, 0, 0), "head": Vector3(14, 0, 12)}],
-		[3.0, "lin", {"torso": Vector3(-62, 0, 0), "neck": Vector3(-25, 0, 0), "head": Vector3(14, 0, 10), "jaw": Vector3(20, 0, 0), "mark": Vector3(4.2, 0, -1.0), "reach": Vector3(1, 1, 0)}],
+		[0.8, "in", {"torso": Vector3(-63, 0, 0), "neck": Vector3(-60, 0, 0), "head": Vector3(0, 0, 10), "jaw": Vector3(28, 0, 0), "mark": Vector3(4.2, 0, -1.0), "reach": Vector3(1, 1, 0), "arm_r": Vector3(96, 0, 40), "elbow_r": Vector3(10, 0, 0), "arm_l": Vector3(96, 0, -40), "elbow_l": Vector3(10, 0, 0)}],
+		[1.0, "out", {"torso": Vector3(-59, 0, 0), "neck": Vector3(-55, 0, 0)}],
+		[1.2, "in", {"torso": Vector3(-63, 0, 0), "neck": Vector3(-60, 0, 0), "head": Vector3(0, 0, 12)}],
+		[3.0, "lin", {"torso": Vector3(-60, 0, 0), "neck": Vector3(-59, 0, 0), "head": Vector3(0, 0, 10), "jaw": Vector3(20, 0, 0), "mark": Vector3(4.2, 0, -1.0), "reach": Vector3(1, 1, 0)}],
 	],
 	# Solta a ponte, uma mão de cada vez, e afunda no rio.
 	"death": [
@@ -125,14 +125,18 @@ const OWN_CLIPS := {
 			"reach": Vector3.ZERO, "hold": Vector3(1, 1, 0), "arm2_r": Vector3(120, 0, 50), "elbow2_r": Vector3(30, 0, 0), "arm2_l": Vector3(120, 0, -50), "elbow2_l": Vector3(30, 0, 0)}],
 		[1.2, "io", {"torso": Vector3(10, -10, 0), "head": Vector3(30, 16, 10), "arm_r": Vector3(150, 0, 50), "arm_l": Vector3(120, 0, -60), "reach": Vector3(0, 0, 0.6), "hold": Vector3(1, 1, 0)}],
 		[1.45, "io", {"hold": Vector3(1, 0, 0), "reach": Vector3(0, 0, 1.6)}],
-		[1.9, "in", {"torso": Vector3(22, 14, 0), "neck": Vector3(20, 0, 0), "head": Vector3(30, 0, 10), "hold": Vector3(1, 0, 0), "reach": Vector3(0, 0, 5)}],
+		[1.7, "in", {"hold": Vector3(1, 0, 0), "reach": Vector3(0, 0, 2.2)}],
+		[1.9, "in", {"torso": Vector3(22, 14, 0), "neck": Vector3(20, 0, 0), "head": Vector3(30, 0, 10), "hold": Vector3(0, 0, 0), "reach": Vector3(0, 0, 4.4)}],
 		[2.1, "lin", {"hold": Vector3(0, 0, 0), "reach": Vector3(0, 0, 7.4)}],
 		[3.0, "in", {"torso": Vector3(30, 0, 0), "arm_r": Vector3(170, 0, 30), "elbow_r": Vector3(20, 0, 0), "arm_l": Vector3(160, 0, -30), "elbow_l": Vector3(20, 0, 0), "jaw": Vector3(30, 0, 0), "reach": Vector3(0, 0, 18)}],
 	],
 }
 
 ## "hop" é o que o chefe comum faz depois da estaca; ela só recua a cabeça.
-static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.parried, "slam_l": _other_hand(OWN_CLIPS.slam_r)})
+static var CLIPS := OWN_CLIPS.merged({"hop": OWN_CLIPS.parried, "slam_l": _other_hand(OWN_CLIPS.slam_r),
+	# Na luz da cruz: inclina-se para longe da ponte, com as mãos de cima no rosto e as de baixo presas.
+	"cower": GhoulMoves.cowering({"torso": Vector3(6, 16, 0), "neck": Vector3(2, 0, 0), "head": Vector3(-10, -24, 10), "jaw": Vector3(40, 0, 0),
+		"arm_r": Vector3(92, 26, 0), "elbow_r": Vector3(100, 0, 0), "arm_l": Vector3(80, -30, 0), "elbow_l": Vector3(110, 0, 0), "reach": Vector3.ZERO})})
 
 
 ## O mesmo golpe com a outra mão: troca também qual delas segue o alvo.

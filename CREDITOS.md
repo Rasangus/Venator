@@ -24,11 +24,13 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Músicas de menu, exploração, lobisomem e vampiro (`tools/gerar_musicas.py`) | Compostas para o jogo | Própria |
 | 01/01/2027 | Instrumentos das músicas: soundfont MuseScore General, tocado no FluidSynth; só o áudio pronto vai no jogo | S. Christian Collins, Frank Wen, Michael Cowgill e outros; cordas da VSCO 2 Community Edition (Versilian Studios) | MIT, com partes CC0 e domínio público |
 | 02/01/2027 | Músicas da Matriarca, da floresta e de Jonathan (`tools/gerar_musicas.py`), com os mesmos instrumentos | Compostas para o jogo | Própria |
+| 02/01/2027 | Música de Van Der Linden (`tools/gerar_musicas.py`), com os mesmos instrumentos | Composta para o jogo | Própria |
 | 01/01/2027 | Gravações usadas nos efeitos sonoros (`tools/fontes_sons/`): impactos, passos, couro, metal, portas e explosões dos pacotes RPG Audio, Impact Sounds, Interface Sounds e Sci-Fi Sounds | Kenney (kenney.nl) | CC0 1.0 |
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 | 01/01/2027 | Modelo 3D, esqueleto e movimentos de Stefan na forma humana | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
-| 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca e de Jonathan | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca, de Jonathan e de Van Der Linden (com as bestas) | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 02/01/2027 | Modelos 3D dos mortos cobertos, camas, armaduras de enfeite, enforcados, estátuas e sacas (`art/props/`) | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
 | 02/01/2027 | Modelos, ícones, efeitos e sons da água benta e da luz da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 
 ## IA
@@ -60,8 +62,13 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Stefan, gerada por Ramon em janeiro de 2027 |
 | 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |
 | 02/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Jonathan, gerada por Ramon em janeiro de 2027 |
-| 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca e de Jonathan (este a partir dessa imagem) |
+| 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca, de Jonathan (este a partir dessa imagem) e de Van Der Linden; mortos cobertos, camas, armaduras de enfeite, enforcados, estátuas e sacas do cenário |
 | 02/01/2027 | Claude (Claude Code) | Matriarca, a chefe da ponte: comportamento, golpes, arena, sons, cena de entrada e testes |
 | 02/01/2027 | Claude (Claude Code) | Água benta, luz contínua da cruz e ajustes do fogo grego e da cura: código, modelos, efeitos, sons, textos e testes (ideias de Ramon) |
 | 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem das músicas da Matriarca, da floresta e de Jonathan, escritas nota a nota em código |
+| 02/01/2027 | Claude (Claude Code) | Composição, arranjo e mixagem da música de Van Der Linden, escrita nota a nota em código |
 | 02/01/2027 | Claude (Claude Code) | Fase da floresta: desenho do mapa, cenário, código, luta com Jonathan, sons, textos e testes (ideia de Ramon) |
+| 02/01/2027 | Claude (Claude Code) | Habilidade Mente, velocidade de ataque, custo crescente dos pontos e chefes que crescem com o nível: código e testes (regras e números das habilidades de Ramon; curva dos chefes de Claude) |
+| 02/01/2027 | Claude (Claude Code) | Van Der Linden, o chefe da cidade: comportamento, golpes, armadilhas, efeitos, cena de entrada, tradução e testes. Ideia, nome e fala de Ramon |
+| 02/01/2027 | Claude (Claude Code) | Contagem de inimigos e itens no final, tela de créditos, avisos de licença, tradução e testes (ideia e agradecimentos de Ramon) |
+| 02/01/2027 | Claude (Claude Code) | Menu de dev (F1): código, textos e testes (ideia de Ramon) |

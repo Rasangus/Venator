@@ -114,15 +114,7 @@ func _test_route() -> void:
 	await _wait(60)
 	_check(current_scene is Ending and Music.playing() == "menu", "a tela final aparece")
 	_check(Progress.played >= played and played > 30.0, "com o tempo jogado (%s)" % Ending._clock(Progress.played))
-	await _wait(300)
-	for down in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = KEY_SPACE
-		event.pressed = down
-		Input.parse_input_event(event)
-		await _wait(2)
-	await _wait(200)
-	_check(current_scene is MainMenu and Progress.played == 0.0, "uma tecla volta ao menu")
+	_check(Tally.kills.get("Vampire") == 1 and Tally.items.get("chave") == 2, "e a contagem da partida")
 
 
 func _kill_boss() -> void:

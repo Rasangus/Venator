@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/linden_model.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/linden.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art/characters/besta_linden.glb" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/virote.tscn" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Laranja"]
+shading_mode = 0
+albedo_color = Color(0.91, 0.42, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="Amarelo"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.4, 1)
+
+[sub_resource type="CylinderMesh" id="Chama"]
+material = SubResource("Laranja")
+top_radius = 0.0
+bottom_radius = 0.075
+height = 0.26
+radial_segments = 5
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Miolo"]
+material = SubResource("Amarelo")
+top_radius = 0.0
+bottom_radius = 0.045
+height = 0.16
+radial_segments = 5
+rings = 0
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Corpo" parent="." instance=ExtResource("2")]
+autoplay = &""
+
+[node name="Sword" type="Node3D" parent="."]
+
+[node name="Arma" parent="Sword" instance=ExtResource("3")]
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 0, 0, 0)
+
+[node name="Virote" parent="Sword" instance=ExtResource("4")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0, 0.1, -0.115)
+
+[node name="Fogo" type="Node3D" parent="Sword/Virote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+
+[node name="Chama" type="MeshInstance3D" parent="Sword/Virote/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Chama")
+
+[node name="Miolo" type="MeshInstance3D" parent="Sword/Virote/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.03)
+cast_shadow = 0
+mesh = SubResource("Miolo")
+
+[node name="Luz" type="OmniLight3D" parent="Sword/Virote/Fogo"]
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 0.8
+omni_range = 1.6
+
+[node name="SwordL" type="Node3D" parent="."]
+
+[node name="Arma" parent="SwordL" instance=ExtResource("3")]
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 0, 0, 0)
+
+[node name="Virote" parent="SwordL" instance=ExtResource("4")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0, 0.1, -0.115)
+
+[node name="Fogo" type="Node3D" parent="SwordL/Virote"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+
+[node name="Chama" type="MeshInstance3D" parent="SwordL/Virote/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Chama")
+
+[node name="Miolo" type="MeshInstance3D" parent="SwordL/Virote/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.03)
+cast_shadow = 0
+mesh = SubResource("Miolo")
+
+[node name="Luz" type="OmniLight3D" parent="SwordL/Virote/Fogo"]
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 0.8
+omni_range = 1.6

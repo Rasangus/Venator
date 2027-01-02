@@ -33,6 +33,9 @@ func _run() -> void:
 	for boss: String in ["lobisomem", "vampiro", "jonathan"]:
 		await _test_boss(boss)
 	await _test_domestic()
+	for id: String in ["ghoul", "ghoul_domestico", "ghoul_sombrio", "ghoul_mega", "ghoul_gargula", "ghoul_cacador", "ghoul_criada", "ghoul_mordomo",
+			"ghoul_cozinheiro", "ghoul_besteiro", "ghoul_cavaleiro", "lobisomem", "vampiro", "jonathan", "linden"]:
+		await _test_cower(id)
 	arena.queue_free()
 	await _wait(2)
 	await _test_stage()
@@ -113,17 +116,22 @@ func _test_water() -> void:
 
 
 func _test_cross() -> void:
-	# Três segundos na luz: cinzas, sem estaca. O que está atrás nada sofre.
+	# Um segundo na luz: cinzas, sem estaca. A luz continua até os 3 s. O que está atrás nada sofre.
 	await _reset([Vector3(0, 0, -4), Vector3(1.2, 0, -4), Vector3(0, 0, 3)])
 	var samples := player.samples
 	await _press("cross")
-	await _wait(25 + 150)
-	_check(ghouls[0].state != Ghoul.State.DYING and ghouls[0].health < 80.0 and player._beam != null, "com 2,5 s de luz, ainda de pé e ferido (vida %d)" % ghouls[0].health)
-	await _wait(75)
-	_check(ghouls[0].is_gone() and ghouls[1].is_gone() and ghouls[0]._ashes, "com 3 s, os dois do cone viram cinzas")
+	await _wait(25 + 45)
+	_check(ghouls[0].state != Ghoul.State.DYING and ghouls[0].health < 140.0 and player._beam != null, "com 0,75 s de luz, ainda de pé e ferido (vida %d)" % ghouls[0].health)
+	await _wait(25)
+	_check(ghouls[0].state == Ghoul.State.DYING and player._beam != null, "com 1 s, vira cinzas, e a luz segue acesa")
+	await _wait(50)
+	_check(ghouls[0].is_gone() and ghouls[1].is_gone() and ghouls[0]._ashes, "os dois do cone viram cinzas")
 	_check(ghouls[2].health == 160.0, "quem está atrás nada sofre")
 	_check(player.samples == samples + 2, "cada um rende a sua amostra")
-	_check(player._beam == null and player.cross_wait > 28.0, "a luz se apaga e a cruz começa a recarregar (%.0f s)" % player.cross_wait)
+	await _wait(50)
+	_check(player._beam != null, "a luz dura quase 3 s")
+	await _wait(35)
+	_check(player._beam == null and player.cross_wait > 118.0, "a luz se apaga e a cruz começa a recarregar (%.0f s)" % player.cross_wait)
 	await _wait(60)
 	_check(ghouls[0].model.get_child_count() > 0 and not ghouls[0].model.body.visible, "do corpo sobra só o monte de cinzas")
 	await _press("cross")
@@ -132,11 +140,11 @@ func _test_cross() -> void:
 	# Sair da luz antes do fim deixa só o dano.
 	await _reset([Vector3(0, 0, -4)])
 	await _press("cross")
-	await _wait(25 + 60)
+	await _wait(25 + 36)
 	ghouls[0].global_position = player.global_position + Vector3(0, 0, 4)
 	await _wait(150)
-	_check(ghouls[0].state == Ghoul.State.CHASE and ghouls[0].health >= 110.0 and ghouls[0].health <= 125.0, "1 s de luz tira só cerca de 40 (vida %d)" % ghouls[0].health)
-	# Caído também vira cinzas; e a esquiva interrompe, com recarga parcial.
+	_check(ghouls[0].state == Ghoul.State.CHASE and ghouls[0].health >= 125.0 and ghouls[0].health <= 145.0, "0,6 s de luz tira só cerca de 24 (vida %d)" % ghouls[0].health)
+	# Caído também vira cinzas; e a esquiva interrompe, com a recarga inteira.
 	await _reset([Vector3(0, 0, -3)])
 	ghouls[0].health = 1.0
 	ghouls[0]._fall()
@@ -152,8 +160,8 @@ func _test_cross() -> void:
 	await _press("cross")
 	await _wait(25 + 60)
 	await _press("dodge")
-	_check(player.state == Player.State.DODGE and player._beam == null and absf(player.cross_wait - 10.0) < 1.5,
-		"esquiva apaga a luz, e 1 s dela custa um terço da recarga (%.1f s)" % player.cross_wait)
+	_check(player.state == Player.State.DODGE and player._beam == null and player.cross_wait > 119.0,
+		"esquiva apaga a luz, e a recarga é inteira (%.1f s)" % player.cross_wait)
 	# Ghoul solto, com a inteligência ligada, fica preso na luz.
 	await _reset([Vector3(0, 0, -5)])
 	ghouls[0].ai_enabled = true
@@ -195,7 +203,7 @@ func _test_boss(id: String) -> void:
 	player.cursor = boss.global_position
 	await _press("cross")
 	await _wait(220)
-	_check(absf(boss.max_health - boss.health - 120.0) < 11.0 and not boss.is_gone(), "%s: a luz tira 120 em 3 s, sem virar cinzas (tirou %d)" % [id, boss.max_health - boss.health])
+	_check(absf(boss.max_health - boss.health - 300.0) < 26.0 and not boss.is_gone(), "%s: a luz tira 300 em 3 s, sem virar cinzas (tirou %d)" % [id, boss.max_health - boss.health])
 	boss.health = boss.max_health * boss.rage_at + 2.0
 	boss.ignite(8.0, 2.0)
 	await _wait(60)
@@ -207,6 +215,51 @@ func _test_boss(id: String) -> void:
 	_check(boss.is_gone(), "%s: pode morrer queimado" % id)
 	boss.queue_free()
 	await _wait(2)
+
+
+## Com a inteligência ligada e no meio de um golpe: larga o golpe, recua e não ataca enquanto houver luz.
+func _test_cower(id: String) -> void:
+	var ghoul := await _light_up(id)
+	var start: float = ghoul.flat_to(player.global_position).length()
+	var boss := ghoul is Boss
+	var attacked := false
+	var cowered := true
+	for i in 150 if boss else 45:
+		await physics_frame
+		attacked = attacked or ghoul.state == Ghoul.State.ATTACK
+		cowered = cowered and ghoul.state == Ghoul.State.COWER
+	var gone: float = ghoul.flat_to(player.global_position).length() - start
+	_check(cowered and not attacked and gone > (2.0 if boss else 0.6) and player.health == player.max_health,
+		"%s: recua da luz sem atacar (%.1f m)" % [id, gone])
+	await _wait(60)
+	if boss:
+		await _until(func() -> bool: return ghoul.state != Ghoul.State.COWER, 30)
+		_check(ghoul.state != Ghoul.State.COWER and not ghoul.is_gone(), "%s: volta a lutar quando a luz se apaga" % id)
+	else:
+		_check(ghoul.is_gone(), "%s: vira cinzas mesmo recuando" % id)
+	ghoul.queue_free()
+	await _wait(2)
+
+
+## Deixa um inimigo começar um golpe e acende a luz nele.
+func _light_up(id: String) -> Ghoul:
+	await _reset([])
+	var ghoul: Ghoul = load("res://scenes/%s.tscn" % id).instantiate()
+	ghoul.target = player
+	ghoul.position = player.position + Vector3(0, 0, -4)
+	arena.add_child(ghoul)
+	ghoul.ai_enabled = false
+	if ghoul is Linden:
+		ghoul.wake()
+		ghoul.ai_enabled = false
+	ghoul.face(Vector3.BACK)
+	player.cursor = ghoul.global_position
+	await _press("cross")
+	await _wait(18)
+	ghoul.ai_enabled = true
+	ghoul.start_attack(ghoul._attacks().keys()[0])
+	await _until(func() -> bool: return ghoul.state == Ghoul.State.COWER, 30)
+	return ghoul
 
 
 func _test_domestic() -> void:
@@ -286,6 +339,11 @@ func _take_shots() -> void:
 	for moment: Array in [[60, "cruz_luz"], [90, "cruz_luz_2"], [45, "cruz_brasa"], [20, "cruz_cinzas"], [60, "cruz_cinzas_2"]]:
 		await _wait(moment[0])
 		await _shot(moment[1])
+	for id: String in ["ghoul", "ghoul_mega", "ghoul_gargula", "ghoul_cacador", "ghoul_mordomo", "ghoul_cavaleiro", "lobisomem", "vampiro", "jonathan", "linden"]:
+		var ghoul := await _light_up(id)
+		await _until(func() -> bool: return ghoul.state_time > 0.5 and ghoul._light_wait < 0.1, 60)
+		await _shot("recuo_" + id)
+		ghoul.queue_free()
 	await _reset(places)
 	await _press("holy_water")
 	for moment: Array in [[12, "agua_preparo"], [33, "agua_respingo"], [8, "agua_respingo_2"]]:

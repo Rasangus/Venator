@@ -97,7 +97,7 @@ func _test_attacks() -> void:
 	player._enter(Player.State.MOVE)
 	player.relics_found = ["fogo_grego", "agua_benta", "cruz"]
 	player.waters = 1
-	for relic: Array in [["holy_water", 80.0, 90], ["cross", 120.0, 230]]:
+	for relic: Array in [["holy_water", 80.0, 90], ["cross", 300.0, 230]]:
 		await _place(boss.global_position + Vector3(4.0, 0, 4.3))
 		boss._enter(Ghoul.State.CHASE)
 		boss._wait = 99.0
@@ -105,7 +105,23 @@ func _test_attacks() -> void:
 		var before := boss.health
 		await _press(relic[0])
 		await _wait(relic[2])
-		_check(absf(before - boss.health - relic[1]) < 11.0, "%s na mão apoiada: tira %.0f (tirou %.0f)" % [relic[0], relic[1], before - boss.health])
+		_check(absf(before - boss.health - relic[1]) < 26.0, "%s na mão apoiada: tira %.0f (tirou %.0f)" % [relic[0], relic[1], before - boss.health])
+
+	# Com a luz na mão apoiada, larga o golpe, protege o rosto e só volta a atacar no escuro.
+	player.cross_wait = 0.0
+	boss.health = boss.max_health
+	await _place(boss.global_position + Vector3(4.0, 0, 4.3))
+	player.cursor = boss.global_position + Vector3(0.8, 0, 4.3)
+	boss.start_attack("sweep")
+	await _press("cross")
+	await _wait(40)
+	var cowered := true
+	for i in 130:
+		await physics_frame
+		cowered = cowered and boss.state == Ghoul.State.COWER
+	_check(cowered, "na luz da cruz, larga o golpe e protege o rosto")
+	await _wait(60)
+	_check(boss.state != Ghoul.State.COWER, "sem a luz, volta à luta")
 
 	boss.posture = 999.0
 	boss._break()

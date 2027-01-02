@@ -20,6 +20,12 @@ extends Ghoul
 const DAZE_LIMIT := 1.2
 const DAZE_REST := 15.0
 
+## Quanto o chefe cresce por ponto que Matteo gastou, sobre o valor de base. Fica abaixo do que
+## um ponto rende a Matteo, para subir de nível continuar valendo a pena.
+const HEALTH_PER_LEVEL := 0.015
+const DAMAGE_PER_LEVEL := 0.0075
+const POSTURE_PER_LEVEL := 0.01
+
 ## Começou a segunda fase.
 signal raging
 
@@ -31,6 +37,23 @@ var _rage_due := false
 var _last_attack := ""
 ## Acabou de se afastar: o próximo golpe é longo.
 var _leap_next := false
+## Valores de antes de crescer com o nível de Matteo.
+var _base := {}
+
+
+## Ajusta o chefe ao nível de Matteo. Pode ser chamado de novo; a parte da vida já perdida se mantém.
+func match_level(level: int) -> void:
+	if _base.is_empty():
+		_base = {"max_health": max_health, "max_posture": max_posture, "stun_limit": stun_limit,
+			"parry_posture": parry_posture, "stake_damage": stake_damage}
+	var left := health / max_health
+	max_health = _base.max_health * (1.0 + HEALTH_PER_LEVEL * level)
+	health = max_health * left
+	might = 1.0 + DAMAGE_PER_LEVEL * level
+	# Aparar e a estaca acompanham: continuam pedindo o mesmo número de vezes.
+	stake_damage = _base.stake_damage * (1.0 + HEALTH_PER_LEVEL * level)
+	for what: String in ["max_posture", "stun_limit", "parry_posture"]:
+		set(what, _base[what] * (1.0 + POSTURE_PER_LEVEL * level))
 
 
 func can_be_staked() -> bool:
@@ -170,6 +193,13 @@ func _daze(time: float) -> bool:
 func _scorch(damage: float) -> void:
 	super(damage)
 	_check_rage()
+
+
+func _process_cower(delta: float) -> void:
+	if _rage_due:
+		_start_rage()
+		return
+	super(delta)
 
 
 func _check_rage() -> void:
