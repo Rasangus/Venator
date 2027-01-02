@@ -24,7 +24,7 @@ func _run() -> void:
 	volume = Settings.volumes.musica
 	var list: MenuList = current_scene.list
 	_check(Music.playing() == "menu", "a faixa do menu toca")
-	_check(_labels(list) == ["Novo jogo", "Opções", "Controles", "Sair"], "sem jogo salvo, não há Continuar")
+	_check(_labels(list) == ["Novo jogo", "Opções", "Controles", "Créditos", "Sair"], "sem jogo salvo, não há Continuar")
 	await _shot("menu")
 	await _key(KEY_DOWN)
 	await _key(KEY_ENTER)

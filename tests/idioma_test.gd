@@ -92,6 +92,14 @@ func _find_texts() -> Dictionary:
 				found[shot.line] = "StoryScene.SCENES"
 	for text: String in Progress.PHASES.values():
 		found[text] = "Progress.PHASES"
+	for text: String in Tally.GHOULS.values() + Tally.BOSSES.values() + Tally.ITEMS.values().map(func(item: Array) -> String: return item[0]):
+		found[text] = "Tally"
+	for text: String in ["Inimigos mortos", "Chefes", "Itens encontrados", "Partida", "Tempo de jogo", "Mortes de Matteo"]:
+		found[text] = "ending.gd"
+	for part: Array in Ending.CREDITS:
+		for text: String in [part[0]] + part[1]:
+			if text not in Ending.NAMES:
+				found[text] = "Ending.CREDITS"
 	return found
 
 
@@ -110,7 +118,8 @@ func _check_widths() -> void:
 		TranslationServer.set_locale(id)
 		var wide := []
 		for text: String in (load(PO) as Translation).get_message_list():
-			_fits(wide, text, SCREEN - 60)
+			if text != Ending.CREDITS[2][0]: # quebra em linhas
+				_fits(wide, text, SCREEN - 60)
 		for line: Array in Hud.CONTROLS + Hud.ARENA_CONTROLS:
 			_fits(wide, line[0], 48)
 			_fits(wide, line[1], 68)

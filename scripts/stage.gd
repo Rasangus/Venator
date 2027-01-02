@@ -51,6 +51,8 @@ func _ready() -> void:
 			encounters.append(node)
 		elif node is Interactable:
 			interactables.append(node)
+			if node is Pickup:
+				node.used.connect(Tally.add_item.bind(Tally.kind_of(node)))
 			if node is Bonfire:
 				node.used.connect(_on_bonfire_used.bind(node))
 			elif node is SampleCase:

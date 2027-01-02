@@ -33,6 +33,7 @@ func _ready() -> void:
 		{"label": "Novo jogo", "action": _start.bind(Progress.new_game)},
 		{"label": "Opções", "action": list.open_options},
 		{"label": "Controles", "action": list.open_controls},
+		{"label": "Créditos", "action": _start.bind(Ending.show_credits)},
 		{"label": "Sair", "action": get_tree().quit},
 	]
 	if Progress.load_saved():
