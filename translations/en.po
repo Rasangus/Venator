@@ -292,8 +292,8 @@ msgstr "Prague, 19th century"
 msgid "Onde a praga começou"
 msgstr "Where the plague began"
 
-msgid "Lobisomem"
-msgstr "Werewolf"
+msgid "Stefan, tenente da guarda"
+msgstr "Stefan, Lieutenant of the Guard"
 
 # Usar com E
 msgid "Usar"
@@ -497,8 +497,8 @@ msgstr "The whole crest is missing"
 msgid "Falta uma metade do brasão"
 msgstr "Half of the crest is missing"
 
-msgid "Vampiro"
-msgstr "Vampire"
+msgid "Lorde Dietrich"
+msgstr "Lord Dietrich"
 
 msgid "Amanhece"
 msgstr "Dawn breaks"

@@ -98,7 +98,7 @@ func _on_boss_woken() -> void:
 	Music.play("vampiro", 1.0)
 	if hud:
 		hud.boss = _boss.ghouls[0]
-		hud.boss_name = "Vampiro"
+		hud.boss_name = "Lorde Dietrich"
 
 
 func _on_boss_defeated() -> void:

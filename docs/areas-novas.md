@@ -14,3 +14,7 @@ metadados `rect` (Rect2 de X e Z), `label` (nome em português, vazio em passage
   quartos dos criados (x -56 a -34, z -41 a -25) e observatório (x 34 a 54, z -44 a -27).
 
 Inimigo diferente em um grupo misto: metadado `creature` (PackedScene) no Marker3D; sem ele, vale o `creature` do Encounter.
+
+Letras dos inimigos nos geradores: g ghoul, c caçador, v gárgula, s sombrio, M mega, d doméstico, m mordomo, k cozinheiro, a criada, b besteiro.
+
+Itens: fogo grego nos curtumes, no beco dos fardos, no refeitório e nos quartos dos criados; cruz na capela do hospital; besta no fim do necrotério; mosquete na sala de jantar.

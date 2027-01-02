@@ -50,3 +50,4 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fogo grego e cruz: código, modelos, animações, efeitos, sons, textos e testes (ideia de Ramon) |
 | 01/01/2027 | Claude (Claude Code) | Cenas curtas ao obter itens: poses, câmera, frases em português e inglês, código e testes |
 | 01/01/2027 | Claude (Claude Code) | Tipos de ghoul: modelos, golpes, comportamento e testes (caçador, mega, sombrio, gárgula e armas dos domésticos pedidos por Ramon) |
+| 01/01/2027 | Claude (Claude Code) | Fases maiores: desenho das áreas novas, peças de cenário, distribuição de inimigos e itens, equilíbrio, robô que joga as fases e testes |
