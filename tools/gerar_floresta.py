@@ -488,7 +488,7 @@ def furnish(s):
 
 
 def forest():
-    s = Scene("Floresta", "Node3D", "forest", foe_strength=1.32, stage_name='"Floresta"', stage_subtitle='"A caminho da mansão"', ambience='"floresta_noite"')
+    s = Scene("Floresta", "Node3D", "forest", foe_strength=1.32, stage_name='"Floresta"', stage_subtitle='"A caminho da mansão"', ambience='"floresta_noite"', music='"floresta"')
     s.inst("Clima", "clima", (0, 0, 0))
     s.nodes[-1] = s.nodes[-1].split("\ntransform")[0]
     areas = open_cells()

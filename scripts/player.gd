@@ -10,7 +10,7 @@ signal samples_gained
 const ARMORS: Array[Dictionary] = [
 	{"name": "Sem sobretudo", "damage": 1.0},
 	{"name": "Sobretudo", "damage": 0.75},
-	{"name": "Chapéu e bandana", "damage": 0.6},
+	{"name": "Traje de caçador", "damage": 0.6},
 ]
 
 ## Amostras que um ponto custa, seja qual for.

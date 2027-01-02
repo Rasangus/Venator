@@ -116,7 +116,7 @@ func _on_boss_defeated() -> void:
 	if player.armor < 2:
 		player.armor = 2
 		await show_item("chapeu")
-		notice("Chapéu e bandana", "Matteo sofre 40% menos dano", "chapeu", 5.0)
+		notice("Traje de caçador", "Matteo sofre 40% menos dano", "chapeu", 5.0)
 	notice("O portão da floresta se abriu")
 
 

@@ -104,7 +104,7 @@ func _test_boss() -> void:
 	await _press("stake")
 	_check(bonfire.lit, "fogueira da encruzilhada acende")
 	var jonathan := await _start_boss()
-	_check(boss.awake and not stage.get_node("Nevoa").opened and main.hud.boss == jonathan and Music.playing() == "lobisomem", "chegar perto desperta Jonathan: névoa, música e barra")
+	_check(boss.awake and not stage.get_node("Nevoa").opened and main.hud.boss == jonathan and Music.playing() == "jonathan", "chegar perto desperta Jonathan: névoa, música e barra")
 	await _fresh(jonathan)
 	for attack: String in ["bolt", "roots"]:
 		await _fresh(jonathan)
