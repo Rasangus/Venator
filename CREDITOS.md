@@ -45,7 +45,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Efeitos sonoros refeitos: escolha, mistura e tratamento das gravações em código; sons de amostras, melhoria e menu |
 | 01/01/2027 | Claude (Claude Code) | Fase da mansão: desenho do mapa, cenário, código, comportamento do ghoul doméstico e do vampiro, sons, tela final e testes |
 | 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |
-| 01/01/2027 | A confirmar com Ramon | Imagem de referência de Stefan, enviada por ele |
+| 01/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Stefan, gerada por Ramon em janeiro de 2027 |
 | 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |
-| 02/01/2027 | A confirmar com Ramon | Imagem de referência de Jonathan, enviada por ele |
+| 02/01/2027 | ChatGPT (versão gratuita) | Imagem de referência de Jonathan, gerada por Ramon em janeiro de 2027 |
 | 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca e de Jonathan (este a partir dessa imagem) |
