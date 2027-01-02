@@ -318,7 +318,7 @@ func _draw_enemies() -> void:
 	var prompt := player.stake_candidate()
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		# As barras ficam sob os pés, para não tampar quem está atrás.
-		var at := _on_screen(ghoul.global_position if ghoul.state != Ghoul.State.DOWN else ghoul.stake_point()) + Vector2(0, 7)
+		var at := _on_screen(ghoul.stake_point()) + Vector2(0, 7)
 		if not ghoul.small_bars:
 			pass
 		elif ghoul.state == Ghoul.State.DOWN:

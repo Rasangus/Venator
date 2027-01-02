@@ -453,7 +453,7 @@ func _process_attack(delta: float) -> void:
 	if state_time >= _attack.lunge[0] and state_time < _attack.lunge[1]:
 		speed = _attack.lunge[2]
 		var target := _nearest_enemy(3.0, 60.0)
-		if target and flat_to(target.global_position).length() < 1.15:
+		if target and flat_to(target.global_position).length() - target.girth < 1.15:
 			speed = 0.0
 	var drift := Vector3.ZERO if speed > 0.0 else _wish() * ATTACK_DRIFT
 	_move_body(facing() * speed + drift, 90.0, delta)
@@ -623,11 +623,11 @@ func _fire() -> void:
 			Fx.tracer(get_parent(), muzzle, muzzle + ray * _clear_distance(ray, gun.data.range * 0.75))
 		for ghoul: Ghoul in _enemies():
 			if ghoul.is_active() and reaches(ghoul, gun.data.range, gun.data.spread * 2.0):
-				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.global_position).length()), "agilidade"))
+				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.global_position).length() - ghoul.girth), "agilidade"))
 		return
 
 	var target := _in_line(direction, gun.data.range)
-	var distance: float = flat_to(target.global_position).length() if target else _clear_distance(direction, gun.data.range)
+	var distance: float = flat_to(target.global_position).length() - target.girth if target else _clear_distance(direction, gun.data.range)
 	var end := global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.2)
 	if bolt:
 		Fx.bolt(get_parent(), muzzle, end)
@@ -645,10 +645,10 @@ func _in_line(direction: Vector3, reach: float) -> Ghoul:
 	for ghoul: Ghoul in _enemies():
 		var offset := flat_to(ghoul.global_position)
 		var along := offset.dot(direction)
-		if ghoul.is_active() and along > 0.0 and along < reach and (offset - direction * along).length() < 0.5 \
+		if ghoul.is_active() and along > 0.0 and along < reach + ghoul.girth and (offset - direction * along).length() < 0.5 + ghoul.girth \
 				and not wall_between(ghoul.global_position):
 			best = ghoul
-			reach = along
+			reach = along - ghoul.girth
 	return best
 
 
@@ -825,6 +825,16 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	return HitResult.HIT
 
 
+## Dano que corrói, como o da poça de praga: não interrompe nem empurra.
+func sicken(damage: float) -> void:
+	if state in [State.DEAD, State.STAKE, State.WAKE]:
+		return
+	health = maxf(0.0, health - damage * ARMORS[armor].damage)
+	model.flash(Fx.HEAL, 0.1)
+	if health <= 0.0:
+		die()
+
+
 ## Mata Matteo na hora. `how` é o clipe: "death" cai de joelhos; "fall" se debate na queda,
 ## com a câmera parada na beira.
 func die(how := "death") -> void:
@@ -917,9 +927,9 @@ func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO)
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
 		var offset := flat_to(ghoul.global_position)
-		if ghoul.is_active() and ghoul.is_seen() and offset.length() < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
+		if ghoul.is_active() and ghoul.is_seen() and offset.length() - ghoul.girth < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
 			best = ghoul
-			distance = offset.length()
+			distance = offset.length() - ghoul.girth
 	return best
 
 

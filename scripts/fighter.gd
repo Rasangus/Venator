@@ -10,6 +10,8 @@ const HIT_FLASH := Color("d8dcd2")
 @export var max_health := 100.0
 
 var health := 0.0
+## Raio do corpo além do comum. Golpes, tiros e explosões o descontam da distância.
+var girth := 0.0
 var state_time := 0.0
 var _freeze := 0.0
 var _knockback := Vector3.ZERO
@@ -57,7 +59,7 @@ func face(direction: Vector3) -> void:
 
 func reaches(target: Fighter, reach: float, arc: float) -> bool:
 	var offset := flat_to(target.global_position)
-	if offset.length() > reach or absf(target.global_position.y - global_position.y) > 1.5:
+	if offset.length() - target.girth > reach or absf(target.global_position.y - global_position.y) > 1.5:
 		return false
 	if offset.length() > 0.5 and rad_to_deg(facing().angle_to(offset)) > arc * 0.5:
 		return false

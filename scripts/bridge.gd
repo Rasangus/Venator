@@ -2,13 +2,16 @@ class_name Bridge
 extends Stage
 ## Ponte Carlos: a primeira metade ensina os controles. Os primeiros ghouls dão o sobretudo e um corpo guarda
 ## a flintlock. Uma grade que só abre pelo norte obriga o desvio pela Ilha Kampa, onde a chave do barqueiro abre
-## o caminho de volta. Vencer o último grupo abre o portão da cidade.
+## o caminho de volta. Diante do portão da cidade espera a Matriarca; vencê-la o abre.
 
 ## Passando deste ponto, debaixo da torre, a fase acaba.
 const EXIT_Z := -135.0
 ## Abaixo daqui, quem saiu da ponte não volta mais.
 const FALL_Y := -0.8
 const WATER_Y := -4.9
+## Daqui até o portão, na largura da ponte, é a luta com a Matriarca.
+const BOSS_Z := -111.5
+const BRIDGE_HALF := 5.0
 
 var has_key := false
 var finished := false
@@ -20,7 +23,8 @@ var _splash_at := Vector3.ZERO
 
 @onready var _first: Encounter = $Encontros/Primeiro
 @onready var _carriage: Encounter = $Encontros/Carruagem
-@onready var _guards: Encounter = $Encontros/Portao
+@onready var _boss: Encounter = $Encontros/Matriarca
+@onready var _fogs: Array[FogWall] = [$Nevoa, $NevoaGuarita]
 @onready var _shortcut: Barrier = $Passagens/AtalhoPonte
 @onready var _island_gate: Barrier = $Passagens/PortaoIlha
 @onready var _gate: Gate = $PortaoCidade
@@ -31,7 +35,8 @@ func _ready() -> void:
 	super()
 	for encounter: Encounter in [_first, _carriage]:
 		encounter.cleared.connect(_on_first_ghouls.bind(encounter))
-	_guards.cleared.connect(_on_guards_cleared)
+	_boss.woken.connect(_on_boss_woken)
+	_boss.cleared.connect(_on_boss_defeated)
 	$Flintlock.used.connect(_on_flintlock)
 	$Chave.used.connect(_on_key)
 	_shortcut.used.connect(_on_shortcut.bind(_shortcut))
@@ -55,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	if finished:
 		return
 	_watch_falls(delta)
+	_watch_boss()
 	_teach_by_events()
 	if player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
 		_finish()
@@ -119,6 +125,10 @@ func _reset_encounters() -> void:
 		_sunk = false
 		player.set_physics_process(true)
 	super()
+	for fog in _fogs:
+		fog.open()
+	if hud:
+		hud.boss = null
 
 
 ## Cada dica aparece uma vez só.
@@ -163,7 +173,30 @@ func _on_island_gate() -> void:
 		_refuse("Trancado. O barqueiro devia ter a chave")
 
 
-func _on_guards_cleared() -> void:
+# --- Chefe ---
+
+func _watch_boss() -> void:
+	if not _boss.awake and not _boss.defeated and not busy and player.state != Player.State.DEAD \
+			and player.global_position.z < BOSS_Z and absf(player.global_position.x) < BRIDGE_HALF:
+		_boss.wake()
+
+
+func _on_boss_woken() -> void:
+	for fog in _fogs:
+		fog.close()
+	Music.play("lobisomem", 1.0)
+	if hud:
+		hud.boss = _boss.ghouls[0]
+		hud.boss_name = "Matriarca, Flagelo da Praga"
+	show_scene("matriarca", _boss.ghouls[0])
+
+
+func _on_boss_defeated() -> void:
+	for fog in _fogs:
+		fog.open()
+	if hud:
+		hud.boss = null
+	Music.play(music, 5.0)
 	if not _gate.opened:
 		_gate.open()
 		notice("O portão se abriu")

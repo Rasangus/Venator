@@ -480,6 +480,39 @@ def lobisomem_uivo(_):
     return room(mix((howl, 1.0), (chest, 0.45), (rec("roar-3", 0.3, 2.3, semi=-5, hi=900, fade=1.2), 0.3)), 0.5, 2.4, 2400)
 
 
+# Matriarca: várias gargantas ao mesmo tempo, muito graves, com um choro agudo por cima do grito.
+
+@sound(-9.5, 3)
+def matriarca_rosnado(i):
+    name, end, semi = (("zombie-2", 1.4, -10), ("zombie-4", 0.78, -9), ("roar-2", 1.0, -9))[i]
+    return room(drive(mix((growl(rec(name, 0, end, semi, hi=3500, fade=0.3), 30, 0.5), 1.0),
+                          (growl(rec("zombie-1", 0.1, 1.0, semi=-7 - i, hi=2000, fade=0.3), 24, 0.6), 0.7, 0.05),
+                          (rec("roar-5", 0, 0.7, semi=-13, hi=500, fade=0.3), 0.7)), 2.2), 0.22, 1.2)
+
+
+@sound(-7.5)
+def matriarca_grito(_):
+    wail = growl(rec("zombie-3", semi=-5, lo=200, fade=0.3), 62, 0.35)
+    second = growl(rec("zombie-5", semi=-8, lo=150, fade=0.3), 48, 0.4)
+    return room(drive(mix((wail, 1.0), (second, 0.9, 0.18), (rec("zombie-3", semi=-9, lo=200, fade=0.3), 0.8, 0.5),
+                          (rec("roar-1", 0, 1.5, semi=-9, hi=1200, fade=0.8), 0.9), (rec("roar-3", 0, 1.6, semi=-8, hi=900, fade=0.8), 0.7, 0.55),
+                          (rec("hiss-2", 0, 0.9, semi=-9, lo=600, fade=0.4), 0.3, 0.2)), 2.3), 0.4, 2.2, 2600)
+
+
+@sound(-9.0, 3)
+def matriarca_ferido(i):
+    name, start, end, semi = (("zombie-5", 0.05, 0.6, -7), ("zombie-3", 0.02, 0.6, -9), ("zombie-1", 0.3, 0.9, -6))[i]
+    return room(drive(mix((growl(rec(name, start, end, semi, fade=0.25), 44, 0.45), 1.0),
+                          (rec("roar-4", 0.02, 0.65, semi=-10, hi=900, fade=0.3), 0.8)), 2.0), 0.2, 1.0)
+
+
+@sound(-13.0, 2)
+def matriarca_praga(i):
+    """Golfada: sai da boca dela e cai no chão."""
+    return room(mix((rec(pick(("squish-3", "squish-5"), i), 0, 0.3, semi=-9, fade=0.08), 1.0), (rec("splash-1", 0.03, 0.5, semi=-11, hi=2600), 0.8),
+                    (rec("bubbles-1", 0.05, 0.6, semi=-8, hi=1500), 0.4, 0.1), (thump(0.3, 130, 50, 12), 0.8)), 0.2, 0.9)
+
+
 # Vampiro.
 
 @sound(-9.0, 3)

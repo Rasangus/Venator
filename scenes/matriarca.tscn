@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/matriarch.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/variation_model.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ghoul_mega.tscn" id="3"]
+
+[sub_resource type="CylinderShape3D" id="corpo"]
+radius = 1.9
+height = 3.0
+
+[node name="Matriarca" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+samples = 5
+max_health = 1100.0
+turn_rate = 2.2
+attack_pause = Vector2(0.8, 1.5)
+rage_pause = Vector2(0.5, 1.1)
+rage_chain = 0.25
+max_attackers = 9
+stun_limit = 400.0
+max_posture = 300.0
+posture_regen = 9.0
+broken_time = 4.0
+parry_posture = 80.0
+death_time = 3.0
+wake_sound = "matriarca_grito"
+hurt_sound = "matriarca_ferido"
+small_bars = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("corpo")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Corpo" parent="Model" instance=ExtResource("3")]

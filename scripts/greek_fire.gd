@@ -53,7 +53,7 @@ func explode(at: Vector3) -> void:
 	hit.from = at
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
 		var gap := ghoul.global_position - at
-		if Vector2(gap.x, gap.z).length() > hit.radius or absf(gap.y) > 2.0 or _blocked(at, ghoul):
+		if Vector2(gap.x, gap.z).length() - ghoul.girth > hit.radius or absf(gap.y) > 2.0 or _blocked(at, ghoul):
 			continue
 		if ghoul.take_hit(thrower, hit) == Fighter.HitResult.HIT:
 			ghoul.ignite(hit.burn[0], hit.burn[1])

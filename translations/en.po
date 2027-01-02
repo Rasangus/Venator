@@ -292,6 +292,9 @@ msgstr "Prague, 19th century"
 msgid "Onde a praga começou"
 msgstr "Where the plague began"
 
+msgid "Matriarca, Flagelo da Praga"
+msgstr "Matriarch, Scourge of the Plague"
+
 msgid "Stefan, tenente da guarda"
 msgstr "Stefan, Lieutenant of the Guard"
 
