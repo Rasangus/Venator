@@ -69,7 +69,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
 - `scripts/progress.gd`: armadura, armas, curas, amostras e pontos que passam de uma fase para a outra.
-- Melhorias: `SKILLS` e `SKILL_COST`, em `scripts/player.gd`, têm as habilidades, quanto cada ponto soma e o custo. `samples`, em cada inimigo, diz quantas amostras ele rende ao morrer de vez (o lobisomem, cinco). O painel da fogueira é `scripts/upgrade_panel.gd`; as amostras deixadas ao morrer ficam em `Stage.lost_samples`.
+- Melhorias: `SKILLS` e `SKILL_COST`, em `scripts/player.gd`, têm as habilidades, quanto cada ponto soma e o custo. `samples`, em cada inimigo, diz quantas amostras ele rende ao morrer de vez (o mega ghoul, três; o lobisomem, cinco). O painel da fogueira é `scripts/upgrade_panel.gd`; as amostras deixadas ao morrer ficam em `Stage.lost_samples`.
 - `scripts/barrier.gd`: passagem fechada. `one_way` só abre pelo lado +Z; `blocker` é o portão ou as tábuas.
 - Os ghouls contornam prédios por um mapa de caminhos feito ao abrir a fase (`Stage._bake_paths`). Longe demais, desistem e voltam ao lugar.
 - `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.

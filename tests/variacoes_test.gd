@@ -119,7 +119,8 @@ func _check_rules(file: String) -> void:
 	await _tap("stake")
 	await _wait(150)
 	_check(is_instance_valid(ghoul) and ghoul.is_gone() and ghoul.visible and ghoul.collision_layer == 0, "%s: estaca mata e o corpo fica" % file)
-	_check(player.samples == samples + 1, "%s: dá uma amostra" % file)
+	var gain := 3 if file == "mega" else 1
+	_check(player.samples == samples + gain, "%s: amostras ao morrer: %d" % [file, gain])
 
 
 func _check_hunter() -> void:
