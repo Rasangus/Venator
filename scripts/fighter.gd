@@ -57,13 +57,19 @@ func face(direction: Vector3) -> void:
 	turn_to(direction, 1000.0, 1.0)
 
 
+## Onde golpes e tiros vindos de `_from` o encontram. Chefes gigantes devolvem a parte do corpo ao alcance.
+func touch_point(_from: Vector3) -> Vector3:
+	return global_position
+
+
 func reaches(target: Fighter, reach: float, arc: float) -> bool:
-	var offset := flat_to(target.global_position)
-	if offset.length() - target.girth > reach or absf(target.global_position.y - global_position.y) > 1.5:
+	var point := target.touch_point(global_position)
+	var offset := flat_to(point)
+	if offset.length() - target.girth > reach or absf(point.y - global_position.y) > 1.5:
 		return false
 	if offset.length() > 0.5 and rad_to_deg(facing().angle_to(offset)) > arc * 0.5:
 		return false
-	return not wall_between(target.global_position)
+	return not wall_between(point)
 
 
 func wall_between(point: Vector3) -> bool:

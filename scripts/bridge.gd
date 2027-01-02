@@ -186,7 +186,7 @@ func _on_boss_woken() -> void:
 	for fog in _fogs:
 		fog.close()
 	Music.play("lobisomem", 1.0)
-	player.camera_rig.lean_to = _boss.ghouls[0]
+	player.camera_rig.lean_to = _boss.ghouls[0].get_node("Foco")
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Matriarca, Flagelo da Praga"

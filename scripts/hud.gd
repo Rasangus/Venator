@@ -355,7 +355,7 @@ func _on_screen(point: Vector3) -> Vector2:
 
 
 func _draw_reticle(ghoul: Ghoul) -> void:
-	var at := _on_screen(ghoul.global_position + Vector3.UP * 0.9)
+	var at := _on_screen(ghoul.touch_point(player.global_position) + Vector3.UP * 0.9)
 	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		var corner := at + side * 7
 		draw_rect(Rect2(corner, Vector2.ONE).grow(1), INK)
