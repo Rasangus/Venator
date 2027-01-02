@@ -1,12 +1,13 @@
 extends SceneTree
 ## Cenas ao obter itens: pegar cada item de verdade, com o jogo parado, pular e voltar ao normal.
-## godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte (ou cidade, hospital, mansao)
+## godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte (ou cidade, hospital, floresta, mansao)
 ## Com --shots=pasta (e sem --headless), salva três imagens de cada cena; --only=nome limita a um item.
 
 const ITEMS := {
 	"ponte": ["Flintlock", "Chave", "sobretudo"],
 	"cidade": ["Machado", "Bacamarte", "Chave", "Frasco"],
 	"hospital": ["Revolver", "ChaveDiretor", "Besta", "Chave", "Frasco", "chapeu"],
+	"floresta": ["Frasco"],
 	"mansao": ["Claymore", "Mosquete", "BrasaoAposentos", "BrasaoCapela", "Frasco"],
 }
 const SHOTS := {"pegar": 0.62, "erguer": 2.0, "olhar": 3.5}

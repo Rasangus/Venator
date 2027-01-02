@@ -845,3 +845,67 @@ msgstr "Enough manners."
 
 msgid "São Miguel, a cidade é sua outra vez."
 msgstr "Saint Michael, the city is yours again."
+
+# Floresta
+msgid "Floresta"
+msgstr "Forest"
+
+msgid "A caminho da mansão"
+msgstr "On the road to the mansion"
+
+msgid "O portão da floresta se abriu"
+msgstr "The gate to the forest has opened"
+
+msgid "Orla da Mata"
+msgstr "Forest Edge"
+
+msgid "Encruzilhada"
+msgstr "Crossroads"
+
+msgid "Charco"
+msgstr "The Mire"
+
+msgid "Árvore dos Enforcados"
+msgstr "The Hanging Tree"
+
+msgid "Serraria"
+msgstr "Sawmill"
+
+msgid "Capela da Ordem"
+msgstr "Chapel of the Order"
+
+msgid "Cabana"
+msgstr "Hovel"
+
+msgid "Barranco"
+msgstr "The Gully"
+
+msgid "Clareira"
+msgstr "The Glade"
+
+msgid "Queimar o fetiche"
+msgstr "Burn the effigy"
+
+msgid "Examinar as raízes"
+msgstr "Examine the roots"
+
+msgid "O último fetiche queimou"
+msgstr "The last effigy has burned"
+
+msgid "As raízes da trilha do norte caíram"
+msgstr "The roots on the north trail have fallen"
+
+msgid "Fetiche queimado"
+msgstr "Effigy burned"
+
+msgid "Ainda há %d prendendo as raízes do norte"
+msgstr "%d still bind the roots to the north"
+
+msgid "Três fetiches alimentam estas raízes"
+msgstr "Three effigies feed these roots"
+
+msgid "As raízes ainda não secaram"
+msgstr "The roots have not withered yet"
+
+msgid "Jonathan, traidor da ordem"
+msgstr "Jonathan, traitor of the Order"

@@ -62,7 +62,7 @@ func _run() -> void:
 		await _bot_fight(["mordomo", "besteiro"])
 	if part in ["", "fases"]:
 		main.free()
-		for stage: String in ["ponte", "cidade", "hospital", "mansao"]:
+		for stage: String in ["ponte", "cidade", "hospital", "floresta", "mansao"]:
 			await _check_stage(stage)
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
 	quit(1 if failures else 0)

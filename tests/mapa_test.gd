@@ -1,9 +1,9 @@
 extends SceneTree
-## Mapa (M): chão das quatro fases, descoberta, portões, nomes, tecla e jogo salvo.
+## Mapa (M): chão das fases, descoberta, portões, nomes, tecla e jogo salvo.
 ## godot --headless --path . --fixed-fps 60 -s tests/mapa_test.gd
 ## Com -- --shots=pasta (e sem --headless), só salva imagens do mapa inteiro e de uma parte, nos dois idiomas.
 
-const PHASES := {"ponte": Progress.BRIDGE, "cidade": Progress.CITY, "hospital": Progress.HOSPITAL, "mansao": Progress.MANSION}
+const PHASES := {"ponte": Progress.BRIDGE, "cidade": Progress.CITY, "hospital": Progress.HOSPITAL, "floresta": Progress.FOREST, "mansao": Progress.MANSION}
 
 var failures := 0
 var shots := ""

@@ -37,6 +37,17 @@ const SCENES := {
 		{"who": "matteo", "time": 3.4, "yaw": 25.0, "pitch": -4.0, "texel": 0.0095, "height": 1.45,
 			"drift": 0.12, "clip": "bow_head"},
 	],
+	"jonathan": [
+		{"who": "chefe", "both": true, "time": 3.0, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4, "clip": "stand"},
+		{"who": "chefe", "time": 2.8, "yaw": 24.0, "pitch": -2.0, "texel": 0.0115, "height": 1.45, "drift": 0.12, "clip": "greet",
+			"sounds": [[0.7, "feitico", 0.0]], "cue": [0.9, "_light_hand"]},
+		{"who": "matteo", "time": 2.6, "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
+			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
+	],
+	"jonathan_furia": [
+		{"who": "chefe", "time": 3.2, "yaw": 15.0, "pitch": -6.0, "texel": 0.023, "height": 2.0, "drift": 0.0, "clip": "transform",
+			"sounds": [[0.1, "feitico", 2.0]], "shake": [1.4, 1.0], "cue": [1.4, "_take_off"]},
+	],
 	"vampiro": [
 		{"who": "matteo", "both": true, "time": 2.4, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4},
 		{"who": "chefe", "time": 3.4, "line": "Doutor D'leroy. A Ordem ainda manda padres?", "yaw": -18.0, "pitch": -2.0, "texel": 0.012, "height": 1.4, "drift": 0.12, "clip": "bow"},
@@ -239,6 +250,21 @@ func _turn_beast() -> void:
 func _open_wings() -> void:
 	boss.model.sword.hide()
 	Fx.burst(self, boss.global_position + Vector3.UP * 1.6, Fx.BLOOD, 60, 7.0, Vector3.UP, 0.05, 0.9, 120.0)
+
+
+## Fogo-fátuo na mão erguida de Jonathan.
+func _light_hand() -> void:
+	var at := boss.global_position + Vector3.UP * 1.6 + boss.facing() * 0.35 + boss.facing().cross(Vector3.UP) * 0.35
+	Fx.burst(self, at, HexBolt.GLOW, 24, 1.6, Vector3.UP, 0.035, 1.3, 60.0)
+	Fx.light(self, at, HexBolt.GLOW, 3.0, 3.0, 1.6)
+
+
+## Jonathan deixa o chão num redemoinho de folhas.
+func _take_off() -> void:
+	var jonathan: Warlock = boss
+	jonathan.rise_burst(self)
+	var rising := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rising.tween_property(jonathan, "lift", jonathan.height, 0.9)
 
 
 func _restore() -> void:

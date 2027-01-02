@@ -96,7 +96,7 @@ func _test_route() -> void:
 	_steer(Vector3.ZERO)
 	_check(stage.finished, "passar do portão encerra a fase")
 	await _wait(60)
-	_check(current_scene != null and current_scene.scene_file_path == Progress.MANSION, "e abre a mansão")
+	_check(current_scene != null and current_scene.scene_file_path == Progress.FOREST, "e abre a floresta")
 
 
 func _kill_boss() -> void:

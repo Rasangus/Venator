@@ -1,9 +1,10 @@
 extends SceneTree
 ## Cenas da história: começam, param o jogo, acabam, podem ser puladas e não se repetem.
-## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou lobisomem, lobisomem_fim, vampiro, vampiro_furia, final)
+## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou lobisomem, lobisomem_fim, jonathan, jonathan_furia, vampiro, vampiro_furia, final)
 ## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros.
 
-const PLACES := {"abertura": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
+const PLACES := {"abertura": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "jonathan": "floresta", "jonathan_furia": "floresta",
+	"vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
 
 var failures := 0
 var id := "abertura"
@@ -80,7 +81,9 @@ func _run() -> void:
 		if boss is Werewolf:
 			_check(boss.model.visible and not boss.human.visible, "Stefan já é o lobisomem")
 		_check(boss.visible and boss.state == Ghoul.State.CHASE and boss.ai_enabled, "o chefe parte para a luta")
-		if id == "vampiro_furia":
+		if id == "jonathan_furia":
+			_check(boss.enraged and boss.is_airborne(), "já no ar")
+		elif id == "vampiro_furia":
 			_check(boss.enraged and not boss.model.sword.visible, "já sem o sabre")
 		else:
 			await _test_second_try()
@@ -102,8 +105,8 @@ func _trigger() -> void:
 		await _wait(2)
 		return
 	var boss: Boss = stage._boss.ghouls[0]
-	if id == "vampiro_furia":
-		Progress.seen_scenes["vampiro"] = true
+	if id.ends_with("_furia"):
+		Progress.seen_scenes[id.trim_suffix("_furia")] = true
 	elif id == "lobisomem_fim":
 		Progress.seen_scenes["lobisomem"] = true
 	elif boss is Werewolf:
@@ -124,7 +127,7 @@ func _trigger() -> void:
 			await physics_frame
 			if paused:
 				break
-	if id == "vampiro_furia":
+	if id.ends_with("_furia"):
 		boss.health = boss.max_health * 0.5
 		boss.take_hit(player, player.weapon.attacks[player.weapon.light])
 		for i in 120:
