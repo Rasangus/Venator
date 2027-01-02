@@ -108,9 +108,7 @@ def island():
     s.save("props/moinho")
 
     s = Scene("Sacas", "StaticBody3D")
-    for x, y, z, a in ((-.5, .22, 0, 8), (.45, .22, .1, -12), (0, .62, 0, 20), (.1, .22, .8, 80)):
-        s.mesh("Saca", (.9, .42, .6), "moldura", (x, y, z), (0, a, 0))
-        s.mesh("Boca", (.14, .2, .3), "couro", (x + .48, y, z), (0, a, 0))
+    s.model("Pilha", "sacas")
     s.solid((2, 1, 1.6), (0, .5, .3))
     s.save("props/sacas")
 
@@ -288,9 +286,7 @@ def manor():
     s = Scene("CamaDossel", "StaticBody3D")
     s.mesh("Estrado", (2.4, .4, 3), "madeira", (0, .3, 0))
     s.mesh("Colchao", (2.2, .3, 2.8), "moldura", (0, .62, 0))
-    s.mesh("Colcha", (2.3, .1, 1.9), "tapete", (0, .8, .45))
-    for x in (-.55, .55):
-        s.mesh("Travesseiro", (.8, .2, .5), "pedra", (x, .84, -1))
+    s.model("Roupa", "coberta_dossel", (0, .77, 0))
     s.mesh("Cabeceira", (2.4, 1.6, .16), "couro", (0, 1, -1.5))
     for x in (-1.15, 1.15):
         for z in (-1.45, 1.45):
@@ -339,7 +335,7 @@ def manor():
     for i in range(5):
         for a, b in ((-.9 + i * .45, .9), (-.9 + i * .45, -.9), (.9, -.9 + i * .45), (-.9, -.9 + i * .45)):
             s.mesh("Barra", (.07, 2.2, .07), "aco", (a, 1.2, b))
-    s.mesh("Mancha", (1.1, .02, .9), "tapete", (0, .17, .1), (0, 16, 0))
+    s.model("Mancha", "mancha", (0, .15, .1), (0, 16, 0), 1.0)
     s.solid((1.9, 2.3, 1.9), (0, 1.15, 0))
     s.save("props/jaula")
 

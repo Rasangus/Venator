@@ -17,7 +17,7 @@ def item(s, scene, pos, r, scale):
 
 # --- Peças ---
 
-def bed(s, parent=".", tidy=False):
+def bed(s, parent=".", cloth=("leito_sujo", "leito_morto")):
     """Cabeceira em -Z."""
     for z, h in ((-1.02, 1.15), (1.02, .75)):
         for x in (-.44, .44):
@@ -26,27 +26,20 @@ def bed(s, parent=".", tidy=False):
             s.mesh("Barra", (.9, .06, .06), "ferro", (0, y, z), parent=parent)
         s.mesh("Barra", (.05, .4, .05), "ferro", (0, h - .2, z), parent=parent)
     s.mesh("Estrado", (.9, .08, 2), "ferro", (0, .36, 0), parent=parent)
-    s.mesh("Colchao", (.86, .2, 1.94), "pedra", (0, .49, 0), parent=parent)
-    s.mesh("Travesseiro", (.6, .14, .36), "aco", (0, .64, -.74), (8, 0, 0), parent=parent)
-    if tidy:
-        s.mesh("Coberta", (.94, .1, 1.2), "reboco_verde", (0, .6, .36), parent=parent)
-    else:
-        s.mesh("Lencol", (.96, .12, .75), "aco", (.05, .6, .5), (0, 9, 3), parent=parent)
-        s.mesh("Mancha", (.5, .02, .6), "faixa", (.03, .6, -.1), (0, 20, 0), parent=parent)
+    s.model("Roupa", cloth, parent=parent)
 
 
 def props():
-    for name, tidy in (("leito", False), ("leito_arrumado", True)):
+    for name, cloth in (("leito", ("leito_sujo", "leito_morto")), ("leito_arrumado", "leito_arrumado")):
         s = Scene("Leito", "StaticBody3D")
-        bed(s, tidy=tidy)
+        bed(s, cloth=cloth)
         s.solid((1, 1.2, 2.1), (0, .6, 0))
         s.save(f"props/{name}")
 
     s = Scene("LeitoTombado", "StaticBody3D")
     s.node("Tombado", "Node3D", transform=xf((.5, .5, 0), (0, 0, 97)))
-    bed(s, "Tombado")
-    s.nodes = [n for n in s.nodes if 'name="Travesseiro"' not in n]
-    s.mesh("Travesseiro", (.6, .14, .36), "aco", (-.9, .08, -.5), (0, 30, 0))
+    bed(s, "Tombado", "colchao")
+    s.model("Roupa", "leito_caido", (0, .01, 0))
     s.solid((1.3, 1.2, 2.1), (0, .6, 0))
     s.save("props/leito_tombado")
 
@@ -55,7 +48,7 @@ def props():
         x = -.95 + i * .95
         s.mesh("Quadro", (1.02, 1.8, .05), "madeira", (x, .98, 0), (0, a, 0))
         s.mesh("Pano", (.88, 1.5, .08), "pedra", (x, 1, 0), (0, a, 0))
-    s.mesh("Mancha", (.3, .6, .1), "faixa", (.95, .95, 0), (0, 28, 0))
+    s.model("Mancha", "mancha", (.97, .95, .05), (90, 28, 0), .5)
     s.solid((2.9, 1.9, .5), (0, .95, 0))
     s.save("props/biombo")
 
@@ -114,19 +107,14 @@ def props():
     s = Scene("LajeMorto", "StaticBody3D")
     s.mesh("Base", (.6, .7, 1.3), "pedra_fuligem", (0, .35, 0))
     s.mesh("Tampo", (1.1, .16, 2.2), "pedra", (0, .78, 0))
-    for size, pos in (((.34, .26, .34), (0, .98, -.82)), ((.66, .3, .8), (0, 1, -.25)), ((.56, .24, .9), (0, .97, .5)), ((.44, .34, .2), (0, 1.02, .98))):
-        s.mesh("Lencol", size, "aco", pos)
-    s.mesh("Mancha", (.34, .02, .4), "faixa", (.05, 1.155, -.25), (0, 12, 0))
-    s.mesh("Braco", (.1, .5, .12), "pele", (.6, .68, -.2), (0, 0, 8))
+    s.model("Morto", ("morto_a", "morto_b", "morto_c"))
     s.solid((1.15, 1.2, 2.25), (0, .6, 0))
     s.save("props/laje_morto")
 
     s = Scene("LajeVazia", "StaticBody3D")
     s.mesh("Base", (.6, .7, 1.3), "pedra_fuligem", (0, .35, 0))
     s.mesh("Tampo", (1.1, .16, 2.2), "pedra", (0, .78, 0))
-    s.mesh("Lencol", (.9, .06, .8), "aco", (.25, .88, .5), (0, 14, -3))
-    s.mesh("Lencol", (.06, .7, .8), "aco", (.6, .55, .55), (0, 14, 0))
-    s.mesh("Mancha", (.6, .02, .9), "faixa", (-.05, .87, -.4), (0, 8, 0))
+    s.model("Lencol", "lencol_vazio")
     s.solid((1.15, 1.2, 2.25), (0, .6, 0))
     s.save("props/laje_vazia")
 
@@ -154,7 +142,7 @@ def props():
     s.node("Mesa", "StaticBody3D")
     s.mesh("Coluna", (.3, .45, .8, 8), "ferro", (0, .4, 0), kind="cyl", parent="Mesa")
     s.mesh("Tampo", (2.4, .14, 1), "madeira", (0, .86, 0), parent="Mesa")
-    s.mesh("Mancha", (1.1, .02, .7), "faixa", (-.3, .94, 0), (0, 10, 0), parent="Mesa")
+    s.model("Mancha", "mancha", (-.25, .93, 0), (0, 10, 0), .8, "Mesa")
     for x in (-.75, .55):
         s.mesh("Correia", (.12, .03, 1.06), "couro", (x, .95, 0), parent="Mesa")
     s.solid((2.4, 1.2, 1), (0, .6, 0), parent="Mesa")

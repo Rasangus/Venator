@@ -54,8 +54,8 @@ def props():
     for x, h in ((-2.2, .3), (2.2, .24), (0, .36)):
         s.mesh("Vela", (.05, .06, h, 6), "moldura", (x, 1.05 + h / 2, 0), kind="cyl")
         s.mesh("Chama", (.08, .15, .08), "lampiao_luz", (x, 1.14 + h, 0))
-    s.mesh("Mancha", (1.5, .02, .8), "faixa", (3, 1.07, .1), (0, 14, 0))
-    s.mesh("Mancha", (.5, .5, .03), "faixa", (3, .88, 1))
+    s.model("Mancha", "mancha", (3, 1.065, .1), (0, 14, 0), 1.1)
+    s.model("Mancha", "mancha", (3, .84, .985), (90, 0, 0), .36)
     s.light("Luz", (0, 2, 0), CANDLE, 1.8, 7)
     s.solid((9, 1.3, 1.9), (0, .65, 0))
     s.save("props/mesa_banquete")
@@ -108,16 +108,7 @@ def props():
 
     s = Scene("Armadura", "StaticBody3D")
     s.mesh("Base", (.9, .2, .9), "pedra_fuligem", (0, .1, 0))
-    for x in (-.17, .17):
-        s.mesh("Perna", (.24, .85, .28), "aco", (x, .62, 0))
-        s.mesh("Ombro", (.3, .28, .36), "aco", (x * 2.5, 1.78, 0))
-        s.mesh("Braco", (.18, .7, .2), "ferro", (x * 2.7, 1.35, .04))
-    s.mesh("Saiote", (.6, .25, .4), "ferro", (0, 1.1, 0))
-    s.mesh("Peito", (.62, .68, .42), "aco", (0, 1.55, 0))
-    s.mesh("Elmo", (.32, .38, .36), "aco", (0, 2.1, .02))
-    s.mesh("Viseira", (.26, .05, .05), "cartola", (0, 2.13, .2))
-    s.mesh("Haste", (.06, 2.7, .06), "madeira", (.62, 1.4, .2))
-    s.mesh("Lamina", (0, .12, .5, 4), "aco", (.62, 2.95, .2), kind="cyl")
+    s.model("Arnes", ("armadura_espada", "armadura_alabarda"), (0, .2, 0))
     s.solid((1, 2.2, .9), (0, 1.1, 0))
     s.save("props/armadura")
 
@@ -126,11 +117,10 @@ def props():
     for x in (-1.5, 1.5):
         for z in (-.5, .5):
             s.mesh("Pe", (.16, .86, .16), "madeira", (x, .43, z))
-    s.mesh("Carne", (.9, .3, .5), "faixa", (-.5, 1.14, 0), (0, 24, 0))
-    s.mesh("Osso", (.6, .1, .1), "moldura", (.05, 1.12, .2), (0, 24, 0))
+    s.model("Pernil", "pernil", (-.45, 1.01, 0), (0, -24, 0), 1.2)
     s.mesh("Cutelo", (.5, .34, .04), "aco", (.75, 1.2, -.1), (0, 15, 8))
     s.mesh("Cabo", (.3, .07, .07), "couro", (1.12, 1.26, -.2), (0, 15, 8))
-    s.mesh("Mancha", (1.5, .02, .9), "tapete", (-.3, 1.01, .05), (0, 9, 0))
+    s.model("Mancha", "mancha", (-.3, 1.002, .05), (0, 9, 0), 1.15)
     s.solid((3.4, 1.3, 1.3), (0, .65, 0))
     s.save("props/mesa_cozinha")
 
