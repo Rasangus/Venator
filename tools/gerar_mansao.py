@@ -229,7 +229,7 @@ OPEN = {
     "estufa": (-38, -17, -22, 0),
     "porta_cocheira": (14, 17, -13, -10),
     "cocheira": (17, 38, -22, 0),
-    # Ala oeste: quartos dos criados, adega e aposentos do conde.
+    # Ala oeste: quartos dos criados, adega e aposentos do lorde.
     "porta_criados": (-34, -31, -37, -34),
     "criados": (-56, -34, -42, -27),
     "porta_adega": (-34, -31, -55, -52),
@@ -261,7 +261,7 @@ WALL = {"jardim": "pedra_escura", "terraco": "pedra", "saguao": "papel_vinho", "
         "profana": "pedra_escura"}
 NAMES = {"jardim": "Jardim", "saguao": "Saguão", "jantar": "Sala de jantar", "cozinha": "Cozinha", "biblioteca": "Biblioteca", "cripta": "Cripta",
          "galeria": "Galeria", "salao": "Salão de baile", "terraco": "Terraço", "estufa": "Estufa", "cocheira": "Cocheira", "criados": "Criadagem",
-         "adega": "Adega", "aposentos": "Aposentos do conde", "observatorio": "Observatório", "laboratorio": "Laboratório", "profana": "Capela profana"}
+         "adega": "Adega", "aposentos": "Aposentos do lorde", "observatorio": "Observatório", "laboratorio": "Laboratório", "profana": "Capela profana"}
 ZONES = ("adega", "aposentos", "laboratorio", "profana")
 FACADE = 8.5
 
@@ -504,7 +504,7 @@ def furnish(s):
     put("Garrafeira", "garrafeira", (-52, -46.7), (-46, -46.7), (-38, -46.7))
     put("Barris", "barris", (-35.4, -61.6), (-35.3, -48), (-56.6, -57.5, 90))
     put("Castical", "castical_de_pe", (-47, -50), (-49, -62.2), (-44, -62.2), (-34.8, -56.5))
-    # Aposentos do conde.
+    # Aposentos do lorde.
     put("CamaDossel", "cama_dossel", (-36.5, -81.6))
     put("Lareira", "lareira", (-27, -83.4))
     put("Estante", "estante", (-48.6, -75, 90), (-21, -75, -90), (-21, -72.2, -90))

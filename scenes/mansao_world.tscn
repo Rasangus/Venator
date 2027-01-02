@@ -12258,7 +12258,7 @@ metadata/zone = false
 [node name="Aposentos" type="Node3D" parent="Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -75)
 metadata/rect = Rect2(-50, -84, 30, 18)
-metadata/label = "Aposentos do conde"
+metadata/label = "Aposentos do lorde"
 metadata/zone = true
 
 [node name="Volta_aposentos" type="Node3D" parent="Areas"]

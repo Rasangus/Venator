@@ -720,8 +720,8 @@ msgstr "Servants' Quarters"
 msgid "Adega"
 msgstr "Wine Cellar"
 
-msgid "Aposentos do conde"
-msgstr "Count's Chambers"
+msgid "Aposentos do lorde"
+msgstr "Lord's Chambers"
 
 msgid "Observatório"
 msgstr "Observatory"

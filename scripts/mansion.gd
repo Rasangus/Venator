@@ -1,7 +1,7 @@
 class_name Mansion
 extends Stage
 ## Mansão do vampiro: jardim com a claymore, saguão com a fogueira e duas alas. A oeste: jantar, cozinha, adega
-## e aposentos do conde. A leste: biblioteca, cripta, laboratório e capela profana. Cada ala guarda uma metade
+## e aposentos do lorde. A leste: biblioteca, cripta, laboratório e capela profana. Cada ala guarda uma metade
 ## do brasão no fundo e volta para a galeria; as duas abrem o salão de baile, onde o vampiro espera.
 ## Vencê-lo traz o amanhecer e abre o terraço, que encerra o jogo.
 
