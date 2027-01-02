@@ -20,7 +20,7 @@ const SCENES := {
 	"chave_hospital": {"pose": "hold", "line": "Do hospital. Ninguém voltou para trancar a porta."},
 	"chave_patio": {"pose": "hold", "line": "Do pátio. É de lá que vêm os uivos."},
 	"chave_barqueiro": {"pose": "hold", "line": "O barqueiro não vai mais precisar dela."},
-	"chave_diretor": {"pose": "hold", "line": "O diretor se trancou. Não adiantou."},
+	"chave_diretor": {"pose": "hold", "line": "A chave reserva. Continua na mesa de Matteo."},
 	"brasao_metade": {"pose": "hold", "line": "Meio brasão. A casa esconde a outra parte."},
 	"brasao": {"pose": "hold", "line": "As duas metades se encaixam. O salão espera."},
 	"fogo_grego": {"pose": "hold", "line": "A água não o apaga. Os mortos também não."},

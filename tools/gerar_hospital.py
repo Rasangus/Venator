@@ -215,7 +215,7 @@ FLOOR = {"enfermaria": "assoalho", "botica": "assoalho", "patio": "calcamento", 
 WALL = {"enfermaria": "reboco_verde", "cirurgia": "reboco_verde", "patio": "pedra", "necroterio": "pedra_escura",
         "isolamento": "reboco_verde", "claustro": "pedra", "refeitorio": "reboco_ocre", "diretor": "papel_verde", "capela": "pedra", "caldeira": "pedra_escura"}
 NAMES = {"saguao": "Saguão", "enfermaria": "Enfermaria", "botica": "Botica", "cirurgia": "Cirurgia", "necroterio": "Necrotério", "patio": "Pátio",
-         "isolamento": "Isolamento", "claustro": "Claustro", "refeitorio": "Refeitório", "diretor": "Gabinete", "capela": "Capela",
+         "isolamento": "Isolamento", "claustro": "Claustro", "refeitorio": "Refeitório", "diretor": "Gabinete de Matteo", "capela": "Capela",
          "lavanderia": "Lavanderia", "caldeira": "Caldeiras"}
 ZONES = ("isolamento", "claustro", "capela")
 
@@ -347,7 +347,7 @@ def windows(s, built):
         window(x, -72, False)
     for x in (-54, -48, -42):
         window(x, -90, False)
-    for z in (-67, -56):
+    for z in (-67, -57):
         window(-29, z, True)
     window(-23, -70, False, lit=True)
     for x in (44, 56):
@@ -358,6 +358,18 @@ def windows(s, built):
         window(x, -21, False)
     window(19, -10, True)
     window(56, -20, False)
+    # Emblema da Ordem de São Miguel, de Matteo: a espada do arcanjo entre duas asas, sobre um escudo.
+    def order(x, z, west):
+        mount(s, built, x, z, west, (("Escudo", (1.5, 1.7, .12), "faixa_predio", 2.7), ("Borda", (1.7, .14, .18), "latao_predio", 3.5),
+                                     ("Borda", (1.7, .14, .18), "latao_predio", 1.9), ("Lamina", (.14, 1.3, .2), "aco_predio", 2.55),
+                                     ("Guarda", (.6, .12, .22), "latao_predio", 3.05), ("Punho", (.12, .3, .2), "latao_predio", 3.25)))
+        for side in (-1, 1):
+            for i in range(3):
+                d = side * (.3 + i * .14)
+                mount(s, built, x + (0 if west else d), z + (d if west else 0), west,
+                      (("Asa", (.1, .7 - i * .16, .18), "moldura_predio", 2.75 + i * .1),))
+    order(-29, -61 + 8, True)
+    order(50, -66, False)
     cross(-15.2, -28, False)
     cross(-8, -2.5, True)
     cross(27, -59, False)

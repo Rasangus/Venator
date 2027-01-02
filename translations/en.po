@@ -573,8 +573,8 @@ msgstr "%d more samples"
 msgid "Trancado. A chave deve estar na alfândega"
 msgstr "Locked. The key must be at the customs house"
 
-msgid "Chave do diretor"
-msgstr "Director's key"
+msgid "Chave do gabinete"
+msgstr "Office key"
 
 msgid "As duas trancas do pátio já podem ser abertas"
 msgstr "Both courtyard locks can now be opened"
@@ -588,8 +588,8 @@ msgstr "Open with the keys"
 msgid "Duas trancas. Algo respira do outro lado"
 msgstr "Two locks. Something breathes on the other side"
 
-msgid "Falta a chave do diretor"
-msgstr "The director's key is missing"
+msgid "Falta a chave do gabinete"
+msgstr "The office key is missing"
 
 msgid "Falta a chave da capela"
 msgstr "The chapel key is missing"
@@ -675,8 +675,8 @@ msgstr "Cloister"
 msgid "Refeitório"
 msgstr "Refectory"
 
-msgid "Gabinete"
-msgstr "Office"
+msgid "Gabinete de Matteo"
+msgstr "Matteo's Office"
 
 msgid "Lavanderia"
 msgstr "Laundry"
@@ -795,8 +795,8 @@ msgstr "The courtyard key. That is where the howling comes from."
 msgid "O barqueiro não vai mais precisar dela."
 msgstr "The ferryman will not need it anymore."
 
-msgid "O diretor se trancou. Não adiantou."
-msgstr "The director locked himself in. It did not help."
+msgid "A chave reserva. Continua na mesa de Matteo."
+msgstr "The spare key. Still on Matteo's desk."
 
 msgid "Meio brasão. A casa esconde a outra parte."
 msgstr "Half a crest. The house hides the other part."

@@ -1,8 +1,8 @@
 class_name Hospital
 extends Stage
 ## Hospital: saguão com a fogueira, enfermaria, corredor e sala de cirurgia com o revólver.
-## O portão do pátio, onde o lobisomem espera, tem duas trancas. A oeste, isolamento e claustro levam à chave do
-## diretor; a leste, o necrotério leva à capela, com a outra. Cada ramo volta por um atalho que só abre por dentro.
+## O portão do pátio, onde o lobisomem espera, tem duas trancas. A oeste, isolamento e claustro levam ao gabinete
+## de Matteo, diretor do hospital, onde ficou a chave reserva; a leste, o necrotério leva à capela, com a outra. Cada ramo volta por um atalho que só abre por dentro.
 
 ## Passando deste ponto, depois do pátio, a fase acaba.
 const EXIT_Z := -73.0
@@ -68,7 +68,7 @@ func _on_key(from: String) -> void:
 		await show_item("chave_patio", $Chave)
 	else:
 		await show_item("chave_diretor", $ChaveDiretor)
-	var title := "Chave do pátio" if from == "capela" else "Chave do diretor"
+	var title := "Chave do pátio" if from == "capela" else "Chave do gabinete"
 	if keys.size() == 2:
 		_court_gate.label = "Abrir com as chaves"
 		notice(title, "As duas trancas do pátio já podem ser abertas", "chave")
@@ -82,7 +82,7 @@ func _on_court_gate() -> void:
 	elif keys.is_empty():
 		_refuse("Duas trancas. Algo respira do outro lado")
 	else:
-		_refuse("Falta a chave do diretor" if keys.has("capela") else "Falta a chave da capela")
+		_refuse("Falta a chave do gabinete" if keys.has("capela") else "Falta a chave da capela")
 
 
 # --- Chefe ---
