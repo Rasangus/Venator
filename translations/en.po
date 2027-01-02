@@ -228,8 +228,8 @@ msgstr "No overcoat"
 msgid "Sobretudo"
 msgstr "Overcoat"
 
-msgid "Chapéu e bandana"
-msgstr "Hat and bandana"
+msgid "Traje de caçador"
+msgstr "Hunter's Outfit"
 
 msgid "Melhorias"
 msgstr "Upgrades"
