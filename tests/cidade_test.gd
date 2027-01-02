@@ -158,7 +158,8 @@ func _test_state() -> void:
 
 	var vial: Node3D = stage.get_node("Frasco")
 	await _teleport(vial.global_position + Vector3(-1, 0.1, 0.6))
-	await _wait(5)
+	# Ele pode ter acabado de levar um golpe de quem o perseguia.
+	await _wait(40)
 	await _press("stake")
 	_check(player.max_heals == 4, "frasco aumenta as curas")
 	player.armor = 1
