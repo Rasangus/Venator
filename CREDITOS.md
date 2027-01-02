@@ -45,6 +45,6 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Fase da mansão: desenho do mapa, cenário, código, comportamento do ghoul doméstico e do vampiro, sons, tela final e testes |
 | 01/01/2027 | Claude (Claude Code) | Tradução dos textos do jogo para inglês, opção de idioma e testes |
 | 01/01/2027 | Claude (Claude Code) | Cenas curtas ao obter itens: poses, câmera, frases em português e inglês, código e testes |
-| 01/01/2027 | Claude (Claude Code) | Cenas da história (abertura, chefes, Stefan vencido e final): falas em português e inglês, planos, poses, código e testes, a partir da história e dos nomes criados por Ramon |
+| 01/01/2027 | Claude (Claude Code) | Cenas da história (abertura, chefes, Stefan vencido e final): planos, poses, código, testes e tradução das falas para o inglês. História, nomes e falas de Ramon |
 | 01/01/2027 | A confirmar com Ramon | Imagem de referência de Stefan, enviada por ele |
 | 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |

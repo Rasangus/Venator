@@ -44,15 +44,15 @@ func _physics_process(delta: float) -> void:
 
 # --- Forma humana ---
 
-## `pose` é de StefanMoves.CLIPS; `turned`, em radianos, a partir de para onde o lobisomem olha.
-func show_human(pose: String, turned := 0.0) -> void:
+## `clip` é de StefanMoves.CLIPS, ou no formato deles; `turned`, em radianos, a partir de para onde o lobisomem olha.
+func show_human(clip: Array, turned := 0.0) -> void:
 	if human == null:
 		human = STEFAN.instantiate()
 		add_child(human)
 	model.hide()
 	human.show()
 	human.rotation.y = model.rotation.y + turned
-	human.play(StefanMoves.CLIPS[pose])
+	human.play(clip)
 
 
 func show_beast() -> void:
@@ -64,7 +64,7 @@ func show_beast() -> void:
 
 ## Fica no chão como homem, já no fim da queda.
 func rest_human() -> void:
-	show_human("die")
+	show_human(StefanMoves.CLIPS["die"])
 	for i in 2:
 		human.advance(5.0, Vector3.ZERO)
 	human.rest_for_good()
