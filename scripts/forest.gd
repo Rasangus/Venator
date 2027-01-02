@@ -75,7 +75,7 @@ func _on_roots() -> void:
 
 func _on_boss_woken() -> void:
 	_fog.close()
-	Music.play("lobisomem", 1.0)
+	Music.play("jonathan", 1.0)
 	_jonathan = _boss.ghouls[0]
 	_jonathan.arena_center = ARENA
 	_jonathan.arena_radius = ARENA_RADIUS

@@ -20,7 +20,7 @@ func _run() -> void:
 		_check(stream.loop and stream.get_length() > stream.loop_offset + 60.0, "%s repete a partir de %.1f s" % [track, stream.loop_offset])
 		_check(players[0].bus == &"Musica" and AudioServer.get_bus_index(&"Musica") > 0, "%s sai no canal Musica" % track)
 	var before := _players()[0]
-	Music.play("vampiro")
+	Music.play(Music.TRACKS.keys()[-1])
 	_check(_players() == [before], "pedir a mesma faixa não recomeça")
 
 	var main: Node = load("res://scenes/ponte.tscn").instantiate()
@@ -30,8 +30,15 @@ func _run() -> void:
 	_check(Music.playing() == "exploracao", "a ponte começa com a música de exploração")
 	stage.player.died.emit()
 	_check(Music.playing() == "", "a música some quando Matteo cai")
-	await create_timer(4.5).timeout
+	# A cena de abertura pausa a fase, e a volta espera por ela.
+	for i in 40:
+		if not stage.busy:
+			break
+		await create_timer(0.5).timeout
 	_check(Music.playing() == "exploracao" and _players().size() == 1, "e volta quando ele se levanta")
+	var forest: Stage = load("res://scenes/floresta_world.tscn").instantiate()
+	_check(forest.music == "floresta", "a floresta tem música própria")
+	forest.free()
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
 	quit(1 if failures else 0)
 

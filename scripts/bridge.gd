@@ -187,7 +187,7 @@ func _watch_boss() -> void:
 func _on_boss_woken() -> void:
 	for fog in _fogs:
 		fog.close()
-	Music.play("lobisomem", 1.0)
+	Music.play("matriarca", 1.0)
 	player.camera_rig.lean_to = _boss.ghouls[0].get_node("Foco")
 	player.camera_rig.widen(BOSS_VIEW)
 	if hud:

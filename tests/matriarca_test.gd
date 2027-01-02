@@ -55,7 +55,7 @@ func _test_entry() -> void:
 	_check(boss.health == boss.max_health, "dormindo, não se fere")
 	await _place(Vector3(0, 0.1, -113))
 	await _wait(5)
-	_check(group.awake and not stage.get_node("Nevoa").opened and not stage.get_node("NevoaGuarita").opened, "ela desperta e a névoa fecha as duas saídas")
+	_check(group.awake and Music.playing() == "matriarca" and not stage.get_node("Nevoa").opened and not stage.get_node("NevoaGuarita").opened, "ela desperta, a música dela toca e a névoa fecha as duas saídas")
 	_check(stage.hud.boss == boss and boss.state == Ghoul.State.ROAR, "barra de vida grande, e ela se ergue")
 	await _wait(200)
 	_check(boss.state != Ghoul.State.ROAR, "começa a lutar")

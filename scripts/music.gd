@@ -10,6 +10,9 @@ const TRACKS := {
 	"exploracao": {"loop": 15.6, "volume": -6.0},
 	"lobisomem": {"loop": 15.4737, "volume": -6.0},
 	"vampiro": {"loop": 19.3333, "volume": -6.0},
+	"matriarca": {"loop": 16.0, "volume": -6.0},
+	"floresta": {"loop": 17.4286, "volume": -6.0},
+	"jonathan": {"loop": 15.5238, "volume": -6.0},
 }
 const SILENCE := -60.0
 
