@@ -44,6 +44,25 @@ const SCENES := {
 		{"who": "matteo", "time": 3.6, "line": "Não pude salvá-lo, mas vou te vingar.", "yaw": 25.0, "pitch": -4.0, "texel": 0.0095, "height": 1.45,
 			"drift": 0.12, "clip": "bow_head"},
 	],
+	"jonathan": [
+		{"who": "chefe", "both": true, "time": 2.2, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4, "clip": "stand"},
+		{"who": "chefe", "time": 4.0, "line": "Desista, Matteo. Você nunca vai conseguir me vencer.", "yaw": 24.0, "pitch": -2.0, "texel": 0.0115, "height": 1.45,
+			"drift": 0.12, "clip": "greet", "sounds": [[0.7, "feitico", 0.0]], "cue": [0.9, "_light_hand"]},
+		{"who": "matteo", "time": 4.0, "line": "Enquanto Deus estiver comigo, o mal nunca prevalecerá.", "yaw": -30.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
+			"drift": 0.12, "clip": "swear"},
+		{"who": "chefe", "time": 3.8, "line": "Existem poderes muito mais fortes do que seu deus.", "yaw": -26.0, "pitch": 2.0, "texel": 0.0098, "height": 1.5,
+			"drift": -0.1, "clip": "stand"},
+		{"who": "matteo", "time": 4.0, "line": "A Ordem nunca deveria ter confiado em você, traidor.", "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
+			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
+	],
+	"jonathan_furia": [
+		{"who": "chefe", "time": 4.0, "line": "Haec pugna nunc finitur.", "yaw": 15.0, "pitch": -6.0, "texel": 0.023, "height": 2.0, "drift": 0.0, "clip": "transform",
+			"sounds": [[0.1, "feitico", 2.0]], "shake": [1.4, 1.0], "cue": [1.4, "_take_off"]},
+	],
+	"jonathan_fim": [
+		{"who": "matteo", "both": true, "time": 3.4, "line": "Você escolheu trair a Ordem,", "yaw": 105.0, "pitch": -30.0, "texel": 0.04, "height": 0.8, "drift": 0.3, "clip": "bow_head"},
+		{"who": "matteo", "time": 3.8, "line": "e aonde isso te levou, Jonathan?", "yaw": 25.0, "pitch": -4.0, "texel": 0.0095, "height": 1.45, "drift": 0.12, "clip": "bow_head"},
+	],
 	"vampiro": [
 		{"who": "matteo", "both": true, "time": 2.4, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4},
 		{"who": "chefe", "time": 4.6, "line": "A Igreja ainda manda padres para fazer seu trabalho sujo?", "yaw": -18.0, "pitch": -2.0, "texel": 0.012, "height": 1.4, "drift": 0.12, "clip": "bow"},
@@ -88,6 +107,13 @@ const CLIPS := {
 		[0.9, "io", {"torso": Vector3(4, 0, 0), "head": Vector3(26, 12, 0)}],
 		[2.0, "lin", {"head": Vector3(28, 12, 0)}],
 		[3.0, "io", {"torso": Vector3(-20, 0, 0), "head": Vector3(-14, 0, 0), "arm_r": Vector3(50, 34, 0)}],
+	],
+	# Leva a mão ao peito e ergue o rosto.
+	"swear": [
+		[0.0, "lin", {"torso": Vector3(-4, 0, 0), "head": Vector3(-8, 0, 0), "arm_r": Vector3(6, 0, 10), "elbow_r": Vector3(16, 0, 0),
+			"arm_l": Vector3(6, 0, -10), "elbow_l": Vector3(16, 0, 0), "sword": Vector3(-60, 0, 0)}],
+		[1.0, "io", {"torso": Vector3(-2, 0, 0), "head": Vector3(2, 0, 0), "arm_l": Vector3(40, 30, 0), "elbow_l": Vector3(104, 0, 0)}],
+		[4.0, "lin", {"torso": Vector3(2, 0, 0), "head": Vector3(8, 0, 0), "arm_l": Vector3(40, 30, 0)}],
 	],
 	# Olha para o chão e baixa a cabeça.
 	"bow_head": [
@@ -157,7 +183,9 @@ func play() -> void:
 	player._set_lock(null)
 	player._enter(Player.State.MOVE)
 	var actors: Array[Fighter] = [player]
-	if boss:
+	if _lies_dead():
+		player.face(player.flat_to(boss.global_position))
+	elif boss:
 		actors.append(boss)
 		stefan = boss as Werewolf
 		boss.face(boss.flat_to(player.global_position))
@@ -169,6 +197,11 @@ func play() -> void:
 		_homes[actor] = actor.global_position
 	_begin(actors)
 	_next_shot()
+
+
+## Chefe vencido que fica no chão como caiu; Stefan volta a ser homem e ainda atua.
+func _lies_dead() -> bool:
+	return boss and boss.is_gone() and not boss is Werewolf
 
 
 func _next_shot() -> void:
@@ -203,6 +236,8 @@ func _next_shot() -> void:
 	if _shot.get("both", false):
 		center = (player.global_position + boss.global_position) * 0.5
 	_frame(center, yaw, _shot.pitch, _shot.texel, _shot.height)
+	if _lies_dead() and _shot.get("both", false):
+		boss.show()
 	_light.global_position = who.global_position + _axes.z * 1.3 + _axes.x * 0.6 + Vector3.UP * 2.0
 	if _bars:
 		_bars.line = _shot.get("line", "")
@@ -264,13 +299,28 @@ func _open_wings() -> void:
 	Fx.burst(self, boss.global_position + Vector3.UP * 1.6, Fx.BLOOD, 60, 7.0, Vector3.UP, 0.05, 0.9, 120.0)
 
 
+## Fogo-fátuo na mão erguida de Jonathan.
+func _light_hand() -> void:
+	var at := boss.global_position + Vector3.UP * 1.6 + boss.facing() * 0.35 + boss.facing().cross(Vector3.UP) * 0.35
+	Fx.burst(self, at, HexBolt.GLOW, 24, 1.6, Vector3.UP, 0.035, 1.3, 60.0)
+	Fx.light(self, at, HexBolt.GLOW, 3.0, 3.0, 1.6)
+
+
+## Jonathan deixa o chão num redemoinho de folhas.
+func _take_off() -> void:
+	var jonathan: Warlock = boss
+	jonathan.rise_burst(self)
+	var rising := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rising.tween_property(jonathan, "lift", jonathan.height, 0.9)
+
+
 func _restore() -> void:
 	for actor in _actors:
 		actor.show()
 		actor.global_position = _homes[actor]
 	if stefan and id == "lobisomem_fim":
 		stefan.rest_human()
-	elif boss:
+	elif boss and not _lies_dead():
 		if stefan:
 			stefan.show_beast()
 		boss.start_fighting()

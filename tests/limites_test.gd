@@ -1,14 +1,15 @@
 extends SceneTree
 ## Procura por onde Matteo sairia do mapa e portões que atravessam a parede, em todas as fases.
-## godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd [-- --fase=ponte, cidade, hospital ou mansao]
+## godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd [-- --fase=ponte, cidade, hospital, floresta ou mansao]
 
 const PHASES := {"ponte": "res://scenes/ponte_world.tscn", "cidade": "res://scenes/cidade_world.tscn",
-	"hospital": "res://scenes/hospital_world.tscn", "mansao": "res://scenes/mansao_world.tscn"}
+	"hospital": "res://scenes/hospital_world.tscn", "floresta": "res://scenes/floresta_world.tscn",
+	"mansao": "res://scenes/mansao_world.tscn"}
 ## Lugares em que cair é de propósito (X e Z).
-const PITS := {"ponte": [Rect2(-6.5, -95, 7.6, 12)], "cidade": [], "hospital": [], "mansao": []}
+const PITS := {"ponte": [Rect2(-6.5, -95, 7.6, 12)], "cidade": [], "hospital": [], "floresta": [], "mansao": []}
 const STEP := 0.25
 ## Daqui em diante a fase já acabou.
-const EXIT_Z := {"ponte": Bridge.EXIT_Z, "cidade": -INF, "hospital": Hospital.EXIT_Z, "mansao": Mansion.EXIT_Z}
+const EXIT_Z := {"ponte": Bridge.EXIT_Z, "cidade": -INF, "hospital": Hospital.EXIT_Z, "floresta": Forest.EXIT_Z, "mansao": Mansion.EXIT_Z}
 
 var failures := 0
 
@@ -38,7 +39,7 @@ func _test_phase(phase: String) -> void:
 	for fighter in get_nodes_in_group("ghouls") + [stage.player]:
 		fighter.collision_layer = 0
 	_flood(stage, phase, "fechados")
-	for gate: Node3D in stage.find_children("*", "Node3D", true, false):
+	for gate: Node3D in stage.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is Gate):
 		if gate is Gate and gate.has_node("Esquerda"):
 			await _test_gate(stage, gate)
 		if gate is Gate:

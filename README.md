@@ -30,7 +30,7 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | Mapa da fase | M |
 | Pausar (opções, controles, menu principal) | Esc |
 | Esconder os controles | F1 |
-| Ir direto para a ponte, a cidade, o hospital ou a mansão (teste) | F2, F3, F4, F5 |
+| Ir direto para a ponte, a cidade, o hospital, a mansão ou a floresta (teste) | F2, F3, F4, F5, F6 |
 
 Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à Ponte Carlos (`scenes/ponte.tscn`). A arena de teste está em `scenes/arena.tscn` (F6 com ela aberta).
 
@@ -63,6 +63,8 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scenes/ponte_world.tscn`: cenário, inimigos e itens da Ponte Carlos. `scripts/bridge.gd` tem as dicas, o sobretudo, a flintlock e o portão.
 - `scenes/cidade_world.tscn`: cidade, com praça central e dois ramos. `scripts/city.gd` tem itens, chave, tábuas e portões. `tools/gerar_cidade.py` monta o mapa a partir das áreas livres em `OPEN`; rodá-lo sobrescreve o que foi editado à mão na cena e nas peças que ele cria.
 - `scenes/hospital_world.tscn`: hospital. `scripts/hospital.gd` tem o revólver, a chave, o atalho e a luta com o chefe. `tools/gerar_hospital.py` monta o mapa a partir dos cômodos em `OPEN` e sobrescreve edições manuais. Paredes ao sul e ao leste de um cômodo se abrem enquanto Matteo está nele (`opens_for`, em `scripts/building.gd`).
+- `scenes/floresta_world.tscn`: floresta entre o hospital e a mansão. `scripts/forest.gd` tem os três fetiches, as raízes que eles prendem e a luta com Jonathan. `tools/gerar_floresta.py` monta o mapa a partir de `GLADES`, `TRAILS` e `STRAIGHTS` e sobrescreve edições manuais. As árvores são `MultiMesh`: o que tampa Matteo se abre pelo `reveal_radius` dos materiais `mata_*`.
+- Jonathan: `scripts/warlock.gd` decide os golpes, o voo e a queda; números no nó raiz de `scenes/jonathan.tscn`; golpes, em `jonathan_moves.gd`. No ar só tiros e objetos aparados o alcançam. `scripts/hurled.gd` arremessa qualquer nó do grupo `arremessos`, que volta ao lugar se Matteo morrer.
 - `scenes/mansao_world.tscn`: mansão. `scripts/mansion.gd` tem a claymore, as duas metades do brasão, os atalhos, a luta final e o amanhecer. `tools/gerar_mansao.py` monta o mapa e as peças a partir dos cômodos em `OPEN` e sobrescreve edições manuais; paredes, batentes, passagens e grupos vêm de `gerar_hospital.py`.
 - Ghoul doméstico: `scripts/domestic_ghoul.gd` e `scenes/ghoul_domestico.tscn`. Num `Encounter`, ponha a cena em `creature`.
 - Reforço chamado por chefe: `Encounter.summon`. Não conta para vencer a luta e cai junto com o chefe.
@@ -136,6 +138,7 @@ godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abe
 godot --headless --path . --fixed-fps 60 -s tests/cidade_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/hospital_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/floresta_test.gd
 godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/variacoes_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd

@@ -5,11 +5,12 @@ class_name Progress
 const BRIDGE := "res://scenes/ponte.tscn"
 const CITY := "res://scenes/cidade.tscn"
 const HOSPITAL := "res://scenes/hospital.tscn"
+const FOREST := "res://scenes/floresta.tscn"
 const MANSION := "res://scenes/mansao.tscn"
 const ENDING := "res://scenes/final.tscn"
 
 ## Fases em que se pode continuar.
-const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital", MANSION: "Mansão"}
+const PHASES := {BRIDGE: "Ponte Carlos", CITY: "Cidade", HOSPITAL: "Hospital", FOREST: "Floresta", MANSION: "Mansão"}
 
 ## Os testes trocam, para não apagar o progresso de quem joga.
 static var save_path := "user://progresso.save"

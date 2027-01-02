@@ -12,9 +12,11 @@ metadados `rect` (Rect2 de X e Z), `label` (nome em português, vazio em passage
 - **Mansão**: o brasão continua em duas metades, mais longe. Oeste: adega (x -56 a -34, z -62 a -44) e aposentos do lorde (x -42 a -19, z -90 a -64).
   Leste: laboratório (x 34 a 56, z -64 a -47) e capela profana (x 19 a 42, z -90 a -65). Opcionais: estufa e cocheira ao lado do jardim,
   quartos dos criados (x -56 a -34, z -41 a -25) e observatório (x 34 a 54, z -44 a -27).
+- **Floresta** (fase nova): orla, encruzilhada com a fogueira e três fetiches a queimar: charco e árvore dos enforcados a oeste, serraria e capela em ruínas a leste.
+  Atalhos de mão única voltam à encruzilhada dos dois lados. Queimados os três, as raízes do norte caem e abrem a trilha da clareira (0, -110), onde está Jonathan. Opcionais: cabana e barranco.
 
 Inimigo diferente em um grupo misto: metadado `creature` (PackedScene) no Marker3D; sem ele, vale o `creature` do Encounter.
 
 Letras dos inimigos nos geradores: g ghoul, c caçador, v gárgula, s sombrio, M mega, d doméstico, m mordomo, k cozinheiro, a criada, b besteiro.
 
-Itens: fogo grego nos curtumes, no beco dos fardos, no refeitório e nos quartos dos criados; cruz na capela do hospital; besta no fim do necrotério; mosquete na sala de jantar.
+Itens: fogo grego nos curtumes, no beco dos fardos, no refeitório e nos quartos dos criados; cruz na capela do hospital; besta no fim do necrotério; mosquete na sala de jantar; fogo grego na cabana da floresta.

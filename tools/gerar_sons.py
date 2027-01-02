@@ -577,6 +577,35 @@ def agua_benta(i):
                           (pad(1.2, (220, 329.6), 1200, 0.1, 0.9), 0.35, 0.05)), 1.5), 0.35, 1.6, 3200)
 
 
+@sound(-15.0, 2)
+def feitico(i):
+    """Folhas secas sugadas por um sopro grave, sem nota."""
+    pull = rec("whoosh-3", semi=-5 - i, hi=3500)[::-1].copy()
+    return room(mix((pull, 0.9), (rec("leaves-2", 0, 0.9, semi=-4 - i, lo=300, fade=0.4), 0.7), (rec("breath-2", 0, 0.9, semi=-7, hi=2200, fade=0.3), 0.6),
+                    (thump(0.6, 90, 45, 6), 0.5)), 0.28, 1.3, 2200)
+
+
+@sound(-13.0, 2)
+def raizes(i):
+    """Terra que abre e madeira verde que estala."""
+    return room(drive(mix((rec("ground_slam-2", semi=-3 - i, hi=2500, fade=0.3), 0.8), (rec("twig_snap-1", 0.05, semi=-9 - i), 0.8, 0.03),
+                          (rec("twig_snap-2", 0.1, semi=-12, hi=5000), 0.6, 0.12), (rec("leaves-4", 0, 0.8, semi=-3, lo=250, fade=0.4), 0.6),
+                          (thump(0.5, 130, 42, 9), 0.8)), 1.7), 0.15, 0.8)
+
+
+@sound(-12.5, 2)
+def pedra_quebra(i):
+    return room(drive(mix((rec("ground_slam-3", semi=1 - i, fade=0.3), 1.0), (rec("explosionCrunch_002", 0, 0.6, semi=2 - i, lo=200, fade=0.4), 0.5),
+                          (rec("wood_chop-3", 0, 0.5, semi=-5, fade=0.3), 0.5), (thump(0.4, 180, 55, 12), 0.9)), 1.8), 0.14, 0.7)
+
+
+@sound(-12.0, 3)
+def bruxo_ferido(i):
+    """Um homem: gemido curto e grave, sem o rosnado das criaturas."""
+    name, semi = (("gasp-1", -5), ("gasp-2", -4), ("gasp-1", -7))[i]
+    return room(drive(mix((rec(name, 0, 0.6, semi, hi=5000, fade=0.25), 1.0), (rec("breath-1", 0, 0.4, semi=-5, fade=0.2), 0.3)), 1.6), 0.2, 1.0)
+
+
 @sound(-12.5)
 def cruz(_):
     """A luz da cruz, por 3 s: coro grave que se abre e se mantém, com um sopro de fogo por baixo."""
@@ -706,6 +735,12 @@ def mansao_noite(d):
             + 0.05 * stretch("campfire-1", d, -8, 200, 2500))
 
 
+def floresta_noite(d):
+    # Copas altas ao vento e folhas secas no chão.
+    return (wind(d, 110, 520) * drift(d, 0.2, 5) + 0.5 * wind(d, 500, 1600) * drift(d, 0, 4) ** 2
+            + 0.22 * stretch("leaves-4", d, -5, 300, 5000) * drift(d, 0, 3) ** 2)
+
+
 def fogueira(d):
     return (stretch("campfire-1", d, 0, 70, 6000) + 0.8 * stretch("campfire-2", d, 1, 200, 9000)
             + 0.5 * stretch("campfire-3", d, 2, 400, 9000))
@@ -713,6 +748,7 @@ def fogueira(d):
 
 LOOPS = {"rio_noite": (-18.0, 24, rio_noite), "cidade_noite": (-18.0, 32, cidade_noite),
          "hospital_noite": (-21.0, 32, hospital_noite),
+         "floresta_noite": (-18.5, 32, floresta_noite),
          "mansao_noite": (-21.0, 32, mansao_noite), "fogueira": (-23.0, 20, fogueira)}
 
 

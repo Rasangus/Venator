@@ -117,7 +117,7 @@ func _on_boss_defeated() -> void:
 		player.armor = 2
 		await show_item("chapeu")
 		notice("Chapéu e bandana", "Matteo sofre 40% menos dano", "chapeu", 5.0)
-	notice("O portão da mansão se abriu")
+	notice("O portão da floresta se abriu")
 
 
 func _reset_encounters() -> void:
@@ -133,4 +133,4 @@ func _finish() -> void:
 	busy = true
 	player.controls_enabled = false
 	await _fade(1.0)
-	Progress.advance(player, Progress.MANSION)
+	Progress.advance(player, Progress.FOREST)

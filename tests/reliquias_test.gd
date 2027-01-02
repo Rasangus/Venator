@@ -30,7 +30,7 @@ func _run() -> void:
 	await _test_fire()
 	await _test_water()
 	await _test_cross()
-	for boss: String in ["lobisomem", "vampiro"]:
+	for boss: String in ["lobisomem", "vampiro", "jonathan"]:
 		await _test_boss(boss)
 	await _test_domestic()
 	arena.queue_free()

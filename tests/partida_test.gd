@@ -1,7 +1,7 @@
 extends SceneTree
 ## Robô que joga uma fase inteira: acha o caminho, luta com todos os grupos, usa portões e itens na ordem, vence o chefe e sai.
 ## Mede a duração e acusa onde ele fica preso. Não morre: a vida volta a cada golpe, e o dano levado é somado.
-## godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=ponte|cidade|hospital|mansao
+## godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=ponte|cidade|hospital|floresta|mansao
 ## --semente=N: outro acaso. --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
 
 const PHASES := {
@@ -10,6 +10,8 @@ const PHASES := {
 		"Passagens/AtalhoArmazem", "Passagens/PortaoHospital", "*", "EntradaHospital"], Vector3.ZERO],
 	"hospital": [Progress.HOSPITAL, ["ChaveDiretor", "Passagens/AtalhoDiretor", "Revolver", "Besta", "Chave", "Passagens/AtalhoLavanderia",
 		"Passagens/Atalho", "*", "Passagens/PortaoPatio"], Vector3(0, 0, -74.5)],
+	"floresta": [Progress.FOREST, ["Fetiches/Charco", "Passagens/AtalhoOeste", "Fetiches/Serraria", "Fetiches/Capela", "Passagens/AtalhoLeste", "*"],
+		Vector3(0, 0, -137)],
 	"mansao": [Progress.MANSION, ["Claymore", "!Recepcao", "Mosquete", "BrasaoAposentos", "Passagens/AtalhoAposentos", "Passagens/AtalhoSaguao", "BrasaoCapela",
 		"Passagens/AtalhoCapela", "Passagens/AtalhoCripta", "*", "Passagens/PortaSalao"], Vector3(0, 0, -100)],
 }
