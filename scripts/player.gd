@@ -820,11 +820,10 @@ func _shine(delta: float) -> void:
 		get_parent().add_child(_beam)
 		camera_rig.shake(0.5)
 	_beam.follow(global_position, model.rotation.y, delta)
-	# A recarga cresce com o tempo de luz usado.
-	cross_wait = minf(cross.recharge, cross_wait + cross.recharge * delta / cross.time)
+	cross_wait = cross.recharge
 	for ghoul: Ghoul in _enemies():
 		if reaches(ghoul, cross.reach, cross.arc):
-			ghoul.bask(cross.damage, delta)
+			ghoul.bask(cross.damage if ghoul.turns_to_ash() else cross.boss_damage, delta)
 
 
 func _end_beam() -> void:

@@ -559,8 +559,9 @@ func bask(damage_per_second: float, delta: float) -> void:
 	if _light_wait <= 0.0:
 		_light_wait += LIGHT_TICK
 		model.flash(Fx.SPARK, 0.1)
-		Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.9, Fx.FLAME if _basked < 1.5 else Fx.SPARK,
-			roundi(4 + _basked * 5), 2.0, Vector3.UP, 0.12, 0.5)
+		var burnt := minf(_basked / Relics.CROSS.ash, 1.0)
+		Fx.burst(get_parent(), stake_point() + Vector3.UP * 0.9, Fx.FLAME if burnt < 0.5 else Fx.SPARK,
+			roundi(4 + burnt * 12), 2.0, Vector3.UP, 0.12, 0.5)
 		if turns_to_ash():
 			health = maxf(0.0, health - damage_per_second * LIGHT_TICK)
 		elif is_active():
