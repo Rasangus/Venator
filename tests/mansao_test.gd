@@ -6,8 +6,6 @@ extends SceneTree
 
 const TO_DOOR: Array[Vector3] = [Vector3(0, 0, -5), Vector3(0, 0, -8.3)]
 const TO_HALL: Array[Vector3] = [Vector3(3.4, 0, -9), Vector3(3.4, 0, -13), Vector3(0, 0, -17), Vector3(0, 0, -29)]
-const TO_KITCHEN: Array[Vector3] = [Vector3(-3, 0, -34.5), Vector3(-8, 0, -35.5), Vector3(-15.5, 0, -35.5), Vector3(-16, 0, -40.5), Vector3(-23.5, 0, -41.8), Vector3(-23.5, 0, -50), Vector3(-26, 0, -52.5),
-	Vector3(-25.5, 0, -56.6), Vector3(-22, 0, -56)]
 const TO_GALLERY: Array[Vector3] = [Vector3(-18.5, 0, -56), Vector3(-17, 0, -53.5), Vector3(-7.5, 0, -53.5), Vector3(-3, 0, -51), Vector3(0, 0, -46.6)]
 const TO_CRYPT: Array[Vector3] = [Vector3(0, 0, -38), Vector3(3, 0, -34.5), Vector3(8, 0, -35.5), Vector3(16, 0, -36.8), Vector3(23.5, 0, -37.5), Vector3(23.5, 0, -49.5), Vector3(21.5, 0, -52), Vector3(21.5, 0, -58.2)]
 const CRYPT_TO_GALLERY: Array[Vector3] = [Vector3(21.5, 0, -56), Vector3(15.5, 0, -54), Vector3(13.6, 0, -54)]
@@ -77,9 +75,8 @@ func _test_route() -> void:
 	await _walk_all([Vector3(-2.5, 0, -33.4), Vector3(0, 0, -36), Vector3(0, 0, -42.3)], "saguão até o atalho")
 	await _press("stake")
 	_check(not stage.get_node("FechoAtalhoSaguao").opened, "atalho não abre pelo saguão")
-	await _walk_all([Vector3(0, 0, -38)] + TO_KITCHEN, "saguão, jantar e cozinha")
-	await _press("stake")
-	_check(stage.halves == 1, "primeira metade do brasão")
+	await _take_half("BrasaoAposentos", 1)
+	await _teleport(Vector3(-22, 0.1, -56))
 	await _walk_all(TO_GALLERY, "cozinha à galeria")
 	await _press("stake")
 	_check(stage.get_node("FechoAtalhoSaguao").opened, "atalho abre pela galeria")
@@ -88,11 +85,8 @@ func _test_route() -> void:
 	await _press("stake")
 	_check(not stage.get_node("FechoPortaSalao").opened, "com uma metade, o salão não abre")
 	await _walk_all([Vector3(0, 0, -46.6)] + TO_CRYPT, "galeria, saguão, biblioteca e cripta")
-	await _press("stake")
-	var crypt: Encounter = stage.get_node("Encontros/Cripta")
-	_check(stage.halves == 2 and crypt.awake, "segunda metade, com emboscada")
-	crypt.process_mode = Node.PROCESS_MODE_INHERIT
-	await _defeat(crypt)
+	await _take_half("BrasaoCapela", 2)
+	await _teleport(Vector3(21.5, 0.1, -58.2))
 	await _walk_all(CRYPT_TO_GALLERY, "cripta até o atalho")
 	await _press("stake")
 	_check(stage.get_node("FechoAtalhoCripta").opened, "atalho da cripta abre por dentro")
@@ -469,6 +463,16 @@ func _steer(direction: Vector3) -> void:
 			Input.action_press(pair[0], pair[1])
 		else:
 			Input.action_release(pair[0])
+
+
+## O caminho até as metades é do partida_test.
+func _take_half(half: String, count: int) -> void:
+	var ambush: Encounter = stage.get_node("Encontros/" + {"BrasaoAposentos": "AposentosEmboscada", "BrasaoCapela": "ProfanaEmboscada"}[half])
+	await _teleport(stage.get_node(half).global_position + Vector3(0, 0.1, 1.2))
+	await _wait(5)
+	await _press("stake")
+	_check(stage.halves == count and ambush.awake, "%s achado, com emboscada" % half)
+	await _defeat(ambush)
 
 
 func _teleport(to: Vector3) -> void:

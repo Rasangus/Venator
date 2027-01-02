@@ -91,7 +91,14 @@ func _run() -> void:
 	if PHASES[phase][2] != Vector3.ZERO:
 		await _wait(150)
 		_build_grid()
-		await _go(PHASES[phase][2])
+		if phase == "ponte":
+			# A grade acaba no portão; dali em diante é reto.
+			await _go(Vector3(0, 0, -132))
+			_steer(Vector3.FORWARD)
+			await _wait(90)
+			_steer(Vector3.ZERO)
+		else:
+			await _go(PHASES[phase][2])
 	await _wait(30)
 	_check(not is_instance_valid(stage) or stage.finished, "%s chega ao fim" % phase)
 	print("       %s: %.0f s (andar %.0f, grupos %.0f, chefe %.0f); %d vencidos; %d golpes levados, %.1f barras de vida; amostras na fase: %d, pontos no fim: %d" % [

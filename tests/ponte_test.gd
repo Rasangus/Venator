@@ -59,7 +59,8 @@ func _run() -> void:
 
 func _test_path() -> void:
 	_check(player.melee_found == ["sabre"] and player.gun == null and player.armor == 0, "começa só com o sabre, sem sobretudo")
-	_check(get_nodes_in_group("ghouls").size() == 9, "nove ghouls na ponte")
+	var ghouls := get_nodes_in_group("ghouls").size()
+	_check(ghouls == stage.find_children("Ghoul*", "Marker3D").size() and ghouls > 20, "todos os ghouls da fase (%d)" % ghouls)
 	_check(not main.hud.hints.is_empty(), "dica de movimento aparece")
 	await _wait(120)
 	_check(not stage.in_combat(), "ghouls dormem até Matteo chegar perto")
@@ -71,9 +72,13 @@ func _test_path() -> void:
 	for ghoul: Ghoul in get_nodes_in_group("ghouls"):
 		ghoul.collision_layer = 0
 	var reached := true
-	for point in PATH:
+	for point in PATH.slice(0, 4):
 		reached = reached and await _walk_to(point)
-	_check(reached, "caminho livre do início ao portão (z %.1f)" % player.global_position.z)
+	_check(reached, "caminho livre do início ao desabamento (z %.1f)" % player.global_position.z)
+	await _teleport(PATH[6] + Vector3(0, 0.1, 0))
+	for point in PATH.slice(7):
+		reached = reached and await _walk_to(point)
+	_check(reached, "caminho livre da volta da ilha ao portão (z %.1f)" % player.global_position.z)
 	await _walk_to(Vector3(0, 0, -140), 180)
 	_check(player.global_position.z > -131.0, "portão fechado segura Matteo (z %.1f)" % player.global_position.z)
 	await _teleport(Vector3(2.8, 0.1, -89))
@@ -82,7 +87,7 @@ func _test_path() -> void:
 	await _wait(420)
 	_check(player.state != Player.State.DEAD and player.model.visible and player.health == player.max_health
 		and player.global_position.distance_to(player.spawn_point) < 1.0, "volta ao ponto de descanso depois da queda")
-	await _teleport(Vector3(0, 0.1, 2))
+	await _teleport(Vector3(2.8, 0.1, -78))
 	for encounter in held:
 		encounter.process_mode = Node.PROCESS_MODE_INHERIT
 	stage._reset_encounters()
@@ -115,9 +120,10 @@ func _test_progress() -> void:
 	await _wait(5)
 	player.health = 30.0
 	player.heals = 0
+	var total := stage.find_children("Ghoul*", "Marker3D").size()
 	await _press("stake")
 	await _wait(175)
-	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == 9,
+	_check(player.health == 100.0 and player.heals == 3 and get_nodes_in_group("ghouls").size() == total,
 		"descansar cura e traz os ghouls de volta")
 	await _press("dodge")
 	await _wait(5)

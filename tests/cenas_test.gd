@@ -4,10 +4,10 @@ extends SceneTree
 ## Com --shots=pasta (e sem --headless), salva três imagens de cada cena; --only=nome limita a um item.
 
 const ITEMS := {
-	"ponte": ["Flintlock", "sobretudo"],
+	"ponte": ["Flintlock", "Chave", "sobretudo"],
 	"cidade": ["Machado", "Bacamarte", "Chave", "Frasco"],
-	"hospital": ["Revolver", "Chave", "Frasco", "chapeu"],
-	"mansao": ["Claymore", "BrasaoCozinha", "BrasaoCripta", "Frasco"],
+	"hospital": ["Revolver", "ChaveDiretor", "Besta", "Chave", "Frasco", "chapeu"],
+	"mansao": ["Claymore", "Mosquete", "BrasaoAposentos", "BrasaoCapela", "Frasco"],
 }
 const SHOTS := {"pegar": 0.62, "erguer": 2.0, "olhar": 3.5}
 
