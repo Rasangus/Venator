@@ -63,8 +63,9 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scenes/hospital_world.tscn`: hospital. `scripts/hospital.gd` tem o revólver, a chave, o atalho e a luta com o chefe. `tools/gerar_hospital.py` monta o mapa a partir dos cômodos em `OPEN` e sobrescreve edições manuais. Paredes ao sul e ao leste de um cômodo se abrem enquanto Matteo está nele (`opens_for`, em `scripts/building.gd`).
 - `scenes/mansao_world.tscn`: mansão. `scripts/mansion.gd` tem a claymore, as duas metades do brasão, os atalhos, a luta final e o amanhecer. `tools/gerar_mansao.py` monta o mapa e as peças a partir dos cômodos em `OPEN` e sobrescreve edições manuais; paredes, batentes, passagens e grupos vêm de `gerar_hospital.py`.
 - Ghoul doméstico: `scripts/domestic_ghoul.gd` e `scenes/ghoul_domestico.tscn`. Num `Encounter`, ponha a cena em `creature`.
+- Reforço chamado por chefe: `Encounter.summon`. Não conta para vencer a luta e cai junto com o chefe.
 - `scripts/boss.gd`: o que os chefes têm em comum (segunda fase, escolha de golpes por peso, estaca, morte). Um chefe novo o estende e escreve `_choose`.
-- Vampiro: `scripts/vampire.gd` decide os golpes, a névoa e a transformação; números no nó raiz de `scenes/vampiro.tscn`; golpes, em `vampiro_moves.gd`; o sangue que ele atira é `scripts/blood_bolt.gd`.
+- Vampiro: `scripts/vampire.gd` decide os golpes, a névoa e a transformação; regeneração e os dois cavaleiros (`scenes/ghoul_cavaleiro.tscn`) da segunda fase também; números no nó raiz de `scenes/vampiro.tscn`; golpes, em `vampiro_moves.gd`; o sangue que ele atira é `scripts/blood_bolt.gd`.
 - Final: passar do terraço chama `Progress.finish`, que abre `scenes/final.tscn` (`scripts/ending.gd`), com o tempo jogado e as mortes.
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
@@ -112,6 +113,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Andar e correr vêm de movimentos prontos em `art/animations/`. `scripts/gait.gd` escolhe e acerta o ritmo pela velocidade, e `scripts/foot_plant.gd` prende cada pé onde ele pisou. Para converter outro movimento, veja `art/animations/fonte/converter.py`.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.
 - Stefan na forma humana: `art/characters/fonte/stefan.py`, com paleta própria (`cores_stefan.png`). Nas cenas, use `stefan_cena.tscn` com os movimentos de `scripts/stefan_moves.gd`; "stand" e "fallen" começam e terminam iguais, para repetir.
+- Personagens dos chefes novos: `art/characters/fonte/chefes.py`, com paleta própria (`cores_chefes.png`). O ghoul doméstico de armadura é `ghoul_cavaleiro_luta.tscn`, com golpes em `scripts/cavaleiro_moves.gd`; "summoned" é a entrada dele.
 - Corpos caídos: seis moradores de Praga em `scenes/props/corpos/`, já na pose e sem esqueleto, gerados por `art/characters/fonte/corpos.py`. A origem fica no chão; `guarda.tscn` senta de costas para uma parede em Z = 0 e olha para Z-. O nó `Sangue` pode ser escondido.
 
 ## Teste e build

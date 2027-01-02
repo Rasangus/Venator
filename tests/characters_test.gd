@@ -17,7 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan", "ghoul_cacador", "ghoul_mega", "ghoul_sombrio",
-			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro"]:
+			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro", "ghoul_cavaleiro"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
 		_check(BONES.all(func(b: String) -> bool: return model.skeleton.find_bone(b) >= 0), file + ": ossos humanoides")
@@ -59,6 +59,7 @@ func _run() -> void:
 			used.erase(attack) # golpes do ghoul comum, que as variações não usam
 		await _check_ground("ghoul_" + moves[0], used)
 	await _check_ground("characters/stefan_cena", StefanMoves.CLIPS)
+	await _check_ground("characters/ghoul_cavaleiro_luta", CavaleiroMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 

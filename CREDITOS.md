@@ -26,6 +26,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
 | 01/01/2027 | Modelo 3D, esqueleto e movimentos de Stefan na forma humana | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
+| 02/01/2027 | Modelos 3D, esqueletos e movimentos do ghoul de armadura (com a espada), da Matriarca e de Jonathan | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
 
 ## IA
 | Data | Ferramenta | Uso |
@@ -55,3 +56,5 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Cenas da história (abertura, chefes, Stefan vencido e final): planos, poses, código, testes e tradução das falas para o inglês. História, nomes e falas de Ramon |
 | 01/01/2027 | A confirmar com Ramon | Imagem de referência de Stefan, enviada por ele |
 | 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |
+| 02/01/2027 | A confirmar com Ramon | Imagem de referência de Jonathan, enviada por ele |
+| 02/01/2027 | Claude (Claude Code) | Modelos 3D, esqueletos e movimentos do ghoul de armadura, da Matriarca e de Jonathan (este a partir dessa imagem) |
