@@ -2,7 +2,8 @@ class_name MenuList
 extends Control
 ## Lista de menu em pixels, usada no menu principal e na pausa. Teclado (setas ou W/S, Enter, Esc) e mouse.
 ## Uma entrada é {"label", "action"} ou, para volumes, {"label", "volume"}; "note" é a linha de aviso embaixo,
-## com "note_value" no lugar do %s. "choice" devolve o valor atual, que a ação troca.
+## com "note_value" (texto ou Callable) no lugar do %s. "choice" devolve o valor atual, que a ação troca;
+## com "step", as setas chamam step(-1) ou step(1) no lugar da ação.
 ## Os textos chegam em português e são traduzidos ao desenhar.
 
 ## Esc na primeira página.
@@ -15,8 +16,7 @@ const BAR_X := 72
 const STEP := 6
 const POINTER := ["#......", "##.....", "#o#....", "#oo#...", "#ooo#..", "#oooo#.", "#oo###.", "###...."]
 
-## Sem a última linha, F1, que só serve para a lista da tela de jogo.
-static var controls := Hud.CONTROLS.slice(0, -1)
+static var controls := Hud.CONTROLS
 
 @export var text_font: Font
 
@@ -52,12 +52,12 @@ func open_options() -> void:
 	list.append({"label": "Idioma", "action": Settings.next_language,
 		"choice": func() -> String: return Settings.LANGUAGES[Settings.language]})
 	list.append({"label": "Voltar", "action": back})
-	_push("Opções", list)
+	push("Opções", list)
 
 
 func open_controls() -> void:
 	var list: Array[Dictionary] = [{"label": "Voltar", "action": back}]
-	_push("Controles", list)
+	push("Controles", list)
 	_showing_controls = true
 
 
@@ -69,7 +69,8 @@ func back() -> void:
 	_show_page(page.heading, page.entries, page.selected)
 
 
-func _push(title: String, list: Array[Dictionary]) -> void:
+## Abre uma página nova; back() volta para a atual.
+func push(title: String, list: Array[Dictionary]) -> void:
 	_before.append({"heading": heading, "entries": entries, "selected": selected})
 	_show_page(title, list, 0)
 
@@ -143,6 +144,9 @@ func _nudge(direction: int) -> void:
 	var entry := entries[selected]
 	if entry.has("volume"):
 		_set_volume(Settings.volumes[entry.volume] + direction)
+	elif entry.has("step"):
+		_sound("menu_mover")
+		entry.step.call(direction)
 	elif entry.has("choice"):
 		_activate()
 
@@ -199,7 +203,8 @@ func _draw() -> void:
 	if selected < entries.size() and entries[selected].has("note"):
 		var note := tr(entries[selected].note)
 		if entries[selected].has("note_value"):
-			note = note % tr(entries[selected].note_value)
+			var value: Variant = entries[selected].note_value
+			note = note % tr(value.call() if value is Callable else value)
 		_text(Vector2(0, height() + 14), note, Hud.LIFE_LOST)
 	if not locked:
 		_draw_pointer(get_local_mouse_position().floor())

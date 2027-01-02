@@ -26,6 +26,8 @@ static var maps := {}
 static var seen_scenes := {}
 
 static var _kept := {}
+## Pontos e amostras que atravessam um salto do menu de dev.
+static var _points := {}
 static var _saved := {}
 ## Fase em que o jogo salvo desta partida recomeça; vazio enquanto ela não tem um.
 static var _phase := ""
@@ -87,6 +89,23 @@ static func restore(player: Player) -> bool:
 	Tally.kills = _kept.get("kills", {}).duplicate()
 	Tally.items = _kept.get("items", {}).duplicate()
 	return true
+
+
+## Menu de dev: abre uma fase como se fosse a primeira, com o que está na cena, mas leva pontos e amostras.
+static func jump(player: Player, phase: String) -> void:
+	clear()
+	_points = {"samples": player.samples, "skills": player.skills.duplicate()}
+	_change_to(phase)
+
+
+## Vale uma vez só. Main chama em toda fase.
+static func restore_points(player: Player) -> void:
+	if _points.is_empty():
+		return
+	player.samples = _points.samples
+	player.skills.merge(_points.skills, true)
+	player.apply_skills()
+	_points = {}
 
 
 # --- Jogo salvo ---
