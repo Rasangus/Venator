@@ -12,6 +12,7 @@ const EXIT_WIDTH := 4.0
 ## Trancas do portão do pátio: capela e diretor.
 var keys := {}
 var finished := false
+var _stefan: Werewolf
 
 @onready var _court_gate: Barrier = $Passagens/PortaoPatio
 @onready var _ambush: Encounter = $Encontros/Emboscada
@@ -36,6 +37,7 @@ func _ready() -> void:
 		shortcut.used.connect(_on_shortcut.bind(shortcut))
 	_boss.woken.connect(_on_boss_woken)
 	_boss.cleared.connect(_on_boss_defeated)
+	_hide_beast()
 
 
 func start() -> void:
@@ -87,13 +89,21 @@ func _on_court_gate() -> void:
 
 # --- Chefe ---
 
+## Até a cena em que ele se transforma, quem espera no pátio é Stefan em forma humana.
+func _hide_beast() -> void:
+	if Cutscene.enabled and not Progress.seen_scenes.has("lobisomem"):
+		for stefan: Werewolf in _boss.ghouls:
+			stefan.show_human("stand")
+
+
 func _on_boss_woken() -> void:
 	_fog.close()
 	Music.play("lobisomem", 1.0)
 	if hud:
 		hud.boss = _boss.ghouls[0]
 		hud.boss_name = "Stefan, tenente da guarda"
-	show_scene("lobisomem", _boss.ghouls[0])
+	_stefan = _boss.ghouls[0]
+	show_scene("lobisomem", _stefan)
 
 
 func _on_boss_defeated() -> void:
@@ -102,6 +112,7 @@ func _on_boss_defeated() -> void:
 	if hud:
 		hud.boss = null
 	Music.play(music, 5.0)
+	await show_scene("lobisomem_fim", _stefan)
 	if player.armor < 2:
 		player.armor = 2
 		await show_item("chapeu")
@@ -111,6 +122,7 @@ func _on_boss_defeated() -> void:
 
 func _reset_encounters() -> void:
 	super()
+	_hide_beast()
 	_fog.open()
 	if hud:
 		hud.boss = null

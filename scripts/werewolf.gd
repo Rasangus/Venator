@@ -7,11 +7,14 @@ extends Boss
 ## Postura que ele perde ao bater numa parede durante a investida.
 @export var crash_posture := 70.0
 
+const STEFAN := preload("res://scenes/characters/stefan_cena.tscn")
 const ROAR_TIME := 2.4
 ## Momento do uivo em que a cabeça já está erguida.
 const ROAR_SHAKE := 0.85
 const CLOSE := 3.1
 
+## Stefan em forma humana: antes da primeira luta e depois de vencido.
+var human: PoseAnimator
 var _roared := false
 var _slammed := false
 
@@ -26,7 +29,46 @@ func _clips() -> Dictionary:
 
 func wake() -> void:
 	super()
+	show_beast()
 	_roar()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if human and human.visible and human.is_physics_processing():
+		# À espera, "stand" termina como começa.
+		if human._time >= 3.0:
+			human.play(StefanMoves.CLIPS["stand"])
+		human.advance(delta, Vector3.ZERO)
+
+
+# --- Forma humana ---
+
+## `pose` é de StefanMoves.CLIPS; `turned`, em radianos, a partir de para onde o lobisomem olha.
+func show_human(pose: String, turned := 0.0) -> void:
+	if human == null:
+		human = STEFAN.instantiate()
+		add_child(human)
+	model.hide()
+	human.show()
+	human.rotation.y = model.rotation.y + turned
+	human.play(StefanMoves.CLIPS[pose])
+
+
+func show_beast() -> void:
+	model.show()
+	if human:
+		human.hide()
+		human.process_mode = PROCESS_MODE_INHERIT
+
+
+## Fica no chão como homem, já no fim da queda.
+func rest_human() -> void:
+	show_human("die")
+	for i in 2:
+		human.advance(5.0, Vector3.ZERO)
+	human.rest_for_good()
+	human.process_mode = PROCESS_MODE_INHERIT
 
 
 # --- Uivo ---

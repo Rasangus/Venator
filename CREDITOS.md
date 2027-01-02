@@ -25,6 +25,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Gravações usadas nos efeitos sonoros (`tools/fontes_sons/`): impactos, passos, couro, metal, portas e explosões dos pacotes RPG Audio, Impact Sounds, Interface Sounds e Sci-Fi Sounds | Kenney (kenney.nl) | CC0 1.0 |
 | 01/01/2027 | Demais gravações em `tools/fontes_sons/` (tiros, recarga, criaturas, lobo, água, fogo, vento, respiração) | Autores do OpenGameArt e do Freesound (via FSD50K), reunidos no pacote npm `game-sound-effects` 0.2.6 | CC0 1.0, conforme o pacote |
 | 01/01/2027 | Modelos, ícones, efeitos e sons do fogo grego e da cruz (gravações já listadas acima) | Feitos para o jogo | Própria |
+| 01/01/2027 | Modelo 3D, esqueleto e movimentos de Stefan na forma humana | Feitos para o jogo em Python com Blender (bpy 5.3) | Própria |
 
 ## IA
 | Data | Ferramenta | Uso |
@@ -51,4 +52,6 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Claude (Claude Code) | Cenas curtas ao obter itens: poses, câmera, frases em português e inglês, código e testes |
 | 01/01/2027 | Claude (Claude Code) | Tipos de ghoul: modelos, golpes, comportamento e testes (caçador, mega, sombrio, gárgula e armas dos domésticos pedidos por Ramon) |
 | 01/01/2027 | Claude (Claude Code) | Fases maiores: desenho das áreas novas, peças de cenário, distribuição de inimigos e itens, equilíbrio, robô que joga as fases e testes |
-| 01/01/2027 | Claude (Claude Code) | Cenas da história (abertura, chefes e final): falas em português e inglês, planos, poses, código e testes, a partir da história e dos nomes criados por Ramon |
+| 01/01/2027 | Claude (Claude Code) | Cenas da história (abertura, chefes, Stefan vencido e final): falas em português e inglês, planos, poses, código e testes, a partir da história e dos nomes criados por Ramon |
+| 01/01/2027 | A confirmar com Ramon | Imagem de referência de Stefan, enviada por ele |
+| 01/01/2027 | Claude (Claude Code) | Modelo 3D, esqueleto e movimentos de Stefan, a partir dessa imagem |

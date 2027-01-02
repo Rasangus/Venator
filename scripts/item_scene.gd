@@ -3,12 +3,12 @@ extends Cutscene
 ## Cena curta de quando Matteo obtém um item importante: ele o pega e o examina, com o jogo parado.
 ## Quem a toca é Stage.show_item. Um item novo é uma linha em SCENES.
 
-## `pose` é como ele segura o item (ver POSES). `line` é a frase de baixo, em português, com tradução
+## `pose` é como ele segura o item (ver POSES) e `act`, se houver, o gesto no lugar do comum da pose. `line` é a frase de baixo, em português, com tradução
 ## em translations/en.po; precisa caber em uma linha.
 const SCENES := {
 	"sobretudo": {"pose": "coat", "line": "Grosso o bastante para cansar as garras."},
 	"flintlock": {"pose": "gun", "line": "Uma bala. O guarda não teve tempo de usá-la."},
-	"machado": {"pose": "blade", "line": "Feito para lenha. Vai servir para ossos."},
+	"machado": {"pose": "blade", "act": "known", "line": "Feito para lenha. Vai servir para ossos."},
 	"bacamarte": {"pose": "gun", "line": "Carregado até a boca. O dono fugiu antes."},
 	"revolver": {"pose": "gun", "line": "Um médico não deveria precisar de seis tiros."},
 	"besta": {"pose": "long_gun", "line": "Silenciosa e lenta. Basta um virote."},
@@ -74,6 +74,15 @@ const CLIPS := {
 		[1.3, "io", {"head": Vector3(18, -16, 0), "sword": Vector3(-96, 0, 0)}],
 		[2.1, "io", {"head": Vector3(2, -14, 0), "arm_r": Vector3(46, 10, 0), "sword": Vector3(-96, 50, 0)}],
 		[2.9, "io", {"torso": Vector3(4, 4, 0), "head": Vector3(2, -6, 0), "arm_r": Vector3(48, 10, 0), "sword": Vector3(-96, 56, 0)}],
+	],
+	# Ergue o machado, reconhece de quem é e baixa a cabeça.
+	"known": [
+		[0.0, "lin", {"torso": Vector3(-10, 10, 0), "head": Vector3(-14, 0, 0), "arm_r": Vector3(20, 0, 8), "elbow_r": Vector3(50, 0, 0),
+			"sword": Vector3(-60, 0, 0), "arm_l": Vector3(4, 0, -10), "elbow_l": Vector3(14, 0, 0)}],
+		[0.7, "io", {"torso": Vector3(2, 6, 0), "head": Vector3(10, -16, 0), "arm_r": Vector3(44, 8, 0), "elbow_r": Vector3(58, 0, 0), "sword": Vector3(-96, 0, 0)}],
+		[1.5, "lin", {"head": Vector3(8, -16, 0), "arm_r": Vector3(44, 8, 0), "sword": Vector3(-96, 20, 0)}],
+		[2.4, "io", {"torso": Vector3(-12, 4, 0), "head": Vector3(-28, 0, 0), "arm_r": Vector3(30, -8, 12), "elbow_r": Vector3(70, 0, 0), "sword": Vector3(-96, 30, 0)}],
+		[2.9, "lin", {"head": Vector3(-30, 2, 0)}],
 	],
 	# Arma de fogo na esquerda, erguida de lado; a direita a confere.
 	"gun": [
@@ -235,7 +244,7 @@ func _start_show() -> void:
 		_grab()
 	var yaw := _open_yaw(player.global_position, _rig_before.basis.get_euler().y, CLOSE)
 	player.face(Vector3.BACK.rotated(Vector3.UP, yaw + deg_to_rad(_pose.turn)))
-	player.model.play(CLIPS[_data.pose.trim_prefix("long_")])
+	player.model.play(CLIPS[_data.get("act", _data.pose.trim_prefix("long_"))])
 	if _worn():
 		player.model.body.set_armor(player.armor)
 	match _data.pose:

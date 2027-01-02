@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "ghoul_cacador", "ghoul_mega", "ghoul_sombrio",
+	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan", "ghoul_cacador", "ghoul_mega", "ghoul_sombrio",
 			"ghoul_gargula", "ghoul_mordomo", "ghoul_cozinheiro", "ghoul_criada", "ghoul_besteiro"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
@@ -58,6 +58,7 @@ func _run() -> void:
 		for attack: String in GhoulMoves.ATTACKS:
 			used.erase(attack) # golpes do ghoul comum, que as variações não usam
 		await _check_ground("ghoul_" + moves[0], used)
+	await _check_ground("characters/stefan_cena", StefanMoves.CLIPS)
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 

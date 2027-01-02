@@ -9,6 +9,7 @@ extends Cutscene
 ## yaw = de onde a câmera olha, em graus a partir da frente dele (180 = pelas costas); pitch = inclinação;
 ## texel = metros por pixel; height = altura do foco, em metros; drift = quanto a câmera desliza;
 ## clip = movimento, de CLIPS ou dos golpes do chefe; walk = anda para a frente, em m/s;
+## human = pose de Stefan em forma humana, de StefanMoves.CLIPS, e turned = quanto ele está virado, em graus;
 ## sounds = [[segundo, som, volume]]; shake = [segundo, força]; cue = [segundo, método desta classe].
 const SCENES := {
 	"abertura": [
@@ -20,11 +21,21 @@ const SCENES := {
 			"drift": -0.14, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
 	],
 	"lobisomem": [
-		{"who": "chefe", "time": 2.4, "yaw": 140.0, "pitch": -12.0, "texel": 0.017, "height": 0.9, "drift": 0.25, "clip": "broken",
-			"sounds": [[0.3, "lobisomem_rosnado", 0.0]]},
-		{"who": "matteo", "time": 2.6, "line": "Este é o meu hospital. Saia.", "yaw": 30.0, "pitch": -4.0, "texel": 0.0105, "height": 1.4, "drift": 0.1, "clip": "look_up"},
-		{"who": "chefe", "time": 3.0, "yaw": 22.0, "pitch": 6.0, "texel": 0.016, "height": 1.5, "drift": 0.1, "clip": "howl",
-			"sounds": [[0.5, "lobisomem_uivo", 3.0]], "shake": [0.8, 1.0]},
+		{"who": "matteo", "both": true, "time": 3.4, "line": "Este é o meu hospital. Saia.", "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0,
+			"drift": 0.4, "human": "stand", "turned": 180.0},
+		{"who": "chefe", "time": 3.2, "yaw": 58.0, "pitch": -4.0, "texel": 0.0118, "height": 1.4,
+			"drift": 0.1, "human": "reach"},
+		{"who": "chefe", "time": 5.0, "yaw": 22.0, "pitch": 4.0, "texel": 0.017, "height": 1.4, "drift": 0.1, "human": "change",
+			"sounds": [[0.3, "lobisomem_rosnado", -4.0], [2.8, "lobisomem_uivo", 3.0]], "shake": [2.6, 1.0], "cue": [2.6, "_turn_beast"]},
+		{"who": "matteo", "time": 2.8, "yaw": 28.0, "pitch": -4.0, "texel": 0.0115, "height": 1.45,
+			"drift": -0.12, "clip": "draw", "sounds": [[0.45, "aparar_gesto", 0.0]]},
+	],
+	"lobisomem_fim": [
+		{"who": "chefe", "time": 3.8, "yaw": 24.0, "pitch": -8.0, "texel": 0.0105, "height": 0.85,
+			"drift": 0.1, "human": "fallen"},
+		{"who": "chefe", "time": 2.4, "yaw": 24.0, "pitch": -24.0, "texel": 0.015, "height": 0.5, "drift": 0.0, "human": "die"},
+		{"who": "matteo", "time": 3.4, "yaw": 25.0, "pitch": -4.0, "texel": 0.0095, "height": 1.45,
+			"drift": 0.12, "clip": "bow_head"},
 	],
 	"vampiro": [
 		{"who": "matteo", "both": true, "time": 2.4, "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0, "drift": 0.4},
@@ -54,6 +65,14 @@ const CLIPS := {
 		[0.5, "lin", {"head": Vector3(-30, 0, 0)}],
 		[1.4, "io", {"torso": Vector3(2, 0, 0), "head": Vector3(4, 8, 0)}],
 		[3.4, "lin", {"head": Vector3(6, 10, 0)}],
+	],
+	# Olha para o chão e baixa a cabeça.
+	"bow_head": [
+		[0.0, "lin", {"torso": Vector3(-4, 0, 0), "head": Vector3(-8, 0, 0), "arm_r": Vector3(6, 0, 10), "elbow_r": Vector3(16, 0, 0),
+			"arm_l": Vector3(6, 0, -10), "elbow_l": Vector3(16, 0, 0), "sword": Vector3(-60, 0, 0)}],
+		[0.5, "lin", {"head": Vector3(-10, 0, 0)}],
+		[1.7, "io", {"torso": Vector3(-14, 0, 0), "head": Vector3(-26, 0, 0), "arm_l": Vector3(40, 30, 0), "elbow_l": Vector3(104, 0, 0)}],
+		[3.4, "lin", {"torso": Vector3(-15, 0, 0), "head": Vector3(-28, 0, 0)}],
 	],
 	# Ergue a arma à frente do corpo e fica em guarda.
 	"draw": [
@@ -96,6 +115,8 @@ const DARK_FADE := 1.0
 
 var id := ""
 var boss: Boss
+## O chefe, quando é ele.
+var stefan: Werewolf
 
 var _shots: Array = []
 var _shot := {}
@@ -115,6 +136,7 @@ func play() -> void:
 	var actors: Array[Fighter] = [player]
 	if boss:
 		actors.append(boss)
+		stefan = boss as Werewolf
 		boss.face(boss.flat_to(player.global_position))
 		player.face(player.flat_to(boss.global_position))
 		# O grito de quando ele desperta; a cena tem o dela.
@@ -142,6 +164,9 @@ func _next_shot() -> void:
 		actor.global_position = _homes[actor]
 		actor.visible = actor == who or _shot.get("both", false)
 		actor.reset_physics_interpolation()
+	if stefan and _shot.has("human"):
+		stefan.show_human(_shot.human, deg_to_rad(_shot.get("turned", 0.0)))
+		stefan.human.process_mode = Node.PROCESS_MODE_ALWAYS
 	if _shot.has("clip"):
 		who.model.play(CLIPS[_shot.clip] if CLIPS.has(_shot.clip) else boss._clips()[_shot.clip])
 	else:
@@ -164,6 +189,8 @@ func _physics_process(delta: float) -> void:
 	if _closing:
 		return
 	_advance(delta)
+	if stefan and stefan.human and stefan.human.visible:
+		stefan.human.advance(delta, Vector3.ZERO)
 	for actor in _actors:
 		actor.global_position += actor.velocity * delta
 	if _skipped():
@@ -201,6 +228,13 @@ func _process(_delta: float) -> void:
 		_bars.shown = smoothstep(0.25, 0.6, time)
 
 
+## Stefan some num jorro de sangue, e o lobisomem uiva no lugar dele.
+func _turn_beast() -> void:
+	stefan.show_beast()
+	stefan.model.play(stefan._clips()["howl"])
+	Fx.burst(self, boss.global_position + Vector3.UP * 1.1, Fx.BLOOD, 70, 7.0, Vector3.UP, 0.06, 0.9, 120.0)
+
+
 ## A capa do vampiro se abre e o sabre some.
 func _open_wings() -> void:
 	boss.model.sword.hide()
@@ -211,7 +245,11 @@ func _restore() -> void:
 	for actor in _actors:
 		actor.show()
 		actor.global_position = _homes[actor]
-	if boss:
+	if stefan and id == "lobisomem_fim":
+		stefan.rest_human()
+	elif boss:
+		if stefan:
+			stefan.show_beast()
 		boss.start_fighting()
 	if hud and id in ENDS_DARK:
 		hud.fade = 1.0

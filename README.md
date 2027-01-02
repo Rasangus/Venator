@@ -111,6 +111,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Tipo novo: estenda `GhoulVariation`, devolva seus golpes em `_attacks()` e `_clips()` e escolha em `_choose()`. `parryable = false` já cuida do aviso vermelho e do stun em dobro. Projéteis saem em `_on_swing()`.
 - Andar e correr vêm de movimentos prontos em `art/animations/`. `scripts/gait.gd` escolhe e acerta o ritmo pela velocidade, e `scripts/foot_plant.gd` prende cada pé onde ele pisou. Para converter outro movimento, veja `art/animations/fonte/converter.py`.
 - Os `.glb` em `art/characters/` são gerados por `art/characters/fonte/personagens.py` (`pip install bpy`). `personagens.blend`, na mesma pasta, abre todos no Blender 5.3 ou mais novo. Rodar o script sobrescreve o que foi editado à mão.
+- Stefan na forma humana: `art/characters/fonte/stefan.py`, com paleta própria (`cores_stefan.png`). Nas cenas, use `stefan_cena.tscn` com os movimentos de `scripts/stefan_moves.gd`; "stand" e "fallen" começam e terminam iguais, para repetir.
 - Corpos caídos: seis moradores de Praga em `scenes/props/corpos/`, já na pose e sem esqueleto, gerados por `art/characters/fonte/corpos.py`. A origem fica no chão; `guarda.tscn` senta de costas para uma parede em Z = 0 e olha para Z-. O nó `Sangue` pode ser escondido.
 
 ## Teste e build
