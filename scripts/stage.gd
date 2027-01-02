@@ -254,6 +254,15 @@ func show_item(id: String, pickup: Pickup = null) -> void:
 	busy = false
 
 
+func find_gun(id: String, pickup: Pickup, title: String, detail: String) -> void:
+	player.guns_found.append(id)
+	player.equip_gun(id)
+	await show_item(id, pickup)
+	notice(title, detail, id)
+	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT],
+		["X", "trocar de arma de fogo", func() -> bool: return player.gun.id != id]], 25.0)
+
+
 ## Mais uma cura por descanso. Só o primeiro frasco tem cena.
 func gain_vial(pickup: Pickup) -> void:
 	var first := player.max_heals == Player.FIRST_HEALS

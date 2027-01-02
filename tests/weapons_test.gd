@@ -173,21 +173,77 @@ func _run() -> void:
 		ghoul.take_hit(player, player.gun.hit_at(5.0))
 	_check(ghoul.state == Ghoul.State.FLINCH, "dois tiros de revólver no aviso interrompem até no fim do preparo")
 
+	# Mosquete e besta.
+	await _reset(12.0)
+	player.equip_gun("mosquete")
+	ghoul.health = 160.0
+	await _press("shoot")
+	await _wait(60)
+	_check(ghoul.health == 10.0, "mosquete tira 150 a 12 m (vida %d)" % ghoul.health)
+	var strongest := 0.0
+	for id: String in Gun.TABLE:
+		if id not in ["mosquete", "besta"]:
+			strongest = maxf(strongest, Gun.TABLE[id].damage)
+	_check(Gun.TABLE.mosquete.damage > strongest, "mosquete é a arma de fogo mais forte")
+
+	for creature: String in ["ghoul", "ghoul_domestico"]:
+		await _reset(9.0)
+		player.equip_gun("besta")
+		ghoul.queue_free()
+		ghoul.remove_from_group("ghouls")
+		ghoul = load("res://scenes/%s.tscn" % creature).instantiate()
+		ghoul.target = player
+		ghoul.ai_enabled = false
+		arena.add_child(ghoul)
+		ghoul.global_position = player.global_position + Vector3(0, 0, -9)
+		var samples := player.samples
+		await _wait(3)
+		await _press("shoot")
+		await _wait(30)
+		_check(ghoul.state == Ghoul.State.DYING and player.samples > samples, "virote mata %s na hora e rende amostra" % creature)
+		await _wait(360)
+		_check(ghoul.state == Ghoul.State.DYING, "%s não se levanta" % creature)
+	ghoul.queue_free()
+	for creature: String in ["lobisomem", "vampiro"]:
+		await _reset(12.0)
+		var boss: Boss = load("res://scenes/%s.tscn" % creature).instantiate()
+		boss.target = player
+		boss.ai_enabled = false
+		arena.add_child(boss)
+		boss.take_hit(player, player.gun.hit_at(5.0))
+		_check(boss.max_health - boss.health == 240.0 and boss.is_active(), "virote tira 240 do %s sem matar" % creature)
+		boss.health = 100.0
+		boss.take_hit(player, player.gun.hit_at(5.0))
+		_check(not boss.is_active(), "virote acaba com o %s sem vida" % creature)
+		boss.free()
+	await _reset(9.0)
+	player.equip_gun("besta")
+	await _press("shoot")
+	await _wait(5)
+	await _press("dodge")
+	await _wait(40)
+	_check(ghoul.health == 100.0 and player.gun.ammo == 1, "esquiva cancela a besta sem gastar o virote")
+
 	# Recarga: acertar a faixa, esperar e errar.
 	var fast := await _reload_stage("flintlock", "hit")
 	var slow := await _reload_stage("flintlock", "wait")
 	var jam := await _reload_stage("flintlock", "miss")
+	var bolt := 0.0
+	for i in 2:
+		bolt += await _reload_stage("besta", "hit")
+	_check(bolt > fast * 4.0 * 1.8, "besta demora bem mais: %.1f s, contra %.1f s da flintlock" % [bolt, fast * 4.0])
 	_check(fast < slow and slow < jam, "acertar %.2f s < esperar %.2f s < errar %.2f s" % [fast, slow, jam])
 
 	for id: String in Gun.TABLE:
 		await _reset(12.0)
 		player.equip_gun(id)
 		player.gun.ammo = 0
-		for i in 4:
+		var stages: int = Gun.TABLE[id].stages.size()
+		for i in stages:
 			_check(player.gun.stage == i and not player.gun.can_fire(), "%s: estágio %d (%s)" % [id, i + 1, player.gun.stage_name()])
 			await _press("reload")
 			await _hit_zone()
-		_check(player.gun.ammo == Gun.TABLE[id].capacity and player.gun.can_fire(), "%s: 4 estágios deixam a arma cheia" % id)
+		_check(player.gun.ammo == Gun.TABLE[id].capacity and player.gun.can_fire(), "%s: %d estágios deixam a arma cheia" % [id, stages])
 
 	# Um estágio por vez, salvo entre esquivas e trocas de arma.
 	await _reset(12.0)
@@ -202,9 +258,8 @@ func _run() -> void:
 	await _press("dodge")
 	await _wait(40)
 	_check(player.gun.stage == 1 and not player.gun.running, "esquivar perde só o estágio em andamento")
-	await _press("next_gun")
-	await _press("next_gun")
-	await _press("next_gun")
+	for i in player.guns_found.size():
+		await _press("next_gun")
 	_check(player.gun.id == "flintlock" and player.gun.stage == 1, "o estágio continua salvo ao trocar de arma")
 
 	await _reset(1.8)
@@ -300,7 +355,9 @@ func _take_shots() -> void:
 		await _reset(3.0)
 		player.equip_gun(id)
 		player._start_shoot()
-		await _wait(roundi(Gun.TABLE[id].fire * 60) + 1)
+		await _wait(roundi(Gun.TABLE[id].fire * 60) - 2)
+		await _shot(id + "_mira")
+		await _wait(3)
 		await _shot(id + "_tiro")
 		await _reset(3.0)
 		ghoul.start_attack("leap")
@@ -309,7 +366,7 @@ func _take_shots() -> void:
 		await _shot(id + "_aviso")
 		await _reset(6.0)
 		player.gun.ammo = 0
-		player.gun.stage = 2
+		player.gun.stage = Gun.TABLE[id].stages.size() / 2
 		await _press("reload")
 		await _wait(36)
 		await _shot(id + "_recarga")

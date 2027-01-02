@@ -88,15 +88,16 @@
 [ext_resource type="PackedScene" path="res://scenes/props/fogueira.tscn" id="86_fogueira"]
 [ext_resource type="PackedScene" path="res://scenes/props/claymore_no_jardim.tscn" id="87_claymore_no_jardim"]
 [ext_resource type="PackedScene" path="res://scenes/props/brasao.tscn" id="88_brasao"]
-[ext_resource type="PackedScene" path="res://scenes/props/fogo_grego.tscn" id="89_fogo_grego"]
-[ext_resource type="PackedScene" path="res://scenes/props/maleta.tscn" id="90_maleta"]
-[ext_resource type="PackedScene" path="res://scenes/props/frasco_extra.tscn" id="91_frasco_extra"]
-[ext_resource type="Script" path="res://scripts/encounter.gd" id="92_encounter"]
-[ext_resource type="PackedScene" path="res://scenes/ghoul_domestico.tscn" id="93_ghoul_domestico"]
-[ext_resource type="PackedScene" path="res://scenes/ghoul.tscn" id="94_ghoul"]
-[ext_resource type="PackedScene" path="res://scenes/vampiro.tscn" id="95_vampiro"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="96_player"]
-[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="97_camera_rig"]
+[ext_resource type="PackedScene" path="res://scenes/props/mosquete_no_caixote.tscn" id="89_mosquete_no_caixote"]
+[ext_resource type="PackedScene" path="res://scenes/props/fogo_grego.tscn" id="90_fogo_grego"]
+[ext_resource type="PackedScene" path="res://scenes/props/maleta.tscn" id="91_maleta"]
+[ext_resource type="PackedScene" path="res://scenes/props/frasco_extra.tscn" id="92_frasco_extra"]
+[ext_resource type="Script" path="res://scripts/encounter.gd" id="93_encounter"]
+[ext_resource type="PackedScene" path="res://scenes/ghoul_domestico.tscn" id="94_ghoul_domestico"]
+[ext_resource type="PackedScene" path="res://scenes/ghoul.tscn" id="95_ghoul"]
+[ext_resource type="PackedScene" path="res://scenes/vampiro.tscn" id="96_vampiro"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="97_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="98_camera_rig"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(28, 1, 27)
@@ -10795,7 +10796,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -43.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2, 0, -28)
 
 [node name="Castical6" parent="Objetos" instance=ExtResource("41_castical_de_pe")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0, -42.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 0, -40.6)
 
 [node name="Castical7" parent="Objetos" instance=ExtResource("41_castical_de_pe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0, -28.2)
@@ -11620,28 +11621,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.2, 0, -80.5)
 [node name="BrasaoCapela" parent="." instance=ExtResource("88_brasao")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -79.8)
 
-[node name="FogoGrego" parent="." instance=ExtResource("89_fogo_grego")]
+[node name="Mosquete" parent="." instance=ExtResource("89_mosquete_no_caixote")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -42.6)
+
+[node name="FogoGrego" parent="." instance=ExtResource("90_fogo_grego")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 0, -40.4)
 
-[node name="Maleta" parent="." instance=ExtResource("90_maleta")]
+[node name="Maleta" parent="." instance=ExtResource("91_maleta")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -16.2)
 
-[node name="Maleta2" parent="." instance=ExtResource("90_maleta")]
+[node name="Maleta2" parent="." instance=ExtResource("91_maleta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35, 0, -4)
 
-[node name="Maleta3" parent="." instance=ExtResource("90_maleta")]
+[node name="Maleta3" parent="." instance=ExtResource("91_maleta")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -54.5, 0, -31.5)
 
-[node name="Maleta4" parent="." instance=ExtResource("90_maleta")]
+[node name="Maleta4" parent="." instance=ExtResource("91_maleta")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 51.5, 0, -36)
 
-[node name="Frasco" parent="." instance=ExtResource("91_frasco_extra")]
+[node name="Frasco" parent="." instance=ExtResource("92_frasco_extra")]
 transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 29.4, 0, -41)
 
 [node name="Encontros" type="Node3D" parent="."]
 
 [node name="JardimOeste" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 6.5
 feeding = true
 needs_sight = true
@@ -11650,7 +11654,7 @@ needs_sight = true
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -10.6, 0, -5.6)
 
 [node name="JardimLeste" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 6.5
 feeding = true
 needs_sight = true
@@ -11659,11 +11663,11 @@ needs_sight = true
 transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 10.4, 0, -13)
 
 [node name="Recepcao" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 5.5
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Recepcao"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.6, 0, -21.6)
@@ -11672,32 +11676,32 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.6, 0, -21.6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.6, 0, -21.6)
 
 [node name="Saguao" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Saguao"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.2, 0, -39.6)
 
 [node name="Jantar" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7.5
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Jantar"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.6, 0, -35.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Jantar"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22.5, 0, -39.6)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="JantarFome" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 6
 feeding = true
 needs_sight = true
@@ -11706,18 +11710,18 @@ needs_sight = true
 transform = Transform3D(-0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, -0.6428, -27.4, 0, -30.3)
 
 [node name="Cozinheiro" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Cozinheiro"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, 0, -55.8)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Cozinha" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7
 feeding = true
 needs_sight = true
@@ -11727,24 +11731,24 @@ transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, -27, 0, -5
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Cozinha"]
 transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -17.2, 0, -56.4)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Galeria" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7.5
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Galeria"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.6, 0, -56.6)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Galeria"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 0, -56.6)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="GaleriaFome" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 6
 feeding = true
 needs_sight = true
@@ -11753,21 +11757,21 @@ needs_sight = true
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 6.6, 0, -56.4)
 
 [node name="Biblioteca" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7.5
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Biblioteca"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.6, 0, -36.6)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Biblioteca"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -41.4)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="BibliotecaFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 6.5
 feeding = true
 needs_sight = true
@@ -11776,17 +11780,17 @@ needs_sight = true
 transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 28.6, 0, -37.6)
 
 [node name="CriptaGuarda" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/CriptaGuarda"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.4, 0, -51.2)
 
 [node name="Cripta" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
@@ -11799,21 +11803,21 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.4, 0, -56.6)
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/Cripta"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.8, 0, -55.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Vampiro" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 11
 feeding = false
 needs_sight = true
 boss = true
-creature = ExtResource("95_vampiro")
+creature = ExtResource("96_vampiro")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Vampiro"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -81)
 
 [node name="Estufa" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = true
 needs_sight = true
@@ -11823,181 +11827,181 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, -10.8)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Estufa"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -31.5, 0, -11)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="EstufaFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = true
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/EstufaFundo"]
 transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -31.5, 0, -16.3)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/EstufaFundo"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -12)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/EstufaFundo"]
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -26.5, 0, -4.8)
 
 [node name="Cocheira" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Cocheira"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25, 0, -13.8)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Cocheira"]
 transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 24.5, 0, -5.5)
 
 [node name="CocheiraFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = true
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/CocheiraFundo"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 34.5, 0, -7)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/CocheiraFundo"]
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 35, 0, -17)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/CocheiraFundo"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 34.8, 0, -11)
 
 [node name="Criados" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Criados"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -39.5, 0, -35.6)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Criados"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 0, -35)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="CriadosFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/CriadosFundo"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -51, 0, -35.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/CriadosFundo"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -51, 0, -32)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Adega" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Adega"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -41.5, 0, -54)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Adega"]
 transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -40, 0, -58.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="AdegaFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7.5
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/AdegaFundo"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -47, 0, -55.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/AdegaFundo"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -53.2, 0, -57.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Aposentos" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Aposentos"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -44.5, 0, -73)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Aposentos"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -39.5, 0, -75.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="AposentosEmboscada" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
 ambush = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/AposentosEmboscada"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27, 0, -69.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/AposentosEmboscada"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.5, 0, -71)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/AposentosEmboscada"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -23, 0, -77.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="CorredorOeste" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/CorredorOeste"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13, 0, -62.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Observatorio" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Observatorio"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40.5, 0, -35.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Observatorio"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47, 0, -37)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/Observatorio"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51, 0, -32)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Laboratorio" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
@@ -12007,69 +12011,69 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.5, 0, -54.5)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Laboratorio"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47, 0, -53.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/Laboratorio"]
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 44, 0, -59)
 
 [node name="LaboratorioFundo" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/LaboratorioFundo"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -53)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/LaboratorioFundo"]
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 53.5, 0, -61)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/LaboratorioFundo"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.5, 0, -59.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Profana" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Profana"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45.5, 0, -70)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Profana"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 40, 0, -70)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="ProfanaEmboscada" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 8
 feeding = false
 needs_sight = true
 ambush = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/ProfanaEmboscada"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 0, -69)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/ProfanaEmboscada"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 23.5, 0, -76.5)
-metadata/creature = ExtResource("94_ghoul")
+metadata/creature = ExtResource("95_ghoul")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/ProfanaEmboscada"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.5, 0, -77.5)
 
 [node name="CorredorLeste" type="Node3D" parent="Encontros"]
-script = ExtResource("92_encounter")
+script = ExtResource("93_encounter")
 wake_distance = 7
 feeding = false
 needs_sight = true
-creature = ExtResource("93_ghoul_domestico")
+creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/CorredorLeste"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, -62.5)
@@ -12322,13 +12326,13 @@ metadata/rect = Rect2(5, -61, 4, 1)
 metadata/label = ""
 metadata/zone = false
 
-[node name="Player" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("96_player")]
+[node name="Player" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("97_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 camera_rig = NodePath("../CameraRig")
 melee_found = Array[String](["sabre", "machado"])
-guns_found = Array[String](["flintlock", "bacamarte", "revolver"])
+guns_found = Array[String](["flintlock", "bacamarte", "revolver", "besta"])
 relics_found = Array[String](["fogo_grego", "cruz"])
 max_fires = 2
 
-[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("97_camera_rig")]
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("98_camera_rig")]
 target = NodePath("../Player")

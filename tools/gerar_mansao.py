@@ -444,7 +444,7 @@ def furnish(s):
         for x in (-25.8, -23.6, -21.4, -19.2):
             put("Cadeira", "cadeira", (x + rnd.uniform(-.1, .1), -35.5 + side * 1.5, a + rnd.uniform(-14, 14)))
     put("Lareira", "lareira", (-27, -27.9 - 15.4))
-    put("Castical", "castical_de_pe", (-30.2, -28), (-13.9, -42.9), (-13.9, -28.2))
+    put("Castical", "castical_de_pe", (-30.2, -28), (-14.2, -40.6), (-13.9, -28.2))
     put("Armario", "armario_frascos", (-19.5, -43.5))
 
     # Cozinha.
@@ -579,6 +579,7 @@ def furnish(s):
     s.inst("FogueiraLaboratorio", "props/fogueira", (36.8, 0, -53.6))
     s.inst("BrasaoAposentos", "props/brasao", (-31.2, 0, -80.5))
     s.inst("BrasaoCapela", "props/brasao", (35, 0, -79.8))
+    s.inst("Mosquete", "props/mosquete_no_caixote", (-16.5, 0, -42.6))
     s.inst("FogoGrego", "props/fogo_grego", (-36.5, 0, -40.4))
     for x, z, a in ((-36, -16.2, 90), (35, -4, -90), (-54.5, -31.5, 90), (51.5, -36, -90)):
         s.inst("Maleta", "props/maleta", (x, 0, z), a)
@@ -623,7 +624,7 @@ def furnish(s):
     places(s, OPEN, NAMES, ZONES)
 
     s.inst("Player", "player", (0, .1, 0), camera_rig='NodePath("../CameraRig")',
-           melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte", "revolver"])',
+           melee_found='Array[String](["sabre", "machado"])', guns_found='Array[String](["flintlock", "bacamarte", "revolver", "besta"])',
            relics_found='Array[String](["fogo_grego", "cruz"])', max_fires=2)
     s.inst("CameraRig", "camera_rig", (0, 0, 0), target='NodePath("../Player")')
     s.nodes[-1] = "\n".join(l for l in s.nodes[-1].split("\n") if not l.startswith("transform"))

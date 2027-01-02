@@ -8,9 +8,9 @@ const PHASES := {
 	"ponte": [Progress.BRIDGE, ["Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
 	"cidade": [Progress.CITY, ["Machado", "Passagens/AtalhoCemiterio", "Passagens/Tabuas", "Bacamarte", "Passagens/AtalhoMercado", "Chave",
 		"Passagens/AtalhoArmazem", "Passagens/PortaoHospital", "*", "EntradaHospital"], Vector3.ZERO],
-	"hospital": [Progress.HOSPITAL, ["Passagens/PortaoPatio?", "ChaveDiretor", "Passagens/AtalhoDiretor", "Revolver", "Chave", "Passagens/AtalhoLavanderia",
+	"hospital": [Progress.HOSPITAL, ["ChaveDiretor", "Passagens/AtalhoDiretor", "Revolver", "Besta", "Chave", "Passagens/AtalhoLavanderia",
 		"Passagens/Atalho", "*", "Passagens/PortaoPatio"], Vector3(0, 0, -74.5)],
-	"mansao": [Progress.MANSION, ["Claymore", "!Recepcao", "BrasaoAposentos", "Passagens/AtalhoAposentos", "Passagens/AtalhoSaguao", "BrasaoCapela",
+	"mansao": [Progress.MANSION, ["Claymore", "!Recepcao", "Mosquete", "BrasaoAposentos", "Passagens/AtalhoAposentos", "Passagens/AtalhoSaguao", "BrasaoCapela",
 		"Passagens/AtalhoCapela", "Passagens/AtalhoCripta", "*", "Passagens/PortaSalao"], Vector3(0, 0, -100)],
 }
 const CELL := 0.5
@@ -217,7 +217,7 @@ func _go(to: Vector3, reach := 0.6) -> bool:
 			if encounter.awake:
 				await _fight(encounter)
 				best = INF
-		if player.flat_to(to).length() < reach:
+		if player.flat_to(to).length() < reach or (stage.busy and stage.finished):
 			break
 		var path := _path_to(to)
 		if path.is_empty():

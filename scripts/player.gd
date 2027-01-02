@@ -40,7 +40,7 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export_group("Armas")
 ## Armas que Matteo já achou, na ordem em que são trocadas.
 @export var melee_found: Array[String] = ["sabre", "machado", "claymore"]
-@export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver"]
+@export var guns_found: Array[String] = ["flintlock", "bacamarte", "revolver", "mosquete", "besta"]
 @export var reload_speed := 1.5
 ## Itens especiais já achados: "fogo_grego" e "cruz" (ver Relics).
 @export var relics_found: Array[String] = []
@@ -85,6 +85,8 @@ const DROP_TIME := 0.95
 const DEATH_TIME := 2.0
 const WAKE_TIME := 1.75
 const HEAL_MOMENT := 0.7
+## Duração dos gestos de recarga, que recomeçam nos estágios mais longos.
+const RELOAD_LOOP := 1.55
 const HURT_TIME := 0.42
 const STAKE_TIME := 1.0
 const STAKE_MOMENT := 0.42
@@ -144,6 +146,7 @@ var _parry_wait := 0.0
 var _dropped_weapon: Node3D
 var _guns := {}
 var _gun_model: Node3D
+var _reload_loop := 0.0
 
 @onready var trail: SwordTrail = $Trail
 @onready var _melee_mount: Node3D = get_node(melee_hand)
@@ -566,12 +569,15 @@ func equip_gun(id: String) -> void:
 		_gun_model.queue_free()
 	_gun_model = gun.data.scene.instantiate()
 	_gun_mount.add_child(_gun_model)
+	_update_hands()
 
 
-## A arma de fogo só sai do coldre para atirar e recarregar; recarregar ocupa as duas mãos.
+## A arma de fogo só sai do coldre para atirar e recarregar; recarregar e as armas longas ocupam as duas mãos.
 func _update_hands() -> void:
 	_gun_mount.visible = state in [State.SHOOT, State.RELOAD]
-	_melee_mount.visible = state != State.RELOAD
+	_melee_mount.visible = state != State.RELOAD and not (state == State.SHOOT and gun.data.has("long"))
+	if _gun_model is Crossbow:
+		_gun_model.show_state(gun.ammo > 0 or gun.stage > 0, gun.ammo > 0)
 
 
 func _start_shoot() -> void:
@@ -581,7 +587,7 @@ func _start_shoot() -> void:
 		gun_denied = 0.35
 		Sfx.play(self, "clique_vazio")
 		return
-	_enter(State.SHOOT, "shoot")
+	_enter(State.SHOOT, "shoot_long" if gun.data.has("long") else "shoot")
 
 
 func _process_shoot(delta: float) -> void:
@@ -596,14 +602,17 @@ func _process_shoot(delta: float) -> void:
 
 
 func _fire() -> void:
+	var bolt: bool = gun.data.has("bolt")
 	gun.ammo -= 1
-	model.play(PlayerMoves.CLIPS["recoil"])
+	_update_hands()
+	model.play(PlayerMoves.CLIPS["recoil_long" if gun.data.has("long") else "recoil"])
 	face(_aim(gun.data.range, gun_assist))
 	var direction := facing()
 	var muzzle := global_position + Vector3.UP * 1.25 + direction * 0.95
 	Sfx.play(self, gun.data.sound, 2.0, 0.04)
-	Fx.burst(get_parent(), muzzle, Fx.SPARK, 14, 7.0, direction, 0.08, 0.14)
-	Fx.burst(get_parent(), muzzle, Fx.ASH, 16, 2.2, direction + Vector3.UP * 0.5, 0.12, 0.8)
+	if not bolt:
+		Fx.burst(get_parent(), muzzle, Fx.SPARK, 14, 7.0, direction, 0.08, 0.14)
+		Fx.burst(get_parent(), muzzle, Fx.ASH, 16, 2.2, direction + Vector3.UP * 0.5, 0.12, 0.8)
 	camera_rig.shake(gun.data.shake)
 	push(-direction * gun.data.recoil)
 
@@ -619,7 +628,11 @@ func _fire() -> void:
 
 	var target := _in_line(direction, gun.data.range)
 	var distance: float = flat_to(target.global_position).length() if target else _clear_distance(direction, gun.data.range)
-	Fx.tracer(get_parent(), muzzle, global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.0))
+	var end := global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.2)
+	if bolt:
+		Fx.bolt(get_parent(), muzzle, end)
+	else:
+		Fx.tracer(get_parent(), muzzle, end)
 	if target:
 		target.take_hit(self, _empowered(gun.hit_at(distance), "agilidade"))
 	elif distance < gun.data.range:
@@ -657,10 +670,12 @@ func _press_reload() -> void:
 				Fx.burst(get_parent(), global_position + Vector3.UP * 1.3 + facing() * 0.4, Fx.SPARK, 6, 2.5)
 			Gun.Result.MISS:
 				model.play(PlayerMoves.CLIPS["jam"])
+				_reload_loop = state_time + gun.data.jam
 				Sfx.play(self, "recarga_erro")
 	elif gun.can_reload():
 		gun.begin_stage()
-		_enter(State.RELOAD, "reload_%d" % gun.stage)
+		_enter(State.RELOAD, _reload_clip())
+		_reload_loop = RELOAD_LOOP
 		Sfx.play(self, "recarga_inicio")
 
 
@@ -671,8 +686,17 @@ func _process_reload(delta: float) -> void:
 	elif wish.length_squared() > 0.01:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * reload_speed, acceleration, delta)
+	# Nos estágios longos, o gesto se repete.
+	if state_time >= _reload_loop:
+		_reload_loop = state_time + RELOAD_LOOP
+		model.play(PlayerMoves.CLIPS[_reload_clip()])
 	if gun.advance(delta) == Gun.Result.DONE:
 		_finish_stage("recarga_fim")
+
+
+## Armar a corda da besta usa o gesto da vareta; pôr o virote, o da bala.
+func _reload_clip() -> String:
+	return "reload_%d" % ([2, 1][gun.stage] if gun.data.has("bolt") else gun.stage)
 
 
 func _finish_stage(sound: String) -> void:

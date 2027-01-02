@@ -127,7 +127,7 @@ func _test_state() -> void:
 		if player.state == Player.State.MOVE:
 			break
 	_check(player.flat_to(bonfire.global_position).length() < 2.5, "Matteo renasce na fogueira")
-	_check(not boss.awake and boss.ghouls[0].health == 1200.0 and stage.get_node("Nevoa").opened and main.hud.boss == null and Music.playing() == "exploracao", "o chefe recomeça inteiro e a névoa some")
+	_check(not boss.awake and boss.ghouls[0].health == 1700.0 and stage.get_node("Nevoa").opened and main.hud.boss == null and Music.playing() == "exploracao", "o chefe recomeça inteiro e a névoa some")
 
 	await _teleport(BOSS)
 	await _wait(5)

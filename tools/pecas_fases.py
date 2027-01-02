@@ -51,6 +51,22 @@ def items():
     s.save("props/mesa_diretor")
 
 
+    # Armas de fogo e besta das áreas novas: sobre um caixote, com um pano.
+    for weapon, label in (("besta", "Pegar besta"), ("mosquete", "Pegar mosquete")):
+        s = Scene(weapon.capitalize() + "NoCaixote", "Node3D", "pickup", label=f'"{label}"', radius=2.4)
+        s.node("Caixote", "StaticBody3D")
+        s.mesh("Corpo", (1.9, .8, .9), "madeira", (0, .4, 0), parent="Caixote")
+        for x in (-.85, .85):
+            s.mesh("Ripa", (.12, .86, .96), "couro", (x, .42, 0), parent="Caixote")
+        s.mesh("Pano", (1.3, .05, 1), "faixa", (0, .82, 0), (0, 4, 0), parent="Caixote")
+        s.solid((1.9, 1, .9), (0, .5, 0), parent="Caixote")
+        s.node("Item", "Node3D")
+        s.inst(weapon.capitalize(), f"weapons/{weapon}", (0, 0, 0), parent="Item")
+        s.nodes[-1] = s.nodes[-1].split("\ntransform")[0] + "\ntransform = " + xf((.45 if weapon == "mosquete" else .2, .95, .1), (0, 12, 90), 1.4)
+        s.light("Brilho", (0, 1.6, .6), WARM, 1.8, 2.8, "Item")
+        s.save(f"props/{weapon}_no_caixote")
+
+
 def island():
     s = Scene("Barco", "StaticBody3D")
     s.mesh("Fundo", (1.1, .12, 3), "madeira", (0, .12, 0))

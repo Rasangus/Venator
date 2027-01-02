@@ -13,6 +13,7 @@ Registro para a declaração exigida no envio da jam. Atualizar no dia em que al
 | 01/01/2027 | Fonte Jacquard 12 | Google Fonts | OFL 1.1 (`art/fonts/jacquard12-OFL.txt`) |
 | 01/01/2027 | Fonte Tiny5 | Google Fonts | OFL 1.1 (`art/fonts/tiny5-OFL.txt`) |
 | 01/01/2027 | Modelos de machado, claymore, flintlock, bacamarte e revólver; sons de tiro e recarga (`tools/gerar_sons.py`) | Feitos para o jogo | Própria |
+| 01/01/2027 | Modelos da besta, do virote e do mosquete; sons de tiro das duas armas (`tools/gerar_sons.py`) | Feitos para o jogo por Claude Code | Própria |
 | 01/01/2027 | Fase da Ponte Carlos: carruagem, barricadas, corpos, fogueira, portão, neblina e sons de rio, fogo e portão | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase da cidade: hospital, torre do relógio, mercado, cemitério, grades, tábuas e sons de vento com sino e de madeira | Feitos para o jogo | Própria |
 | 01/01/2027 | Fase do hospital: cômodos, leitos, armários, mesas, castiçais, névoa do chefe e sons do lobisomem e do ambiente | Feitos para o jogo | Própria |

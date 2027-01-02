@@ -76,7 +76,7 @@ func _flood(stage: Stage, phase: String, gates: String) -> void:
 			continue
 		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := cell + side
-			if seen.has(next) or next.y * STEP < EXIT_Z[phase]:
+			if seen.has(next) or (next.y * STEP < EXIT_Z[phase] and (phase != "hospital" or absf(next.x * STEP) < 6.0)):
 				continue
 			seen[next] = true
 			fits.transform.origin = Vector3(next.x * STEP, 1.05, next.y * STEP)

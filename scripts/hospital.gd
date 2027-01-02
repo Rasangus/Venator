@@ -6,6 +6,8 @@ extends Stage
 
 ## Passando deste ponto, depois do pátio, a fase acaba.
 const EXIT_Z := -73.0
+## O refeitório, a oeste, também passa deste Z.
+const EXIT_WIDTH := 4.0
 
 ## Trancas do portão do pátio: capela e diretor.
 var keys := {}
@@ -25,6 +27,7 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 1
 	$Revolver.used.connect(_on_revolver)
+	$Besta.used.connect(find_gun.bind("besta", $Besta, "Besta", "Um virote mata qualquer ghoul"))
 	$Chave.used.connect(_on_key.bind("capela"))
 	$ChaveDiretor.used.connect(_on_key.bind("diretor"))
 	$Frasco.used.connect(gain_vial.bind($Frasco))
@@ -44,7 +47,8 @@ func start() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if not finished and player.global_position.z < EXIT_Z and player.state != Player.State.DEAD and not busy:
+	if not finished and player.global_position.z < EXIT_Z and absf(player.global_position.x) < EXIT_WIDTH \
+			and player.state != Player.State.DEAD and not busy:
 		_finish()
 
 

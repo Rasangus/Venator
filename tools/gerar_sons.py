@@ -366,6 +366,20 @@ def tiro_revolver(i):
                           (thump(0.35, 190, 60, 16), 0.8)), 2.2), 0.35, 1.2, 3600)
 
 
+@sound(-12.0, 2)
+def tiro_mosquete(i):
+    shot = rec("gunshot-1", *((0, 0.7), (2.035, 2.7))[i], semi=-4, fade=0.3)
+    crack = rec("gunshot-2", 1.405, 1.9, semi=-1, lo=400, fade=0.3)
+    return room(drive(mix((shot, 1.0), (crack, 0.7), (thump(0.7, 145, 38, 7), 1.2)), 2.6), 0.5, 2.0, 2400)
+
+
+@sound(-16.5, 2)
+def tiro_besta(i):
+    # A corda solta estala na madeira, e o virote sai com um sopro curto.
+    return room(mix((rec("wood_chop-3", semi=-3 - i, hi=3500, fade=0.1), 0.8), (rec("slap-1", semi=-4, hi=3000), 0.7),
+                    (rec("whoosh-3", 0, 0.35, semi=3, lo=500, fade=0.2), 0.5, 0.02), (thump(0.22, 190, 70, 18), 1.0)), 0.25, 0.9, 2600)
+
+
 @sound(-25.0)
 def clique_vazio(_):
     return mix((rec("lever-1", 0, 0.15, semi=-2, hi=5000), 1.0), (rec("impactWood_light_001", hi=2500), 0.4))

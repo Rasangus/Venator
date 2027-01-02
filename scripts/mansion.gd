@@ -30,6 +30,7 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 2
 	$Claymore.used.connect(_on_claymore)
+	$Mosquete.used.connect(find_gun.bind("mosquete", $Mosquete, "Mosquete", "O tiro mais forte das armas de fogo"))
 	$BrasaoAposentos.used.connect(_on_half.bind($BrasaoAposentos, $Encontros/AposentosEmboscada))
 	$BrasaoCapela.used.connect(_on_half.bind($BrasaoCapela, $Encontros/ProfanaEmboscada))
 	$Frasco.used.connect(gain_vial.bind($Frasco))
