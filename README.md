@@ -44,6 +44,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Para pôr um deles numa fase, instancie `scenes/props/fogo_grego.tscn`, `agua_benta.tscn` ou `cruz.tscn` na cena: `Stage` cuida de pegar, avisar e guardar. Um segundo frasco igual aumenta em um quantos Matteo leva. Para uma fase aberta direto já começar com eles, preencha `relics_found`, `max_fires` e `max_waters` no nó `Player`.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
+- `gun_assist`, no mesmo nó: graus para cada lado da mira em que o tiro se corrige para o inimigo mais próximo, com a mira solta.
 - `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora. Aparar corta golpe, tiro, recarga, cura, itens e esquiva a qualquer momento (`_can_parry_out`, em `scripts/player.gd`).
 - Para matar Matteo por código, use `player.die()`; com `die("fall")`, ele se debate na queda e a câmera para.
 - Ghouls mortos com a estaca ficam no chão até Matteo descansar ou renascer (`Encounter.reset`).
