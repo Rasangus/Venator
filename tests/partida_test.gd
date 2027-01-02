@@ -334,6 +334,9 @@ func _hold(action: String, down: bool) -> void:
 
 
 func _steer(direction: Vector3) -> void:
+	# A fase já foi trocada pela seguinte.
+	if not is_instance_valid(player):
+		return
 	var wish := direction.rotated(Vector3.UP, -player.camera_rig.rotation.y)
 	for pair: Array in [["move_left", -wish.x], ["move_right", wish.x], ["move_forward", -wish.z], ["move_back", wish.z]]:
 		if pair[1] > 0.02:
