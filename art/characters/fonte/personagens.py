@@ -505,7 +505,8 @@ def castical():
 
 # ---------- lobisomem ----------
 
-def lobisomem():
+def lobisomem(dress=None):
+    """dress(m) acrescenta peças de roupa antes de montar; ver stefan.py."""
     FUR, FUR_D, FUR_L, MUZZLE = "3d3a4c", "292735", "585469", "6a6578"
     CLAW, EYE, NOSE, TOOTHW, MOUTH = "e4e0dc", "ffd45e", "17141d", "f2ecdc", "7a2530"
     j = dict(hips=(0, .03, 1.33), spine=(0, .03, 1.5), chest=(0, .02, 1.74), neck=(0, .0, 2.12), head=(0, -.05, 2.27),
@@ -582,6 +583,8 @@ def lobisomem():
     for s in (1, -1):
         m.spike((s * .07, .42, 1.05), (s * .16, .5, .82), .07, "Tail2", FUR_L, n=4)
         m.spike((s * .05, .5, .88), (s * .11, .6, .64), .06, "Tail3", FUR, n=4)
+    if dress:
+        dress(m)
     arm = make_armature("Lobisomem", bones)
     m.scale_head(j["head"], 1.14)
     ob = m.build("LobisomemMalha", arm)
