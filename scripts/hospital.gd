@@ -93,7 +93,7 @@ func _on_court_gate() -> void:
 func _hide_beast() -> void:
 	if Cutscene.enabled and not Progress.seen_scenes.has("lobisomem"):
 		for stefan: Werewolf in _boss.ghouls:
-			stefan.show_human("stand")
+			stefan.show_human(StefanMoves.CLIPS["stand"])
 
 
 func _on_boss_woken() -> void:

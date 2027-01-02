@@ -1,7 +1,7 @@
 extends SceneTree
 ## Cenas da história: começam, param o jogo, acabam, podem ser puladas e não se repetem.
 ## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou lobisomem, lobisomem_fim, vampiro, vampiro_furia, final)
-## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros.
+## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros; com --pt, em português.
 
 const PLACES := {"abertura": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
 
@@ -9,6 +9,7 @@ var failures := 0
 var id := "abertura"
 var shots := ""
 var gif := false
+var locale := ""
 var main: Node
 var stage: Stage
 var player: Player
@@ -20,6 +21,8 @@ func _initialize() -> void:
 			id = arg.trim_prefix("--cena=")
 		elif arg.begins_with("--shots="):
 			shots = arg.trim_prefix("--shots=")
+		elif arg == "--pt":
+			locale = "pt_BR"
 		elif arg == "--gif":
 			gif = true
 	_run()
@@ -33,6 +36,8 @@ func _run() -> void:
 	main = load("res://scenes/%s.tscn" % PLACES[id]).instantiate()
 	root.add_child(main)
 	await physics_frame
+	if locale:
+		TranslationServer.set_locale(locale)
 	stage = main.get_node("WorldView/World")
 	player = stage.player
 	player.read_mouse = false

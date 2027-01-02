@@ -1,7 +1,7 @@
 extends SceneTree
 ## Percorre a mansão do jardim ao final do jogo com entradas simuladas.
 ## godot --headless --path . --fixed-fps 60 -s tests/mansao_test.gd
-## Com -- --part=caminho, chefe, estado ou luta, roda só uma parte (podem ir em paralelo).
+## Com -- --part=caminho, chefe, estado, guarda ou luta, roda só uma parte (podem ir em paralelo).
 ## Com -- --shots=pasta (e sem --headless), só salva imagens; --only=nome escolhe uma.
 
 const TO_DOOR: Array[Vector3] = [Vector3(0, 0, -5), Vector3(0, 0, -8.3)]
@@ -47,7 +47,7 @@ func _run() -> void:
 		await _take_shots()
 		quit()
 		return
-	for test: Array in [["estado", _test_state], ["chefe", _test_boss], ["luta", _test_fights], ["caminho", _test_route]]:
+	for test: Array in [["estado", _test_state], ["guarda", _test_guards], ["chefe", _test_boss], ["luta", _test_fights], ["caminho", _test_route]]:
 		if part in ["", test[0]]:
 			await test[1].call()
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
@@ -220,6 +220,69 @@ func _test_state() -> void:
 	stage.get_node("PortaTerraco").opened = false
 
 
+## Regeneração de Dietrich e os cavaleiros que ele chama na segunda fase.
+func _test_guards() -> void:
+	var boss: Encounter = stage.get_node("Encontros/Vampiro")
+	await _teleport(BOSS)
+	await _wait(5)
+	boss.wake()
+	var vampire: Vampire = boss.ghouls[0]
+	var blow: Dictionary = player.weapon.attacks[player.weapon.light]
+	player._invulnerable = 999.0
+	vampire.health = vampire.max_health * 0.8
+	vampire.take_hit(player, blow)
+	var hurt := vampire.health
+	await _wait(int(vampire.regen_delay * 60) - 30)
+	_check(vampire.health == hurt, "ferido, ele não se cura antes de %.0f s" % vampire.regen_delay)
+	await _wait(30 + 180)
+	_check(vampire.health > hurt + vampire.regen and vampire.health <= vampire.max_health, "sem apanhar, recupera vida devagar (%.0f em 3 s)" % (vampire.health - hurt))
+	vampire.health -= 1.0
+	hurt = vampire.health
+	await _wait(120)
+	_check(vampire.health <= hurt, "qualquer perda de vida, até a do fogo, recomeça a espera")
+	_check(boss.minions.is_empty(), "na primeira fase, luta sozinho")
+
+	vampire.health = vampire.max_health * 0.5 + 1.0
+	vampire.take_hit(player, blow)
+	for i in 900:
+		player.health = 100.0
+		await physics_frame
+		if not boss.minions.is_empty():
+			break
+	_check(boss.minions.size() == 2 and boss.minions.all(func(minion: Ghoul) -> bool: return minion is KnightGhoul), "na segunda fase, chama dois cavaleiros")
+	var knights := boss.minions.duplicate()
+	_check(knights.all(func(knight: Ghoul) -> bool: return absf(knight.global_position.x) < 15.5 and knight.global_position.z < -65.5 and knight.global_position.z > -90.5), "que surgem dentro do salão")
+	for i in 900:
+		player.health = 100.0
+		player._invulnerable = 999.0
+		await physics_frame
+	_check(vampire.health <= vampire.max_health * 0.5 + 0.01, "na segunda fase, a cura não passa da metade da vida")
+	_check(boss.minions.size() == 2, "chama só uma vez")
+	# Um cavaleiro morto na estaca não volta e não acaba a luta.
+	knights[0].health = 1.0
+	knights[0].take_hit(player, blow)
+	_check(knights[0].state == Ghoul.State.DOWN, "sem vida, o cavaleiro cai e espera a estaca")
+	knights[0].stake()
+	await _wait(90)
+	_check(boss.minions.size() == 1 and not boss.defeated, "vencer um cavaleiro não acaba a luta")
+	var samples := player.samples
+	await _kill_boss()
+	await _wait(120)
+	_check(boss.defeated and boss.minions.is_empty() and knights[1].is_gone(), "sem Dietrich, o outro cai também")
+	_check(player.samples == samples + vampire.samples, "e só Dietrich rende amostras")
+	# Morrer na luta leva os cavaleiros embora.
+	boss.defeated = false
+	boss.reset()
+	boss.wake()
+	boss.summon(boss.ghouls[0].guard, Vector3(4, 0, -80))
+	await _wait(5)
+	stage._reset_encounters()
+	await _wait(5)
+	_check(boss.minions.is_empty() and get_nodes_in_group("ghouls").filter(func(ghoul: Ghoul) -> bool: return ghoul is KnightGhoul).is_empty(), "recomeçar a luta os faz sumir")
+	boss.defeated = false
+	player._invulnerable = 0.0
+
+
 ## Robôs contra o chefe: um que só bate e um que esquiva. Confere golpes e mede a luta.
 func _test_boss() -> void:
 	var boss: Encounter = stage.get_node("Encontros/Vampiro")
@@ -328,7 +391,7 @@ func _take_shots() -> void:
 		if only in ["", shot[0]]:
 			await _shot(shot[0], Vector3(shot[1], 0.1, shot[2]), 20)
 	for shot: Array in [["saudacao", "", 20], ["combo", "combo", 52], ["estocada", "thrust", 40], ["capa", "cape_spin", 46], ["sangue", "cast", 66], ["nevoa", "mist", 10],
-			["transformacao", "transform", 110], ["garras", "claw_dash", 36], ["mergulho", "dive", 52], ["morte", "death", 160], ["quebrado", "broken", 40]]:
+			["transformacao", "transform", 110], ["garras", "claw_dash", 36], ["mergulho", "dive", 52], ["invocacao", "summon", 62], ["cavaleiros", "summon", 128], ["espadas", "summon", 260], ["morte", "death", 160], ["quebrado", "broken", 40]]:
 		if only in ["", "chefe", shot[0]]:
 			await _shot_boss(shot[0], shot[1], shot[2])
 	if only in ["", "terraco"]:
@@ -367,6 +430,10 @@ func _shot_boss(name: String, attack: String, frames: int) -> void:
 		vampire._break()
 	elif attack == "transform":
 		vampire._start_rage()
+	elif attack == "summon":
+		vampire.enraged = true
+		vampire.model.sword.hide()
+		vampire._wait = 0.0
 	elif attack == "death":
 		vampire.health = 1.0
 		vampire.take_hit(player, player.weapon.attacks.light1)

@@ -774,9 +774,6 @@ msgstr "Thick enough to tire out the claws."
 msgid "Uma bala. O guarda não teve tempo de usá-la."
 msgstr "One bullet. The guard never got to use it."
 
-msgid "Feito para lenha. Vai servir para ossos."
-msgstr "Made for firewood. It will do for bones."
-
 msgid "Carregado até a boca. O dono fugiu antes."
 msgstr "Loaded to the muzzle. Its owner ran first."
 
@@ -785,9 +782,6 @@ msgstr "A doctor should never need six shots."
 
 msgid "A estátua a guardou por séculos. Agora pesa em outras mãos."
 msgstr "The statue kept it for centuries. Now other hands bear the weight."
-
-msgid "A fera caiu. Falta o dono dela."
-msgstr "The beast has fallen. Its master remains."
 
 msgid "A chave do hospital de Matteo, na mão de um morto."
 msgstr "The key to Matteo's hospital, in a dead man's hand."
@@ -825,26 +819,50 @@ msgstr "Silent and slow. One bolt is enough."
 msgid "Longo, pesado e certeiro. Coisa de exército."
 msgstr "Long, heavy and true. A weapon of armies."
 
-msgid "Depois que o sino toca, ninguém atravessa a ponte."
-msgstr "After the bell tolls, no one crosses the bridge."
-
-msgid "Sou Matteo D'leroy, da Ordem de São Miguel."
-msgstr "I am Matteo D'leroy, of the Order of Saint Michael."
-
-msgid "Nós caçamos vampiros. Lorde Dietrich é o próximo."
-msgstr "We hunt vampires. Lord Dietrich is next."
-
-msgid "Este é o meu hospital. Saia."
-msgstr "This is my hospital. Get out."
-
-msgid "Doutor D'leroy. A Ordem ainda manda padres?"
-msgstr "Doctor D'leroy. Does the Order still send priests?"
-
-msgid "Lorde Dietrich. São Miguel não precisa de convite."
-msgstr "Lord Dietrich. Saint Michael needs no invitation."
-
 msgid "Chega de modos."
 msgstr "Enough manners."
 
-msgid "São Miguel, a cidade é sua outra vez."
-msgstr "Saint Michael, the city is yours again."
+msgid "A cidade está dominada pela praga."
+msgstr "The city is in the grip of the plague."
+
+msgid "Preciso derrotar o responsável por isso"
+msgstr "I must defeat the one responsible"
+
+msgid "antes do nascer do sol."
+msgstr "before the sun rises."
+
+msgid "É o machado de Stefan? O que está fazendo aqui?"
+msgstr "Is this Stefan's axe? What is it doing here?"
+
+msgid "Stefan, sou eu, Matteo, seu amigo."
+msgstr "Stefan, it's me, Matteo, your friend."
+
+msgid "Fuja, doutor, enquanto ainda dá tempo."
+msgstr "Run, doctor, while there is still time."
+
+msgid "Calma, Stefan, eu posso te ajudar. O que houve?"
+msgstr "Easy, Stefan, I can help you. What happened?"
+
+msgid "A lua, doutor. Eu estou contaminado."
+msgstr "The moon, doctor. I am infected."
+
+msgid "Argh!"
+msgstr "Argh!"
+
+msgid "Sinto muito, meu amigo."
+msgstr "I am so sorry, my friend."
+
+msgid "Não pude salvá-lo, mas vou te vingar."
+msgstr "I could not save you, but I will avenge you."
+
+msgid "A Igreja ainda manda padres para fazer seu trabalho sujo?"
+msgstr "Does the Church still send priests to do its dirty work?"
+
+msgid "Lorde Dietrich, São Miguel não precisa de convite."
+msgstr "Lord Dietrich, Saint Michael needs no invitation."
+
+msgid "Dietrich foi derrotado e a praga foi exterminada."
+msgstr "Dietrich is defeated and the plague is no more."
+
+msgid "A cidade pertence aos vivos mais uma vez."
+msgstr "The city belongs to the living once more."

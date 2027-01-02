@@ -2,12 +2,28 @@ class_name Vampire
 extends Boss
 ## Vampiro, o chefe final. Primeiro luta de sabre, com estocadas e a capa. Com metade da vida, larga
 ## o sabre, abre a capa e passa às garras, ao mergulho e a leques maiores de sangue.
+## Ao começar a segunda fase, chama dois cavaleiros. Se ninguém o fere por alguns segundos, se cura devagar.
 ## Nas duas fases se desfaz em névoa para mudar de lugar; enquanto é névoa, nada o acerta.
 
 ## Ao despertar, encara Matteo por este tempo antes do primeiro golpe.
 @export var greeting := 1.3
 @export var bolt_speed := 9.0
 
+@export_group("Regeneração")
+## Vida por segundo. Na segunda fase, não passa da vida com que ela começou.
+@export var regen := 12.0
+## Tempo sem perder vida até começar.
+@export var regen_delay := 4.0
+
+@export_group("Invocação")
+@export var guard: PackedScene = preload("res://scenes/ghoul_cavaleiro.tscn")
+@export var guards := 2
+
+## Gesto da invocação e momento em que eles surgem.
+const SUMMON_TIME := 1.7
+const SUMMON_BURST := 0.85
+## Distância dele em que surgem, um de cada lado.
+const SUMMON_ASIDE := 3.2
 const TRANSFORM_TIME := 2.9
 ## Momento da transformação em que a capa se abre e o sabre some.
 const TRANSFORM_BURST := 1.45
@@ -24,6 +40,11 @@ const MIST := Color("4d3a55")
 var _burst_done := false
 var _in_mist := false
 var _mist_to := Vector3.ZERO
+var _summoned := false
+var _summoning := false
+var _regen_wait := 0.0
+var _last_health := 0.0
+var _mote := 0.0
 
 
 func _attacks() -> Dictionary:
@@ -39,7 +60,31 @@ func wake() -> void:
 	_wait = greeting
 
 
+func _physics_process(delta: float) -> void:
+	super(delta)
+	_regenerate(delta)
+
+
+## Qualquer perda de vida recomeça a espera: golpe, tiro, fogo ou estaca.
+func _regenerate(delta: float) -> void:
+	_regen_wait -= delta
+	if health < _last_health:
+		_regen_wait = regen_delay
+	_last_health = health
+	var most := max_health * (rage_at if enraged else 1.0)
+	if _regen_wait > 0.0 or health >= most or not ai_enabled or _rage_due \
+			or state in [State.BROKEN, State.ROAR] or not is_active() or target.state == Player.State.DEAD:
+		return
+	health = minf(most, health + regen * delta)
+	_last_health = health
+	_mote -= delta
+	if _mote <= 0.0 and model.visible:
+		_mote = 0.25
+		Fx.burst(get_parent(), global_position + Vector3.UP * 0.8, Fx.BLOOD, 6, 1.6, Vector3.UP, 0.08, 0.8, 50.0)
+
+
 func _enter(next: State, clip := "") -> void:
+	_summoning = false
 	if _in_mist:
 		_in_mist = false
 		model.show()
@@ -63,6 +108,9 @@ func _start_rage() -> void:
 func _process_roar(delta: float) -> void:
 	_move_body(Vector3.ZERO, 30.0, delta)
 	turn_to(flat_to(target.global_position), 4.0, delta)
+	if _summoning:
+		_process_summon()
+		return
 	if state_time >= TRANSFORM_BURST and not _burst_done:
 		_burst_done = true
 		model.sword.hide()
@@ -75,6 +123,39 @@ func _process_roar(delta: float) -> void:
 	if state_time >= TRANSFORM_TIME:
 		_wait = 0.0
 		_enter(State.CHASE)
+
+
+func _process_chase(delta: float) -> void:
+	if enraged and not _summoned and _wait <= 0.0 and ai_enabled and target.state != Player.State.DEAD:
+		_enter(State.ROAR, "summon")
+		_summoning = true
+		Sfx.play(self, "vampiro_sopro")
+		return
+	super(delta)
+
+
+func _process_summon() -> void:
+	if state_time >= SUMMON_BURST and not _summoned:
+		_summoned = true
+		_call_guards()
+	if state_time >= SUMMON_TIME:
+		_wait = 0.4
+		_enter(State.CHASE)
+
+
+func _call_guards() -> void:
+	target.camera_rig.shake(0.6)
+	Sfx.play(self, wake_sound)
+	var side := flat_to(target.global_position).normalized().cross(Vector3.UP)
+	var encounter: Encounter = get_parent()
+	for i in guards:
+		var at := global_position + side * SUMMON_ASIDE * (1.0 if i % 2 == 0 else -1.0)
+		var knight := encounter.summon(guard, at)
+		# Ele passa por entre os criados: os golpes longos e a névoa não podem parar neles.
+		add_collision_exception_with(knight)
+		knight.add_collision_exception_with(self)
+		if knight is KnightGhoul:
+			knight.rise_up()
 
 
 # --- Escolha dos golpes ---

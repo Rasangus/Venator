@@ -63,10 +63,13 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scenes/hospital_world.tscn`: hospital. `scripts/hospital.gd` tem o revólver, a chave, o atalho e a luta com o chefe. `tools/gerar_hospital.py` monta o mapa a partir dos cômodos em `OPEN` e sobrescreve edições manuais. Paredes ao sul e ao leste de um cômodo se abrem enquanto Matteo está nele (`opens_for`, em `scripts/building.gd`).
 - `scenes/mansao_world.tscn`: mansão. `scripts/mansion.gd` tem a claymore, as duas metades do brasão, os atalhos, a luta final e o amanhecer. `tools/gerar_mansao.py` monta o mapa e as peças a partir dos cômodos em `OPEN` e sobrescreve edições manuais; paredes, batentes, passagens e grupos vêm de `gerar_hospital.py`.
 - Ghoul doméstico: `scripts/domestic_ghoul.gd` e `scenes/ghoul_domestico.tscn`. Num `Encounter`, ponha a cena em `creature`.
+- Reforço chamado por chefe: `Encounter.summon`. Não conta para vencer a luta e cai junto com o chefe.
 - `scripts/boss.gd`: o que os chefes têm em comum (segunda fase, escolha de golpes por peso, estaca, morte). Um chefe novo o estende e escreve `_choose`.
-- Vampiro: `scripts/vampire.gd` decide os golpes, a névoa e a transformação; números no nó raiz de `scenes/vampiro.tscn`; golpes, em `vampiro_moves.gd`; o sangue que ele atira é `scripts/blood_bolt.gd`.
+- Vampiro: `scripts/vampire.gd` decide os golpes, a névoa e a transformação; regeneração e os dois cavaleiros (`scenes/ghoul_cavaleiro.tscn`) da segunda fase também; números no nó raiz de `scenes/vampiro.tscn`; golpes, em `vampiro_moves.gd`; o sangue que ele atira é `scripts/blood_bolt.gd`.
 - Final: passar do terraço chama `Progress.finish`, que abre `scenes/final.tscn` (`scripts/ending.gd`), com o tempo jogado e as mortes.
 - Lobisomem: `scripts/werewolf.gd` decide os golpes e a segunda fase; vida, postura e ritmo ficam no nó raiz de `scenes/lobisomem.tscn`; golpes, em `lobisomem_moves.gd`.
+- Matriarca, a chefe da ponte: `scripts/matriarch.gd` escolhe os golpes e chama os mega ghouls; vida, postura, `brood_health` e onde eles pousam ficam no nó raiz de `scenes/matriarca.tscn`; golpes, em `matriarca_moves.gd`. `scripts/plague_glob.gd` é a praga cuspida e a poça; `scripts/ground_wave.gd`, a onda da segunda fase. A luta começa em `BOSS_Z`, em `scripts/bridge.gd`.
+- Chefe de corpo largo: `girth`, em `Fighter`, é o raio que golpes, tiros e explosões descontam da distância. `camera_rig.lean_to` faz a câmera mostrar também um chefe que fica longe.
 - Chefe em outra fase: um `Encounter` com `boss` ligado e a cena dele em `creature`. Vencido, ele não volta. `scripts/fog_wall.gd` é a névoa que fecha a saída; `hud.boss` liga a barra de vida grande.
 - `scripts/progress.gd`: armadura, armas, curas, amostras e pontos que passam de uma fase para a outra.
 - Melhorias: `SKILLS` e `SKILL_COST`, em `scripts/player.gd`, têm as habilidades, quanto cada ponto soma e o custo. `samples`, em cada inimigo, diz quantas amostras ele rende ao morrer de vez (o mega ghoul, três; o lobisomem, cinco). O painel da fogueira é `scripts/upgrade_panel.gd`; as amostras deixadas ao morrer ficam em `Stage.lost_samples`.
@@ -122,6 +125,7 @@ godot --headless --path . --fixed-fps 60 -s tests/combat_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/weapons_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/reliquias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/matriarca_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=cidade  # um robô joga a fase inteira e mede a duração
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
