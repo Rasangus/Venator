@@ -10,6 +10,7 @@ var shots := ""
 
 
 func _initialize() -> void:
+	Cutscene.enabled = false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			shots = arg.trim_prefix("--shots=")
