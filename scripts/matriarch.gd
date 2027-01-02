@@ -29,7 +29,7 @@ const CLIMB_TIME := 1.15
 const LIMBS := ["plant_l", "plant_r", "l", "r", "head"]
 const REACHABLE := 1.7
 ## Até onde os golpes chegam: largura da ponte a partir do parapeito e comprimento para cada lado.
-const DECK := Vector2(1.6, 9.4)
+const DECK := Vector2(1.6, 9.0)
 const ALONG := 8.0
 ## Quanto do antebraço, para cada lado da mão, acerta na varrida.
 const SWEEP_WIDTH := 1.1
@@ -78,7 +78,7 @@ func face(direction: Vector3) -> void:
 
 
 func limb(part: String) -> Vector3:
-	return model.to_global(model.hand_transform(part).origin)
+	return model.hand_transform(part).origin
 
 
 ## A parte ao alcance mais perto, dando preferência à que está na frente de Matteo.
@@ -337,7 +337,7 @@ func _spit() -> void:
 		glob.target = target
 		glob.landing = ground
 		glob.flight = 1.15 + 0.17 * i
-		glob.position = get_parent().to_local(limb("head"))
+		glob.position = get_parent().to_local(limb("mouth"))
 		get_parent().add_child(glob)
 
 
@@ -354,6 +354,12 @@ func _rest() -> void:
 		_wait *= brood_patience
 	elif enraged and randf() < rage_chain:
 		_wait = 0.0
+
+
+## Desaba reto para a frente, no meio das mãos.
+func _process_broken(delta: float) -> void:
+	_aim(global_position + facing() * 4.0, aim_speed * delta)
+	super(delta)
 
 
 ## Depois da estaca: recua a cabeça, sem sair do lugar.

@@ -80,7 +80,7 @@ func _test_attacks() -> void:
 
 	# As armas: mão apoiada, mão que bateu e, de longe da mureta, nada.
 	boss.posture = 0.0
-	for spot: Array in [["mão apoiada do sul", Vector3(3.6, 0, 4.2), Vector3(1.5, 0, 4.2), true], ["mão apoiada do norte", Vector3(3.6, 0, -4.2), Vector3(1.5, 0, -4.2), true],
+	for spot: Array in [["mão apoiada do sul", Vector3(2.0, 0, 4.3), Vector3(0.5, 0, 4.3), true], ["mão apoiada do norte", Vector3(2.0, 0, -4.3), Vector3(0.5, 0, -4.3), true],
 			["meio da ponte", Vector3(7, 0, 0), Vector3(0, 0, 0), false]]:
 		boss._enter(Ghoul.State.CHASE)
 		boss._wait = 99.0
