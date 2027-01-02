@@ -840,6 +840,7 @@ size = Vector2(32, 26)
 
 [node name="Cidade" type="Node3D"]
 script = ExtResource("1_city")
+foe_strength = 1.1
 stage_name = "Cidade Velha"
 stage_subtitle = "Praga, século XIX"
 ambience = "cidade_noite"

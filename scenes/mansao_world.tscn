@@ -655,6 +655,7 @@ size = Vector2(30, 18)
 
 [node name="Mansao" type="Node3D"]
 script = ExtResource("1_mansion")
+foe_strength = 1.4
 stage_name = "Mansão"
 stage_subtitle = "O anfitrião o aguarda"
 ambience = "mansao_noite"

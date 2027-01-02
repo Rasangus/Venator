@@ -399,9 +399,6 @@ msgstr "Matteo now carries %d heals"
 msgid "Tábuas bem pregadas. Um machado daria conta"
 msgstr "Firmly nailed planks. An axe would do it"
 
-msgid "Trancado. A chave deve estar na cidade"
-msgstr "Locked. The key must be somewhere in town"
-
 msgid "Não abre deste lado"
 msgstr "Does not open from this side"
 
@@ -416,9 +413,6 @@ msgstr "Courtyard key"
 
 msgid "Abre o portão do corredor"
 msgstr "Opens the corridor gate"
-
-msgid "Trancado. Algo respira do outro lado"
-msgstr "Locked. Something breathes on the other side"
 
 msgid "Matteo sofre 40% menos dano"
 msgstr "Matteo takes 40% less damage"
@@ -505,3 +499,211 @@ msgstr "Deaths: %d"
 
 msgid "Aperte qualquer tecla"
 msgstr "Press any key"
+
+# Mapa
+msgid "mapa"
+msgstr "map"
+
+msgid "ver o mapa"
+msgstr "open the map"
+
+msgid "Fogueira"
+msgstr "Bonfire"
+
+msgid "Fechado"
+msgstr "Closed"
+
+msgid "Aberto"
+msgstr "Open"
+
+msgid "Amostras"
+msgstr "Samples"
+
+msgid "fechar"
+msgstr "close"
+
+msgid "mover"
+msgstr "move"
+
+msgid "Matteo"
+msgstr "Matteo"
+
+msgid "Trancado. O barqueiro devia ter a chave"
+msgstr "Locked. The boatman should have the key"
+
+msgid "Chave do barqueiro"
+msgstr "Boatman's key"
+
+msgid "Abre o portão ao lado do moinho"
+msgstr "Opens the gate beside the mill"
+
+msgid "Abrir a maleta"
+msgstr "Open the case"
+
+msgid "Maleta de amostras"
+msgstr "Sample case"
+
+msgid "%d amostras a mais"
+msgstr "%d more samples"
+
+msgid "Trancado. A chave deve estar na alfândega"
+msgstr "Locked. The key must be at the customs house"
+
+msgid "Chave do diretor"
+msgstr "Director's key"
+
+msgid "As duas trancas do pátio já podem ser abertas"
+msgstr "Both courtyard locks can now be opened"
+
+msgid "O portão do pátio tem outra tranca"
+msgstr "The courtyard gate has another lock"
+
+msgid "Abrir com as chaves"
+msgstr "Open with the keys"
+
+msgid "Duas trancas. Algo respira do outro lado"
+msgstr "Two locks. Something breathes on the other side"
+
+msgid "Falta a chave do diretor"
+msgstr "The director's key is missing"
+
+msgid "Falta a chave da capela"
+msgstr "The chapel key is missing"
+
+msgid "Ilha Kampa"
+msgstr "Kampa Island"
+
+msgid "Cais"
+msgstr "Quay"
+
+msgid "Moinho"
+msgstr "Mill"
+
+msgid "Margem"
+msgstr "Riverbank"
+
+msgid "Pomar"
+msgstr "Orchard"
+
+msgid "Guarita"
+msgstr "Guardhouse"
+
+msgid "Largo da Ponte"
+msgstr "Bridge Square"
+
+msgid "Pátio dos Livreiros"
+msgstr "Booksellers' Yard"
+
+msgid "Praça da Cidade Velha"
+msgstr "Old Town Square"
+
+msgid "Curtumes"
+msgstr "Tanneries"
+
+msgid "Secadouro"
+msgstr "Drying Yard"
+
+msgid "Cemitério"
+msgstr "Cemetery"
+
+msgid "Mercado"
+msgstr "Market"
+
+msgid "Alfândega"
+msgstr "Customs House"
+
+msgid "Beco dos Fardos"
+msgstr "Bale Alley"
+
+msgid "Armazém"
+msgstr "Warehouse"
+
+msgid "Capela"
+msgstr "Chapel"
+
+msgid "Pátio do Hospital"
+msgstr "Hospital Yard"
+
+msgid "Saguão"
+msgstr "Entrance Hall"
+
+msgid "Enfermaria"
+msgstr "Ward"
+
+msgid "Botica"
+msgstr "Apothecary"
+
+msgid "Cirurgia"
+msgstr "Surgery"
+
+msgid "Necrotério"
+msgstr "Morgue"
+
+msgid "Pátio"
+msgstr "Courtyard"
+
+msgid "Isolamento"
+msgstr "Isolation Ward"
+
+msgid "Claustro"
+msgstr "Cloister"
+
+msgid "Refeitório"
+msgstr "Refectory"
+
+msgid "Gabinete"
+msgstr "Office"
+
+msgid "Lavanderia"
+msgstr "Laundry"
+
+msgid "Caldeiras"
+msgstr "Boiler Room"
+
+msgid "Jardim"
+msgstr "Garden"
+
+msgid "Sala de jantar"
+msgstr "Dining Room"
+
+msgid "Cozinha"
+msgstr "Kitchen"
+
+msgid "Biblioteca"
+msgstr "Library"
+
+msgid "Cripta"
+msgstr "Crypt"
+
+msgid "Galeria"
+msgstr "Gallery"
+
+msgid "Salão de baile"
+msgstr "Ballroom"
+
+msgid "Terraço"
+msgstr "Terrace"
+
+msgid "Estufa"
+msgstr "Greenhouse"
+
+msgid "Cocheira"
+msgstr "Coach House"
+
+msgid "Criadagem"
+msgstr "Servants' Quarters"
+
+msgid "Adega"
+msgstr "Wine Cellar"
+
+msgid "Aposentos do conde"
+msgstr "Count's Chambers"
+
+msgid "Observatório"
+msgstr "Observatory"
+
+msgid "Laboratório"
+msgstr "Laboratory"
+
+msgid "Capela profana"
+msgstr "Profane Chapel"

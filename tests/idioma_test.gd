@@ -14,6 +14,7 @@ const PATTERNS := [
 	"_refuse\\(" + QUOTED, "\\[" + QUOTED + ", \"[^\"]+\", (?:func|_doing)", "\\[\"[^\"]+\", " + QUOTED + ", (?:func|_doing)",
 	"\\blabel = " + QUOTED, "\"(?:label|note|name)\": " + QUOTED, "(?:stage_name|stage_subtitle|boss_name|death_text) :?= " + QUOTED,
 	"\\[" + QUOTED + ", 0\\.\\d+\\]", "const LOSS := " + QUOTED, "return " + QUOTED + " if Settings", "if Settings\\.\\w+ else " + QUOTED,
+	"_legend\\(x, y, " + QUOTED,
 	"label = \"[^\"]+\" if .* else \"([^\"]+)\"",
 ]
 

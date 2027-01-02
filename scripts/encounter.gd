@@ -19,6 +19,8 @@ signal woken
 @export var feeding := true
 
 var player: Player
+## Ver Stage.foe_strength.
+var strength := 1.0
 var ghouls: Array[Ghoul] = []
 var awake := false
 var defeated := false
@@ -61,6 +63,9 @@ func _spawn(marker: Marker3D) -> void:
 	var kind: PackedScene = marker.get_meta("creature", creature)
 	var ghoul: Ghoul = kind.instantiate()
 	ghoul.target = player
+	if not boss:
+		ghoul.max_health *= strength
+		ghoul.max_posture *= strength
 	ghoul.ai_enabled = false
 	ghoul.position = marker.position
 	ghoul.destroyed.connect(_on_destroyed.bind(ghoul))

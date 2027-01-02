@@ -90,7 +90,7 @@ def island():
     put("Carruagem", "carruagem", (-26.5, -60, 84))
     put("Arvore", "arvore", (-37, -70, 20), (-31, -68.5, 120), (-36.5, -80, 200), (-30.5, -76, 300), (-37.5, -87.5, 60), (-23, -73.5, 160), (-47, -84.5, 90))
     put("Lapide", "lapide_cruz", (-40.4, -88.6, 30))
-    put("Barricada", "barricada", (-52, -81, 20), (-14, -52.8, 78), (14, -107.5, -10))
+    put("Barricada", "barricada", (-52, -81, 20), (14, -107.5, -10))
     for kind, x, z, a in (("operario", -24, -48, 70), ("dama", -32.5, -40, 160), ("velho", -41.5, -22, 30), ("operario", -44, -12, 100),
                           ("criada", -51, -65.8, 240), ("cavalheiro", -57, -79.5, 10), ("dama", -33, -83.5, 130), ("guarda", 13.5, -112.9, 180)):
         s.inst("Corpo", f"props/corpos/{kind}", (x, 0, z), a, "Objetos")

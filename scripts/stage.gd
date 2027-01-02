@@ -10,6 +10,8 @@ const SAMPLES := preload("res://scenes/props/amostras.tscn")
 @export var stage_subtitle := ""
 ## Som de ambiente em sounds/, tocado sem parar.
 @export var ambience := "rio_noite"
+## Vida e postura dos inimigos comuns desta fase, em vezes a da cena de cada um. Cresce com as melhorias que Matteo junta.
+@export var foe_strength := 1.0
 ## Faixa de Music.TRACKS que toca na fase; vazio = silêncio.
 @export var music := "exploracao"
 
@@ -26,6 +28,10 @@ var lost_samples: SampleDrop
 
 ## Áreas com nome grande na primeira visita: nome e retângulo (X e Z) de cada uma.
 var _zones := {}
+## O que aparece no mapa (M).
+var map: StageMap
+## Os mapas desta partida. Se outra começar, Progress troca os dele, e esta fase não escreve nos novos.
+var _maps := Progress.maps
 
 var _sample_taught := false
 var _hint_time := 0.0
@@ -40,6 +46,7 @@ func _ready() -> void:
 	for node in find_children("*", "Node3D", true, false):
 		if node is Encounter:
 			node.player = player
+			node.strength = foe_strength
 			encounters.append(node)
 		elif node is Interactable:
 			interactables.append(node)
@@ -55,27 +62,29 @@ func _ready() -> void:
 	wind.volume_db = -12.0
 	add_child(wind)
 	wind.play()
-	_bake_paths()
+	map = StageMap.new(self, _bake_paths())
 	start.call_deferred()
 
 
 ## Mapa dos caminhos livres, para os ghouls contornarem prédios. Portões ficam de fora, porque abrem.
-func _bake_paths() -> void:
+func _bake_paths() -> NavigationMesh:
 	var mesh := NavigationMesh.new()
 	mesh.agent_radius = 0.5
 	mesh.agent_height = 2.0
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	var solids := NavigationMeshSourceGeometryData3D.new()
+	# Um por um, cada filho que é um corpo iria parar na origem da fase; pelo grupo, fica no lugar.
+	mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
+	mesh.geometry_source_group_name = &"caminhos"
 	for child in get_children():
-		if child is Gate or child is Fighter or child is Encounter:
-			continue
-		var part := NavigationMeshSourceGeometryData3D.new()
-		NavigationServer3D.parse_source_geometry_data(mesh, part, child)
-		solids.merge(part)
+		if child is not Gate and child is not Fighter and child is not Encounter:
+			child.add_to_group(&"caminhos")
+	var solids := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, solids, self)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, solids)
 	var region := NavigationRegion3D.new()
 	region.navigation_mesh = mesh
 	add_child(region)
+	return mesh
 
 
 func start() -> void:
@@ -84,12 +93,28 @@ func start() -> void:
 	if hud:
 		hud.show_controls = false
 	enter_zone(stage_name, stage_subtitle)
+	# A ponte troca esta dica pelas suas.
+	if not StageMap.consulted:
+		hint([["M", "ver o mapa", func() -> bool: return StageMap.consulted]], 14.0)
+
+
+## Sair para o menu ou fechar o jogo não perde o que já foi visto.
+func _exit_tree() -> void:
+	_save_map()
+
+
+func _save_map() -> void:
+	_maps[scene_file_path] = map.memory()
+	Progress.save_maps()
 
 
 func _physics_process(delta: float) -> void:
 	Progress.played += delta
 	_update_hint(delta)
 	_watch_zones()
+	# Quem cai no rio não descobre nada.
+	if player.global_position.y > -0.5:
+		map.explore(to_local(player.global_position))
 	nearby = null if busy else _find_nearby()
 	if nearby and Input.is_action_just_pressed("stake"):
 		nearby.use()
@@ -128,6 +153,7 @@ func _find_nearby() -> Interactable:
 
 func _on_bonfire_used(bonfire: Bonfire) -> void:
 	# Um passo para o lado do caminho, olhando adiante.
+	_save_map()
 	player.spawn_point = bonfire.global_position + Vector3(1.9, 0.1, 0)
 	if not bonfire.lit:
 		bonfire.ignite()

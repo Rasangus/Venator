@@ -40,6 +40,10 @@ func _ready() -> void:
 	pause.name = "Pause"
 	pause.main = self
 	add_child(pause)
+	var map := MapPanel.new()
+	map.name = "Map"
+	map.main = self
+	add_child(map)
 
 
 func _update_resolution() -> void:

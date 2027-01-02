@@ -281,7 +281,7 @@ def height(rooms, z):
 
 
 def mansion():
-    s = Scene("Mansao", "Node3D", "mansion", stage_name='"Mansão"', stage_subtitle='"O anfitrião o aguarda"', ambience='"mansao_noite"')
+    s = Scene("Mansao", "Node3D", "mansion", foe_strength=1.4, stage_name='"Mansão"', stage_subtitle='"O anfitrião o aguarda"', ambience='"mansao_noite"')
     s.inst("Clima", "clima", (0, 0, 0))
     s.nodes[-1] = s.nodes[-1].split("\ntransform")[0]
 

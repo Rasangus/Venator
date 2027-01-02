@@ -360,7 +360,7 @@ def cells(x0, x1, z0, z1):
 
 
 def city():
-    s = Scene("Cidade", "Node3D", "city", stage_name='"Cidade Velha"', stage_subtitle='"Praga, século XIX"', ambience='"cidade_noite"')
+    s = Scene("Cidade", "Node3D", "city", foe_strength=1.1, stage_name='"Cidade Velha"', stage_subtitle='"Praga, século XIX"', ambience='"cidade_noite"')
     s.inst("Clima", "clima", (0, 0, 0))
     s.nodes[-1] = s.nodes[-1].split("\ntransform")[0]
 

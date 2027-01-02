@@ -221,7 +221,7 @@ ZONES = ("isolamento", "claustro", "capela")
 
 
 def hospital():
-    s = Scene("Hospital", "Node3D", "hospital", stage_name='"Hospital"', stage_subtitle='"Onde a praga começou"', ambience='"hospital_noite"')
+    s = Scene("Hospital", "Node3D", "hospital", foe_strength=1.25, stage_name='"Hospital"', stage_subtitle='"Onde a praga começou"', ambience='"hospital_noite"')
     s.inst("Clima", "clima", (0, 0, 0))
     s.nodes[-1] = s.nodes[-1].split("\ntransform")[0]
 

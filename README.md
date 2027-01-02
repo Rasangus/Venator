@@ -24,6 +24,7 @@ Abra `project.godot` na Godot 4.8 e aperte F5.
 | No painel de melhorias da fogueira: escolher, melhorar, sair | W/S ou mouse, E ou clique, Espaço |
 | Recomeçar a arena com 1, 2 ou 3 ghouls | 1, 2, 3 |
 | Trocar a armadura, só na arena | T |
+| Mapa da fase | M |
 | Pausar (opções, controles, menu principal) | Esc |
 | Esconder os controles | F1 |
 | Ir direto para a ponte, a cidade, o hospital ou a mansão (teste) | F2, F3, F4, F5 |
@@ -73,6 +74,12 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Água: `shaders/water.gdshader`, com corrente, espuma nos pilares e anéis de queda. `tests/limites_test.gd` acha saídas do mapa e portões que entram na parede; rode-o ao mexer no cenário.
 - Fogueira e itens são `Interactable`, usados com E.
 
+## Mapa
+- `scripts/stage_map.gd` tira o chão da malha de caminhos do `Stage` e guarda o que Matteo já viu; `scripts/map_panel.gd` desenha. Nada é feito à mão: mudar a cena muda o mapa.
+- Portões aparecem se forem `Gate` e filhos diretos da fase; os de `Edificios` são cenário. Fogueiras, se forem `Bonfire`.
+- Nomes de áreas: nó `Areas` na raiz da fase, com um Node3D por área e os metadados `rect` (X e Z) e `label`.
+- O que foi visto vai para o jogo salvo ao descansar e ao sair da fase (`Progress.maps`).
+
 ## Menu, pausa e jogo salvo
 - `scenes/menu_world.tscn`: o cenário do menu. `scripts/main_menu.gd` tem o título e as opções.
 - `scripts/menu_list.gd`: a lista usada no menu e na pausa, com as páginas Opções e Controles. `scripts/pause_menu.gd` não abre enquanto `Stage.busy` for verdadeiro.
@@ -110,5 +117,6 @@ godot --headless --path . -s tests/characters_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/music_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/menu_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/idioma_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/mapa_test.gd
 godot --headless --path . --export-release Windows build/windows/Venator.exe
 ```
