@@ -299,11 +299,91 @@ def matriarca():
     return arm, ob
 
 
+# ---------- Jonathan ----------
+
+def jonathan():
+    """O bruxo, traidor da ordem. Medidas da imagem de referência de Ramon: esguio, todo de preto,
+    com a faixa escura sobre os olhos. As facetas de lado são cinza-escuras para não sumir no breu."""
+    SKIN, SHADE, HAIR, HAIR_L, HAIR_D = "b9a3a0", "8d7779", "2f2424", "3d302e", "1f1819"
+    BLACK, EDGE, BELT, BELT_L, BUCKLE, GLOVE, SOLE = "0b0c12", "1b1d25", "1b1a1c", "2b2c32", "5a5e66", "14151b", "090a10"
+    j = dict(hips=(0, 0, 1.0), spine=(0, 0, 1.12), chest=(0, .01, 1.3), neck=(0, .02, 1.54), head=(0, 0, 1.62), top=(0, 0, 1.85),
+             clav=(.04, .01, 1.49), shoulder=(.195, .015, 1.49), elbow=(.43, .025, 1.49), wrist=(.655, .015, 1.49), knuckle=(.76, .015, 1.49), tip=(.87, .015, 1.47),
+             hip=(.09, 0, .97), knee=(.11, -.012, .53), ankle=(.125, .02, .1), ball=(.125, -.12, .03), toe=(.125, -.2, .03))
+    m = Mesh()
+    cloth = lambda a: EDGE if 55 < min(a, 360 - a) < 125 else BLACK
+    # blusa justa: ombros largos e cintura fina
+    m.tube([((0, 0, .93), .135, .108, "Hips", cloth), ((0, 0, 1.06), .145, .11, "Hips", cloth), ((0, 0, 1.15), .142, .108, "Spine", cloth), ((0, 0, 1.3), .178, .13, "Chest", cloth),
+            ((0, .005, 1.42), .19, .128, "Chest", cloth), ((0, .015, 1.505), .125, .095, "Chest", cloth), ((0, .015, 1.55), .078, .074, mix("Chest", "Neck", .6), cloth)], n=8)
+    # dobra do peito e bainha por cima do cinto
+    m.box((0, -.128, 1.36), (.014, .018, .2), "Chest", EDGE)
+    m.tube([((0, 0, 1.085), .156, .12, "Hips", EDGE), ((0, 0, 1.11), .15, .114, "Hips", BLACK)], n=8)
+    # cinto largo com fivela e passadores
+    m.tube([((0, 0, 1.015), .163, .128, "Hips", BELT_L), ((0, 0, 1.08), .163, .128, "Hips", BELT_L)], n=8)
+    m.box((0, -.13, 1.047), (.085, .024, .07), "Hips", BUCKLE)
+    m.box((0, -.138, 1.047), (.05, .02, .038), "Hips", BELT)
+    for x in (-.085, .085):
+        m.box((x, -.116, 1.047), (.022, .03, .08), "Hips", BUCKLE if x > 0 else BELT)
+    # gola alta aberta em V
+    m.tube([((0, .01, 1.58), .055, .058, "Neck", SHADE), ((0, .005, 1.67), .056, .062, "Head", SHADE)], n=6)
+    grid = []
+    for z, a, b in ((1.525, .095, .086), (1.58, .082, .078), (1.635, .084, .082)):
+        gap = (8, 20, 34)[len(grid)]
+        grid.append([((a * math.sin(math.radians(t)), .014 - b * math.cos(math.radians(t)), z), "Neck" if z > 1.55 else "Chest") for t in [gap + (360 - 2 * gap) * k / 10 for k in range(11)]])
+    m.sheet(grid, lambda r, c: EDGE if c in (0, 2, 7, 9) else BLACK, BLACK, .014)
+
+    # rosto magro, queixo marcado
+    m.tube([((0, -.03, 1.618), .04, .05, "Head", SKIN), ((0, -.016, 1.648), .064, .08, "Head", SKIN), ((0, -.004, 1.695), .076, .094, "Head", SKIN),
+            ((0, .002, 1.75), .08, .1, "Head", SKIN), ((0, .008, 1.8), .08, .098, "Head", SKIN), ((0, .01, 1.84), .06, .075, "Head", HAIR)], n=8)
+    m.box((0, -.106, 1.712), (.026, .04, .06), "Head", SKIN, taper=(.55, .4))
+    m.box((0, -.103, 1.668), (.046, .012, .01), "Head", "6b4f52")
+    # faixa esfumada sobre os olhos
+    m.box((0, -.088, 1.752), (.128, .034, .042), "Head", "15131a")
+    for s in (1, -1):
+        m.box((s * .038, -.1, 1.746), (.056, .024, .05), "Head", "0d0c12", rot=(0, s * 8, s * 12))
+        m.box((s * .036, -.114, 1.75), (.02, .008, .01), "Head", "a9b4c4")
+        m.box((s * .034, -.1, 1.782), (.055, .024, .014), "Head", HAIR_D, rot=(0, s * 14, 0))
+        m.box((s * .081, .014, 1.728), (.018, .034, .052), "Head", SHADE)
+    # cabelo ondulado, repartido no meio
+    m.tube([((0, .03, 1.69), .07, .085, "Head", HAIR_D), ((0, .026, 1.75), .095, .1, "Head", HAIR), ((0, .018, 1.81), .103, .116, "Head", HAIR), ((0, .008, 1.862), .092, .108, "Head", HAIR_L),
+            ((0, .01, 1.895), .05, .062, "Head", HAIR_L)], n=9)
+    for s in (1, -1):
+        for root, mid_, tip, r, c in (((.012, -.085, 1.885), (.07, -.118, 1.84), (.098, -.09, 1.765), .036, HAIR_L), ((.02, -.05, 1.895), (.1, -.06, 1.83), (.108, -.045, 1.74), .042, HAIR),
+                                      ((.02, 0, 1.9), (.105, .005, 1.84), (.106, .03, 1.73), .045, HAIR_L), ((.02, .05, 1.89), (.095, .07, 1.82), (.088, .09, 1.69), .048, HAIR),
+                                      ((.01, .08, 1.875), (.05, .118, 1.79), (.045, .125, 1.655), .05, HAIR_D)):
+            at = lambda p: (s * p[0], p[1], p[2])
+            rod(m, [(at(root), r * .6), (at(mid_), r), (at(tip), r * .45)], "Head", [c, c], n=5)
+    for s in (1, -1):
+        L = side(s)
+        UP, LO = L + "UpperArm", L + "LowerArm"
+        sleeve = lambda a: EDGE if 120 < a < 250 else BLACK
+        m.tube([((s * .1, .012, 1.462), .078, .07, L + "Shoulder", sleeve), ((s * .185, .015, 1.487), .076, .074, mix(L + "Shoulder", UP, .6), sleeve), ((s * .26, .018, 1.49), .066, .066, UP, sleeve),
+                ((s * .385, .023, 1.49), .055, .056, UP, sleeve), ((s * .43, .025, 1.49), .056, .057, mix(UP, LO, .5), sleeve), ((s * .49, .022, 1.49), .057, .057, LO, sleeve),
+                ((s * .6, .017, 1.49), .048, .046, LO, sleeve), ((s * .625, .016, 1.49), .052, .05, LO, EDGE), ((s * .655, .015, 1.49), .05, .048, LO, EDGE)], axis="x", n=6)
+        base.hand(m, s, (.65, .015, 1.49), 1.12, GLOVE)
+        m.box((s * .735, .015, 1.518), (.06, .07, .012), L + "Hand", BELT_L)
+        # calça reta, com a barra fofa sobre a bota
+        leg = lambda a, s=s: EDGE if 50 < (a if s > 0 else 360 - a) < 150 else BLACK
+        m.tube([((s * .075, 0, .99), .08, .1, "Hips", leg), ((s * .09, 0, .9), .088, .1, L + "UpperLeg", leg), ((s * .105, -.008, .64), .07, .078, L + "UpperLeg", leg),
+                ((s * .11, -.012, .53), .063, .07, mix(L + "UpperLeg", L + "LowerLeg", .5), leg), ((s * .114, -.002, .42), .064, .072, L + "LowerLeg", leg), ((s * .12, .01, .2), .062, .068, L + "LowerLeg", leg),
+                ((s * .121, .012, .145), .07, .077, L + "LowerLeg", EDGE), ((s * .122, .014, .11), .058, .066, L + "LowerLeg", BLACK)], n=6)
+        m.tube([((s * .123, .015, .17), .052, .062, L + "LowerLeg", BELT), ((s * .125, .018, .08), .056, .074, L + "Foot", BELT)], n=6)
+        base.boot(m, s, (.125, .02, 0), .29, .112, BELT, SOLE)
+    arm = make_armature("Jonathan", humanoid(j))
+    m.scale_head(j["head"], 1.2)
+    ob = m.build("JonathanMalha", arm)
+    stance = {"Chest": (1, 0, 0), "Head": (4, 0, 0), "LeftUpperArm": (-3, 70, 0), "LeftLowerArm": (0, 0, -14), "LeftUpperLeg": (-3, -4, 0), "LeftLowerLeg": (6, 0, 0), "LeftFoot": (-3, 4, 0),
+              "LeftMiddleProximal": (0, 26, 0)}
+    animate(arm, ob, "idle-loop", 84, idle(stance, 1.2))
+    animate(arm, ob, "walk-loop", 34, gait(stance, 24, 44, 14, 4, 0), 2)
+    animate(arm, ob, "run-loop", 20, gait(stance, 42, 84, 30, 16, .03, 8), 2)
+    return arm, ob
+
+
 def main():
     reset()
     import bpy
     # A ordem fixa a paleta: personagem novo entra no fim.
-    made = {"ghoul_cavaleiro": cavaleiro(), "espada": (espada(),), "matriarca": matriarca()}
+    made = {"ghoul_cavaleiro": cavaleiro(), "espada": (espada(),), "matriarca": matriarca(), "jonathan": jonathan()}
     save_atlas(os.path.join(OUT, "cores_chefes.png"))
     for name, obs in made.items():
         export(obs, os.path.join(OUT, name + ".glb"))

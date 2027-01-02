@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan", "ghoul_cavaleiro"]:
+	for file in ["matteo", "ghoul", "ghoul_domestico", "lobisomem", "vampiro", "stefan", "ghoul_cavaleiro", "jonathan"]:
 		var model: CharacterModel = load("res://scenes/characters/%s.tscn" % file).instantiate()
 		root.add_child(model)
 		_check(BONES.all(func(b: String) -> bool: return model.skeleton.find_bone(b) >= 0), file + ": ossos humanoides")
@@ -52,7 +52,9 @@ func _run() -> void:
 	await _check_ground("characters/stefan_cena", StefanMoves.CLIPS)
 	await _check_ground("characters/ghoul_cavaleiro_luta", CavaleiroMoves.CLIPS)
 	await _check_ground("characters/matriarca_luta", MatriarcaMoves.CLIPS)
+	await _check_ground("characters/jonathan_luta", JonathanMoves.CLIPS)
 	await _check_matriarch()
+	await _check_flight()
 	print("FALHAS: %d" % failures)
 	quit(mini(failures, 1))
 
@@ -117,6 +119,26 @@ func _check_matriarch() -> void:
 		model.advance(1.0 / 60.0, Vector3.ZERO)
 	var head := _bone(model.body, "Head")
 	_check(head.y < 1.3 and head.z < -1.8, "matriarca: tombada, a cabeça fica a %.1f m de altura e %.1f m à frente" % [head.y, -head.z])
+	model.queue_free()
+
+
+## Jonathan: acima de meio metro flutua sozinho, na altura pedida, e volta a andar no chão.
+func _check_flight() -> void:
+	var model: PoseAnimator = load("res://scenes/characters/jonathan_luta.tscn").instantiate()
+	root.add_child(model)
+	model.set_physics_process(false)
+	await process_frame
+	model.lift = 1.5
+	var lowest := INF
+	for i in 300:
+		model.advance(1.0 / 60.0, Vector3(0, 0, -4.0))
+		lowest = minf(lowest, minf(_bone(model.body, "LeftToes").y, _bone(model.body, "RightToes").y))
+	_check(model._clip == JonathanMoves.CLIPS["hover"] and lowest > 1.2, "jonathan: flutua em movimento (pé a %.2f m)" % lowest)
+	_check(model.hand_transform("r").origin.distance_to(_bone(model.body, "RightMiddleProximal")) < 0.01, "jonathan: hand_transform segue a mão")
+	model.lift = 0.0
+	for i in 60:
+		model.advance(1.0 / 60.0, Vector3.ZERO)
+	_check(model._clip.is_empty() and _bone(model.body, "LeftToes").y < 0.08, "jonathan: pousa e volta à postura")
 	model.queue_free()
 
 
