@@ -98,11 +98,16 @@ var _orphaned := false
 var _detour := 0.0
 var _path := PackedVector3Array()
 var _path_age := INF
+## Altura do corpo, para a mira.
+var stature := 1.7
 
 
 func _ready() -> void:
 	super()
 	add_to_group("ghouls")
+	for shape: CollisionShape3D in find_children("*", "CollisionShape3D", false):
+		if shape.shape is CapsuleShape3D:
+			stature = shape.shape.height
 	_circle_side = 1.0 if randf() < 0.5 else -1.0
 	_wait = randf_range(0.6, 1.4)
 
@@ -161,6 +166,11 @@ func is_active() -> bool:
 ## Vermelho: armando um golpe que não pode ser aparado. Tiros dão stun em dobro neste momento.
 func is_warning() -> bool:
 	return state == State.ATTACK and not _attack.parryable and state_time < _attack.hits[0][0]
+
+
+## Quanto está acima do piso, para quem voa.
+func raised() -> float:
+	return get("lift") if "lift" in self else 0.0
 
 
 ## Invisível não pode ser travado nem puxa a mira.

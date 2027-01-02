@@ -49,8 +49,8 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export var relics_found: Array[String] = []
 @export var max_fires := 0
 @export var max_waters := 0
-## Graus em torno do cursor em que o tiro se ajusta ao inimigo.
-@export var gun_assist := 14.0
+## Graus para cada lado da mira em que o tiro se ajusta ao inimigo mais próximo.
+@export var gun_assist := 5.0
 ## Nós das mãos que seguram a arma branca e a de fogo.
 @export var melee_hand := ^"Model/Sword"
 @export var gun_hand := ^"Model/Gun"
@@ -81,6 +81,9 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 ## Curas com que Matteo começa o jogo.
 const FIRST_HEALS := 3
 const DODGE_TIME := 0.44
+## Altura do cano e meia largura do corpo de um inimigo, para a ajuda de mira.
+const GUN_HEIGHT := 1.1
+const BODY_WIDTH := 0.35
 const PARRY_TIME := 0.46
 const HEAL_TIME := 1.1
 ## Joelhos no chão: a arma cai da mão.
@@ -652,7 +655,7 @@ func _start_shoot() -> void:
 
 func _process_shoot(delta: float) -> void:
 	if not _done:
-		turn_to(_aim(gun.data.range, gun_assist), 30.0, delta)
+		turn_to(_gun_aim(), 30.0, delta)
 	_move_body(_wish() * reload_speed, acceleration, delta)
 	if state_time >= gun.data.fire and not _done:
 		_done = true
@@ -666,7 +669,7 @@ func _fire() -> void:
 	gun.ammo -= 1
 	_update_hands()
 	model.play(PlayerMoves.CLIPS["recoil_long" if gun.data.has("long") else "recoil"])
-	face(_aim(gun.data.range, gun_assist))
+	face(_gun_aim())
 	var direction := facing()
 	var muzzle := global_position + Vector3.UP * 1.25 + direction * 0.95
 	Sfx.play(self, gun.data.sound, 2.0, 0.04)
@@ -1001,11 +1004,11 @@ func _enemies() -> Array[Node]:
 
 
 ## Direção do golpe: alvo travado, ou o inimigo perto da linha do cursor, ou o próprio cursor.
-func _aim(distance := 4.0, assist := aim_assist) -> Vector3:
+func _aim() -> Vector3:
 	if is_instance_valid(lock_target):
 		return flat_to(lock_target.touch_point(global_position))
 	var direction := flat_to(cursor)
-	var target := _nearest_enemy(distance, assist, direction)
+	var target := _nearest_enemy(4.0, aim_assist, direction)
 	return flat_to(target.touch_point(global_position)) if target else direction
 
 
@@ -1019,6 +1022,54 @@ func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO)
 			best = ghoul
 			distance = offset.length() - ghoul.girth
 	return best
+
+
+## Direção do tiro: alvo travado, ou o inimigo sob o cursor, ou o mais próximo a até `gun_assist` graus da mira.
+func _gun_aim() -> Vector3:
+	if is_instance_valid(lock_target):
+		return flat_to(lock_target.touch_point(global_position))
+	var best: Ghoul = null
+	var pointed := false
+	var nearest := INF
+	for ghoul: Ghoul in _enemies():
+		var offset := flat_to(ghoul.touch_point(global_position))
+		var distance := offset.length() - ghoul.girth
+		if not ghoul.is_active() or not ghoul.is_seen() or distance > gun.data.range:
+			continue
+		var under := _is_pointed(ghoul, offset)
+		if (pointed and not under) or (under == pointed and distance >= nearest):
+			continue
+		if (under or _off_aim(ghoul, offset) <= gun_assist) and not wall_between(ghoul.touch_point(global_position)):
+			best = ghoul
+			pointed = under
+			nearest = distance
+	return flat_to(best.touch_point(global_position)) if best else flat_to(cursor)
+
+
+## Para onde o cursor aponta, visto a esta altura do piso de Matteo. Na câmera inclinada, o cursor no
+## peito de um inimigo cai no chão bem atrás dele.
+func _cursor_at(height: float) -> Vector3:
+	var ray := -camera_rig.camera.global_basis.z
+	return flat_to(cursor + ray * (height / ray.y))
+
+
+## O cursor está sobre o corpo do inimigo, na tela.
+func _is_pointed(ghoul: Ghoul, offset: Vector3) -> bool:
+	var base := ghoul.global_position.y - global_position.y + ghoul.raised()
+	var feet := _cursor_at(base)
+	var head := _cursor_at(base + ghoul.stature)
+	var closest := Geometry3D.get_closest_point_to_segment(offset, feet, head)
+	return closest.distance_to(offset) < BODY_WIDTH + ghoul.girth
+
+
+## Graus entre a mira e a beira do corpo do inimigo, com o cursor no chão ou na altura da arma.
+func _off_aim(ghoul: Ghoul, offset: Vector3) -> float:
+	var off := INF
+	for height: float in [0.0, GUN_HEIGHT]:
+		var direction := _cursor_at(height)
+		if direction.length_squared() > 0.01:
+			off = minf(off, rad_to_deg(direction.angle_to(offset)))
+	return off - rad_to_deg(atan2(BODY_WIDTH + ghoul.girth, offset.length()))
 
 
 ## O inimigo caído ou ajoelhado que a estaca alcança agora.
