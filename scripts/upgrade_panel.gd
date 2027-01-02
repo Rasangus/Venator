@@ -7,7 +7,7 @@ signal closed
 const WIDTH := 158.0
 const ROW := 15.0
 const ROWS_TOP := 42.0
-const HEIGHT := 162.0
+const HEIGHT := 174.0
 
 var hud: Hud
 var selected := 0
@@ -92,11 +92,14 @@ func _draw() -> void:
 	var box := _box()
 	draw_rect(box.grow(1), Hud.FRAME)
 	draw_rect(box, Hud.INK)
+	var chosen: String = Player.SKILLS.keys()[selected]
+	var cost := player.skill_cost(chosen)
 	_write(box.position + Vector2(7, 17), tr("Melhorias"), Hud.TEXT, Hud.TEXT_SIZE * 2)
-	_write(box.position + Vector2(7, 32), tr("Cada ponto custa %d amostras") % Player.SKILL_COST,
+	_write(Vector2(box.end.x - 7, box.position.y + 16), tr("Nível %d") % player.level(), Hud.MUTED, Hud.TEXT_SIZE, true)
+	_write(box.position + Vector2(7, 32), tr("O próximo ponto custa %d amostras") % cost,
 		Hud.LIFE_LOST if _denied > 0.0 else Hud.MUTED)
 
-	var affordable := player.samples >= Player.SKILL_COST
+	var affordable := player.samples >= cost
 	for i in Player.SKILLS.size():
 		var id: String = Player.SKILLS.keys()[i]
 		var row := _row_rect(i)
@@ -107,7 +110,6 @@ func _draw() -> void:
 		_write(Vector2(row.end.x - 5, row.position.y + 10), str(player.skills[id]), color, Hud.TEXT_SIZE, true)
 
 	# O que o próximo ponto muda.
-	var chosen: String = Player.SKILLS.keys()[selected]
 	var top := box.position.y + ROWS_TOP + Player.SKILLS.size() * ROW + 4
 	draw_rect(Rect2(box.position.x + 7, top, WIDTH - 14, 1), Hud.FRAME)
 	for i: int in Player.SKILLS[chosen].effects.size():

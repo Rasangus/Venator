@@ -119,7 +119,7 @@ func _check_widths() -> void:
 		for skill: Dictionary in Player.SKILLS.values():
 			for effect: Array in skill.effects:
 				_fits(wide, effect[0], UpgradePanel.WIDTH - 18 - _width("+100% > +105%"))
-		_fits(wide, "Cada ponto custa %d amostras", UpgradePanel.WIDTH - 14)
+		_fits(wide, "O próximo ponto custa %d amostras", UpgradePanel.WIDTH - 14)
 		for text: String in _find_zones() + ["Matteo caiu"]:
 			if large.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.TITLE_SIZE).x > SCREEN - 40:
 				wide.append(text)
