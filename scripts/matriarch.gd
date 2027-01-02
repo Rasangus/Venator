@@ -143,6 +143,9 @@ func _climb(ghoul: Ghoul, side: float) -> void:
 
 
 func _landed(ghoul: Ghoul) -> void:
+	# Ela pode morrer com eles ainda no ar.
+	if ghoul.is_gone():
+		return
 	ghoul.add_to_group("ghouls")
 	ghoul.set_physics_process(true)
 	ghoul._wait = 0.8

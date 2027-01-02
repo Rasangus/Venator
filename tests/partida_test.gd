@@ -264,10 +264,12 @@ func _fight(encounter: Encounter) -> void:
 				ghoul.stake()
 			break
 		var near: Ghoul = encounter.ghouls[0]
-		for ghoul in encounter.ghouls:
-			if player.flat_to(ghoul.stake_point()).length() < player.flat_to(near.stake_point()).length():
+		for ghoul: Ghoul in encounter.ghouls + encounter.minions:
+			if player.flat_to(ghoul.stake_point()).length() - ghoul.girth < player.flat_to(near.stake_point()).length() - near.girth:
 				near = ghoul
 		var away := player.flat_to(near.stake_point())
+		# Corpo largo: a distância conta da beira dele.
+		away = away.normalized() * maxf(0.01, away.length() - (near.girth if near.is_active() and near.state != Ghoul.State.BROKEN else 0.0))
 		player.cursor = near.global_position
 		var aim := away.normalized()
 		if away.length() > 2.5 and frame % 6 == 1:
