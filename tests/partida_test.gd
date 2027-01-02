@@ -5,7 +5,7 @@ extends SceneTree
 ## --semente=N: outro acaso. --pontos=N: melhorias com que ele chega à fase, divididas entre as quatro habilidades. --direto: só o caminho principal. --chefe: só a luta com o chefe.
 
 const PHASES := {
-	"ponte": [Progress.BRIDGE, ["Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
+	"ponte": [Progress.BRIDGE, ["Sobretudo", "Flintlock", "Chave", "Passagens/PortaoIlha", "Passagens/AtalhoPonte"], Vector3(0, 0, -137)],
 	"cidade": [Progress.CITY, ["Machado", "Passagens/AtalhoCemiterio", "Passagens/Tabuas", "Bacamarte", "Passagens/AtalhoMercado", "Chave",
 		"Passagens/AtalhoArmazem", "Passagens/PortaoHospital", "*", "EntradaHospital"], Vector3.ZERO],
 	"hospital": [Progress.HOSPITAL, ["ChaveDiretor", "Passagens/AtalhoDiretor", "Revolver", "Besta", "Chave", "Passagens/AtalhoLavanderia",

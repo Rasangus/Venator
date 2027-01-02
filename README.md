@@ -45,7 +45,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - Para pôr um deles numa fase, instancie `scenes/props/fogo_grego.tscn`, `agua_benta.tscn` ou `cruz.tscn` na cena: `Stage` cuida de pegar, avisar e guardar. Um segundo frasco igual aumenta em um quantos Matteo leva. Para uma fase aberta direto já começar com eles, preencha `relics_found`, `max_fires` e `max_waters` no nó `Player`.
 - `scripts/ghoul_moves.gd`: os ataques do ghoul. Vida, postura e ritmo ficam no nó `Ghoul` de `scenes/ghoul.tscn`.
 - Fôlego, esquiva, janela do aparar e cura: nó `Player` de `scenes/player.tscn`.
-- `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora.
+- `parry_rest`, no mesmo nó: pausa até poder aparar de novo depois de errar. Acertar libera na hora. Aparar corta golpe, tiro, recarga, cura, itens e esquiva a qualquer momento (`_can_parry_out`, em `scripts/player.gd`).
 - Para matar Matteo por código, use `player.die()`; com `die("fall")`, ele se debate na queda e a câmera para.
 - Ghouls mortos com a estaca ficam no chão até Matteo descansar ou renascer (`Encounter.reset`).
 - `tools/gerar_sons.py`: monta os efeitos sonoros a partir das gravações de `tools/fontes_sons/` (precisa de ffmpeg, numpy e scipy). `python3 tools/gerar_sons.py passo` refaz só um.
@@ -82,7 +82,7 @@ Na Godot, F5 abre o menu principal (`scenes/menu.tscn`), e "Novo jogo" leva à P
 - `scripts/stage.gd`: o que toda fase tem (encontros, fogueira, morte, dicas). Uma fase nova estende `Stage` e precisa dos nós `Player` e `CameraRig`.
 - Inimigos: cada `Encounter` em `Encontros` é um grupo que desperta junto; cada `Marker3D` filho é um ghoul. Mova, duplique ou apague os marcadores no editor.
 - Texto na tela: `enter_zone()` mostra o nome grande e é só para zona nova; `notice()` é o aviso pequeno de itens e acontecimentos, com ícones em `Hud.ICONS`.
-- Cenas de itens: `await show_item("machado", $Machado)`, em `Stage`, para o jogo e mostra Matteo pegando o item (sem o segundo argumento, vestindo). Chame depois de mudar o estado do jogador e antes de `notice`. Cada id é uma linha em `SCENES`, em `scripts/item_scene.gd`, com a pose e a frase. E, Espaço, clique, Enter ou Esc pulam. O teste que pega itens sem querer as cenas põe `ItemScene.enabled = false`.
+- Cenas de itens: `await show_item("machado", $Machado)`, em `Stage`, para o jogo e mostra Matteo pegando o item (sem o segundo argumento, vestindo). Chame depois de mudar o estado do jogador e antes de `notice`. Cada id é uma linha em `SCENES`, em `scripts/item_scene.gd`, com a pose e a frase. Segurar E por 1 segundo pula (`Cutscene.SKIP_HOLD`); nenhuma outra tecla pula. O teste que pega itens sem querer as cenas põe `ItemScene.enabled = false`.
 - Áreas: `docs/areas-novas.md` descreve as áreas acrescentadas às quatro fases. Cada fase tem um nó `Areas`, com um filho por cômodo ou rua (`rect`, `label`, `zone`); o mapa da fase e o nome grande da primeira visita saem dele. `tools/gerar_ilha.py` monta a ilha Kampa e as áreas da ponte; `tools/pecas_fases.py`, as peças novas.
 - Inimigos por fase: letras em `FOES`, em `tools/gerar_cidade.py`. `foe_strength`, na cena da fase, multiplica a vida e a postura dos ghouls comuns.
 - `limits/global_shader_variables/buffer_size`, em `project.godot`, precisa crescer com o número de paredes que se abrem: se faltar, as últimas somem da tela.
@@ -131,6 +131,7 @@ godot --headless --path . --fixed-fps 60 -s tests/reliquias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/matriarca_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/fogueiras_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=cidade  # um robô joga a fase inteira e mede a duração
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte

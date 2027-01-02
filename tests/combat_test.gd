@@ -115,6 +115,60 @@ func _run() -> void:
 	await _wait(60)
 	_check(player.health < 100.0, "aparar cedo demais falha")
 
+	# Prioridade: o aparar sai no quadro seguinte, seja qual for a ação em curso.
+	for id: String in player.melee_found.duplicate():
+		player.equip_melee(id)
+		for heavy: bool in [false, true]:
+			var attack: Dictionary = player.weapon.attacks[player.weapon.heavy if heavy else player.weapon.light]
+			var late := roundi(attack.total * 60) - 3
+			var slow := 0
+			# Do preparo à recuperação.
+			for frame: int in range(2, late, 5):
+				await _reset(8.0)
+				player._parry_wait = 0.0
+				player._start_attack(player.weapon.heavy if heavy else player.weapon.light)
+				await _wait(frame)
+				await _press("parry")
+				if player.state != Player.State.PARRY:
+					slow += 1
+			_check(slow == 0, "%s: aparar corta o golpe %s em qualquer ponto (%d atrasos)" % [id, "pesado" if heavy else "leve", slow])
+	player.equip_melee("sabre")
+	for action: String in ["tiro", "recarga", "cura", "fogo_grego", "agua_benta", "cruz", "esquiva", "impacto"]:
+		await _reset(1.8)
+		player._parry_wait = 0.0
+		player.health = 50.0
+		player.fires = 2
+		player.waters = 2
+		player.cross_wait = 0.0
+		player.gun.refill()
+		match action:
+			"tiro": player._start_shoot()
+			"recarga":
+				player.gun.ammo = 0
+				player._press_reload()
+			"cura": player._enter(Player.State.HEAL, "heal")
+			"cruz": player._enter(Player.State.CROSS, "cross")
+			"esquiva": player._start_dodge()
+			"impacto": player.freeze(0.3)
+			_: player._start_throw(action)
+		await _wait(3)
+		_check(action == "impacto" or player.state != Player.State.MOVE, "%s começou" % action)
+		await _press("parry")
+		_check(player.state == Player.State.PARRY, "aparar corta na hora: " + action)
+		_check(player.health == 50.0 and player.fires == 2 and player.waters == 2 and player.heals == player.max_heals and player._marker == null, "%s: cortar não gasta nada" % action)
+	player.gun.refill()
+
+	# Um golpe pesado errado não impede de aparar a garra que chega.
+	await _reset(1.8)
+	ghoul.start_attack("swipe")
+	await _wait(20)
+	player._parry_wait = 0.0
+	player._start_attack(player.weapon.heavy)
+	await _wait(9)
+	await _press("parry")
+	await _wait(16)
+	_check(player.health == 100.0 and ghoul.state == Ghoul.State.PARRIED, "no meio do golpe pesado, apara a garra")
+
 	# Apertar sem parar: o aparar cobre só uma parte pequena do tempo.
 	await _reset(8.0)
 	var covered := 0

@@ -1,6 +1,6 @@
 class_name Bridge
 extends Stage
-## Ponte Carlos: a primeira metade ensina os controles. Os primeiros ghouls dão o sobretudo e um corpo guarda
+## Ponte Carlos: a primeira metade ensina os controles. O sobretudo espera ao lado da primeira fogueira e um corpo guarda
 ## a flintlock. Uma grade que só abre pelo norte obriga o desvio pela Ilha Kampa, onde a chave do barqueiro abre
 ## o caminho de volta. Diante do portão da cidade espera a Matriarca; vencê-la o abre.
 
@@ -35,10 +35,9 @@ var _splash_at := Vector3.ZERO
 
 func _ready() -> void:
 	super()
-	for encounter: Encounter in [_first, _carriage]:
-		encounter.cleared.connect(_on_first_ghouls.bind(encounter))
 	_boss.woken.connect(_on_boss_woken)
 	_boss.cleared.connect(_on_boss_defeated)
+	$Sobretudo.used.connect(_on_overcoat)
 	$Flintlock.used.connect(_on_flintlock)
 	$Chave.used.connect(_on_key)
 	_shortcut.used.connect(_on_shortcut.bind(_shortcut))
@@ -145,12 +144,10 @@ func _doing(state: Player.State) -> Callable:
 	return func() -> bool: return player.state == state
 
 
-func _on_first_ghouls(encounter: Encounter) -> void:
-	_taught[encounter] = true
-	if player.armor == 0 and _taught.has(_first) and _taught.has(_carriage):
-		player.armor = 1
-		await show_item("sobretudo")
-		notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
+func _on_overcoat() -> void:
+	player.armor = 1
+	await show_item("sobretudo")
+	notice("Sobretudo", "Matteo sofre 25% menos dano", "sobretudo")
 
 
 func _on_flintlock() -> void:

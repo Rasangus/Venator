@@ -578,7 +578,7 @@ def furnish(s):
     s.inst("Fogueira", "props/fogueira", (12, 0, -57))
     s.inst("Machado", "props/machado_no_cepo", (-36.3, 0, -118.5), 20)
     s.inst("Bacamarte", "props/bacamarte_na_barraca", (48.5, 0, -78.5), 0)
-    s.inst("FogueiraAlfandega", "props/fogueira", (73, 0, -66.5))
+    s.inst("FogueiraAlfandega", "props/fogueira", (75, 0, -62.5))
     s.inst("Chave", "props/corpo_chave", (87, 0, -106), -50)
     for x, z, a in ((-33, -15.5, 30), (-63.4, -103.5, 60), (89, -45, 200), (-6, -104, 40)):
         s.inst("Maleta", "props/maleta", (x, 0, z), a)

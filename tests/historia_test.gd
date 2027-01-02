@@ -68,9 +68,9 @@ func _run() -> void:
 	if id == "lobisomem_fim":
 		_check(stage.find_children("*", "ItemScene", false, false).size() == 1, "o chapéu vem logo depois")
 		while paused:
-			Input.action_press("dodge")
-			await _wait(2)
-			Input.action_release("dodge")
+			Input.action_press("stake")
+			await _wait(65)
+			Input.action_release("stake")
 			await _wait(2)
 	_check(not paused and main.hud.visible and player.visible and player.camera_rig.camera.near == 1.0, "e devolve o jogo")
 	if id == "abertura":
@@ -157,11 +157,11 @@ func _test_second_try() -> void:
 	await _wait(2)
 	_check(paused, "em outra partida, toca de novo")
 	await _wait(30)
-	Input.action_press("dodge")
-	await _wait(2)
-	Input.action_release("dodge")
+	Input.action_press("stake")
+	await _wait(65)
+	Input.action_release("stake")
 	await _wait(4)
-	_check(not paused and player.state == Player.State.MOVE and stage._boss.ghouls[0].state == Ghoul.State.CHASE, "Espaço pula, sem esquivar")
+	_check(not paused and player.state == Player.State.MOVE and stage._boss.ghouls[0].state == Ghoul.State.CHASE, "segurar E pula")
 
 
 func _save(name: String) -> void:

@@ -819,8 +819,8 @@ msgstr "Matteo's faith still burns."
 msgid "Mais um gole entre ele e o túmulo."
 msgstr "One more sip between him and the grave."
 
-msgid "pular"
-msgstr "skip"
+msgid "segure para pular"
+msgstr "hold to skip"
 
 msgid "Silenciosa e lenta. Basta um virote."
 msgstr "Silent and slow. One bolt is enough."
@@ -978,3 +978,6 @@ msgstr "You chose to betray the Order,"
 
 msgid "e aonde isso te levou, Jonathan?"
 msgstr "and where did that lead you, Jonathan?"
+
+msgid "Pegar o sobretudo"
+msgstr "Take the overcoat"
