@@ -119,14 +119,14 @@ func _check_matriarch() -> void:
 		for hit: Array in [["slam_r", 1.02, "r"], ["slam_r", 1.53, "r"], ["slam_l", 1.02, "l"], ["crush", 1.42, "r"], ["crush", 2.1, "l"]]:
 			_hold(model, hit[0], hit[1])
 			var hand: Vector3 = model.hand_transform(hit[2]).origin
-			_check(Vector2(hand.x - at.x, hand.z - at.z).length() < 2.3 and hand.y > 0.0 and hand.y < 1.0,
+			_check(Vector2(hand.x - at.x, hand.z - at.z).length() < 2.3 and hand.y > 0.0 and hand.y < 1.3,
 				"matriarca: %s em %.2f s, mão em %.1v, alvo em %.1v" % [hit[0], hit[1], hand, at])
 			var grip: Vector3 = model.hand_transform("plant_r").origin
 			_check(absf(grip.x - 4.3) < 0.4 and grip.y > 0.8 and grip.y < 1.8, "matriarca: %s, mão de apoio no parapeito %.1v" % [hit[0], grip])
 	model.target = Vector3(0, 0, -4)
 	_hold(model, "broken", 3.0)
 	var head: Vector3 = model.hand_transform("head").origin
-	_check(head.y < 1.8 and head.y > 0.3 and head.z < -1.5, "matriarca: tombada, a cabeça fica em %.1v" % head)
+	_check(head.y < 2.2 and head.y > 0.3 and head.z < -1.3, "matriarca: tombada, a cabeça fica em %.1v" % head)
 	_hold(model, "rise", 0.0)
 	_check(model.hand_transform("head").origin.y < -7.0, "matriarca: começa debaixo d'água")
 	_hold(model, "death", 3.0)

@@ -27,7 +27,7 @@ const SCREAM_RING := 0.35
 const CLIMB_TIME := 1.15
 ## Partes do corpo, por nome de matriarca_model.gd. As que estiverem abaixo de REACHABLE podem ser feridas.
 const LIMBS := ["plant_l", "plant_r", "l", "r", "head"]
-const REACHABLE := 1.7
+const REACHABLE := 2.2
 ## Até onde os golpes chegam: largura da ponte a partir do parapeito e comprimento para cada lado.
 const DECK := Vector2(1.6, 9.0)
 const ALONG := 8.0
