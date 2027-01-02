@@ -22,6 +22,7 @@ attack_pause = Vector2(0.5, 1.2)
 stun_limit = 190.0
 max_posture = 340.0
 rise_health = 180.0
+samples = 3
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
