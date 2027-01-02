@@ -3,6 +3,9 @@ extends PoseAnimator
 ## A luta escreve `lift` a cada quadro; acima de meio metro ele flutua em vez de andar.
 
 const FLOAT_FROM := 0.5
+const EYES := Color("b266ff")
+## Olho direito, a partir da origem do modelo na pose em T.
+const EYE_AT := Vector3(0.045, 1.777, -0.137)
 
 ## Altura dos pés, em metros.
 var lift := 0.0
@@ -10,6 +13,37 @@ var lift := 0.0
 var _floating := false
 ## Inclinação para onde voa: x = frente, y = lado, em radianos.
 var _bank := Vector2.ZERO
+
+
+func _ready() -> void:
+	super()
+	_light_eyes()
+
+
+## Olhos roxos com luz própria, um pouco maiores que os do rosto para não sumirem na imagem reduzida.
+func _light_eyes() -> void:
+	var head := BoneAttachment3D.new()
+	body.skeleton.add_child(head)
+	head.bone_name = "Head"
+	var to_head := body.skeleton.get_bone_global_rest(_bones["Head"]).affine_inverse()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(0.056, 0.042, 0.03)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = EYES
+	shape.material = paint
+	for side: float in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		eye.mesh = shape
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		head.add_child(eye)
+		eye.transform = to_head * Transform3D(Basis(Vector3.BACK, 0.18 * side), CharacterModel.FLIP * (EYE_AT * Vector3(side, 1, 1)))
+	var glow := OmniLight3D.new()
+	glow.light_color = EYES
+	glow.light_energy = 0.45
+	glow.omni_range = 0.55
+	head.add_child(glow)
+	glow.transform = to_head * Transform3D(Basis.IDENTITY, CharacterModel.FLIP * (EYE_AT * Vector3(0, 1, 1) + Vector3(0, 0, -0.2)))
 
 
 func play(clip: Array, hold := false) -> void:

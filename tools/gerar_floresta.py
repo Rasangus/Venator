@@ -373,8 +373,8 @@ def litter(s, areas):
     own = random.Random(110)
     leaves = {"mata_palha": [], "mata_folha_clara": []}
     cells = sorted(set().union(*areas.values()))
-    for x, z in own.sample(cells, len(cells) // 2) + [c for c in sorted(areas["clareira"]) for _ in range(2)]:
-        for _ in range(own.randint(1, 4)):
+    for x, z in own.sample(cells, len(cells) // 4) + sorted(areas["clareira"]):
+        for _ in range(own.randint(1, 3)):
             leaves[own.choice(tuple(leaves))].append(xf((x + own.uniform(0, 1), .035, z + own.uniform(0, 1)), (own.uniform(-14, 14), own.uniform(0, 360), 0), own.uniform(.7, 1.4)))
     for mat, spots in leaves.items():
         multi(s, "Folhas", s.subres("BoxMesh", "size = Vector3(0.16, 0.012, 0.1)"), mat, spots, shadow=False)

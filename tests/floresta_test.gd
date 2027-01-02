@@ -2,7 +2,7 @@ extends SceneTree
 ## Floresta: fetiches, raízes, atalhos, Jonathan nas duas fases e a passagem para a mansão.
 ## godot --headless --path . --fixed-fps 60 -s tests/floresta_test.gd
 ## Com -- --part=fetiches, chefe, luta, luta_branca ou fim, roda só uma parte (podem ir em paralelo). O percurso inteiro é do partida_test.
-## Com -- --shots=pasta (e sem --headless), só salva imagens; --only=nome escolhe uma.
+## Com -- --shots=pasta (e sem --headless), só salva imagens; --only=nome,nome escolhe.
 
 const BOSS := Vector3(0, 0.1, -104)
 
@@ -24,6 +24,8 @@ func _initialize() -> void:
 			part = arg.trim_prefix("--part=")
 		elif arg.begins_with("--only="):
 			only = arg.trim_prefix("--only=")
+	# Só desenha na hora de salvar: sem placa de vídeo, cada quadro custa caro. Exige --fixed-fps.
+	RenderingServer.render_loop_enabled = shots.is_empty()
 	_run()
 
 
@@ -304,7 +306,6 @@ func _kill_boss() -> void:
 
 
 func _take_shots() -> void:
-	RenderingServer.render_loop_enabled = false
 	for encounter in stage.encounters:
 		encounter.wake_distance = 0.0
 	stage.get_node("Fogueira").ignite()
@@ -314,11 +315,11 @@ func _take_shots() -> void:
 	main.hud.clear_messages()
 	for shot: Array in [["orla", -1, -13], ["encruzilhada", 1, -40], ["raizes", 0, -52], ["barranco", 23, -16], ["charco", -41, -47], ["charco_fundo", -50, -57], ["enforcados", -37, -87],
 			["atalho", -13, -69], ["serraria", 42, -45], ["serraria_fundo", 51, -50], ["trilha", 56, -69], ["capela", 44, -91], ["cabana", -47, -18], ["norte", 1, -74], ["clareira", 0, -106], ["portao", 0, -125]]:
-		if only in ["", "cenario", shot[0]]:
+		if only in ["", "cenario"] or shot[0] in only.split(","):
 			await _shot(shot[0], Vector3(shot[1], 0.1, shot[2]), 90)
 	for shot: Array in [["feitico", "bolt", 84], ["raizes_golpe", "roots", 100], ["talho", "slash", 33], ["expansao", "burst", 57], ["subida", "transform", 95],
 			["arremesso", "throw", 66], ["arremesso_voo", "throw", 88], ["rajada", "volley", 70], ["mergulho", "slam", 50], ["impacto", "slam", 62], ["ofegante", "tired", 60], ["morte", "death", 160]]:
-		if only in ["", "chefe", shot[0]]:
+		if only in ["", "chefe"] or shot[0] in only.split(","):
 			await _shot_boss(shot[0], shot[1], shot[2])
 
 
@@ -326,7 +327,9 @@ func _shot_boss(name: String, attack: String, frames: int) -> void:
 	boss.defeated = false
 	stage._reset_encounters()
 	var jonathan := await _start_boss()
+	boss.wake()
 	main.hud.clear_messages()
+	jonathan.ai_enabled = false
 	player.health = 100.0
 	player._enter(Player.State.MOVE)
 	await _teleport(Vector3(1.5, 0.1, -107))
@@ -346,6 +349,7 @@ func _shot_boss(name: String, attack: String, frames: int) -> void:
 		_: jonathan.start_attack(attack)
 	player.cursor = jonathan.global_position
 	await _wait(frames)
+	main.hud.clear_messages()
 	await _snap(name)
 
 

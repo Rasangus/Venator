@@ -4,7 +4,7 @@ extends BloodBolt
 
 const HEX := {"damage": 16.0, "push": 4.0, "parryable": false}
 const SPEED := 10.5
-const GLOW := Color("b57be0")
+const GLOW := Color("b266ff")
 const DEEP := Color("75597a")
 ## Por quanto tempo ele ainda persegue, e quantos graus vira por segundo.
 const SEEK_TIME := 0.7

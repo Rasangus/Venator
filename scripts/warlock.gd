@@ -77,6 +77,15 @@ var _casts_left := 2
 var _air_posture := 0.0
 var _burst_done := false
 var _on_knees := false
+## Clareia o chão em volta: de preto, à noite, ele sumiria contra a mata.
+var _aura := OmniLight3D.new()
+
+
+func _ready() -> void:
+	super()
+	_aura.light_color = HexBolt.GLOW
+	_aura.omni_range = 6.0
+	add_child(_aura)
 
 
 func _attacks() -> Dictionary:
@@ -100,6 +109,8 @@ func _physics_process(delta: float) -> void:
 	if _freeze <= 0.0:
 		lift = move_toward(lift, _wanted_lift(), delta * (7.5 if state != State.CHASE else 3.0))
 	model.lift = lift
+	_aura.position = Vector3(0, lift + 1.4, 0) + facing() * 0.8
+	_aura.light_energy = move_toward(_aura.light_energy, 0.0 if is_gone() or state == State.DYING else 5.0 if enraged else 3.0, 3.0 * delta)
 	super(delta)
 	var from_center := flat_to(arena_center)
 	if arena_radius > 0.0 and from_center.length() > arena_radius:
