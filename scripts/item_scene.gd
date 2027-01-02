@@ -3,18 +3,18 @@ extends Cutscene
 ## Cena curta de quando Matteo obtém um item importante: ele o pega e o examina, com o jogo parado.
 ## Quem a toca é Stage.show_item. Um item novo é uma linha em SCENES.
 
-## `pose` é como ele segura o item (ver POSES) e `act`, se houver, o gesto no lugar do comum da pose. `line` é a frase de baixo, em português, com tradução
+## `pose` é como ele segura o item (ver POSES) e `act`, se houver, o gesto no lugar do comum da pose. `line`, se houver, é a frase de baixo, em português, com tradução
 ## em translations/en.po; precisa caber em uma linha.
 const SCENES := {
 	"sobretudo": {"pose": "coat", "line": "Grosso o bastante para cansar as garras."},
 	"flintlock": {"pose": "gun", "line": "Uma bala. O guarda não teve tempo de usá-la."},
-	"machado": {"pose": "blade", "act": "known", "line": "Feito para lenha. Vai servir para ossos."},
+	"machado": {"pose": "blade", "act": "known", "line": "É o machado de Stefan? O que está fazendo aqui?"},
 	"bacamarte": {"pose": "gun", "line": "Carregado até a boca. O dono fugiu antes."},
 	"revolver": {"pose": "gun", "line": "Um médico não deveria precisar de seis tiros."},
 	"besta": {"pose": "long_gun", "line": "Silenciosa e lenta. Basta um virote."},
 	"mosquete": {"pose": "long_gun", "line": "Longo, pesado e certeiro. Coisa de exército."},
 	"claymore": {"pose": "long_blade", "line": "A estátua a guardou por séculos. Agora pesa em outras mãos."},
-	"chapeu": {"pose": "hat", "line": "A fera caiu. Falta o dono dela."},
+	"chapeu": {"pose": "hat"},
 	"chave_hospital": {"pose": "hold", "line": "A chave do hospital de Matteo, na mão de um morto."},
 	"chave_patio": {"pose": "hold", "line": "Do pátio. É de lá que vêm os uivos."},
 	"chave_barqueiro": {"pose": "hold", "line": "O barqueiro não vai mais precisar dela."},
@@ -164,7 +164,7 @@ func play() -> void:
 	_yaw_before = player.model.rotation.y
 	_begin([player])
 	if _bars:
-		_bars.line = _data.line
+		_bars.line = _data.get("line", "")
 	_start_take()
 
 
