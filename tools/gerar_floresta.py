@@ -363,8 +363,33 @@ def ground(s, areas):
         cells = sorted(areas[name])
         for x, z in rnd.sample(cells, len(cells) // 11):
             moss.append(xf((x, .004, z), (0, rnd.uniform(0, 90), 0), rnd.uniform(.6, 1.9)))
+    litter(s, areas)
     multi(s, "Trilhas", cone(s, 1, 1, .004, 9), "mata_trilha", worn, shadow=False)
     multi(s, "Musgo", cone(s, 1, 1, .004, 8), "mata_chao_claro", moss, shadow=False)
+
+
+def litter(s, areas):
+    """Folhas caídas e raízes à flor da terra. Sorteio próprio, para não mudar o resto do mapa de lugar."""
+    own = random.Random(110)
+    leaves = {"mata_palha": [], "mata_folha_clara": []}
+    cells = sorted(set().union(*areas.values()))
+    for x, z in own.sample(cells, len(cells) // 2) + [c for c in sorted(areas["clareira"]) for _ in range(2)]:
+        for _ in range(own.randint(1, 4)):
+            leaves[own.choice(tuple(leaves))].append(xf((x + own.uniform(0, 1), .035, z + own.uniform(0, 1)), (own.uniform(-14, 14), own.uniform(0, 360), 0), own.uniform(.7, 1.4)))
+    for mat, spots in leaves.items():
+        multi(s, "Folhas", s.subres("BoxMesh", "size = Vector3(0.16, 0.012, 0.1)"), mat, spots, shadow=False)
+    # Cada raiz serpenteia da beira da clareira para dentro, afinando.
+    parts = []
+    for i in range(17):
+        a = math.tau * (i + own.uniform(-.3, .3)) / 17
+        x, z, turn = math.sin(a) * 14.2, -110 + math.cos(a) * 14.2, a + math.pi
+        for k in range(own.randint(5, 9)):
+            turn += own.uniform(-.45, .45)
+            size = 1.25 - k * .12
+            dx, dz = math.sin(turn) * .8, math.cos(turn) * .8
+            parts.append(xf((x + dx / 2, 0, z + dz / 2), (90, math.degrees(turn), 0), size))
+            x, z = x + dx, z + dz
+    multi(s, "RaizesDoChao", cone(s, .07, .11, 1.05, 5), "mata_raiz", parts)
 
 
 def furnish(s):
@@ -417,7 +442,6 @@ def furnish(s):
         s.mesh("Parede", size, "pedra_escura", at, parent=ruin)
         s.mesh("Topo", (size[0] * .6, .35, size[2] * .6), "pedra", (at[0] + .2, h + .12, at[2]), (0, 0, 4 if size[0] > 1 else 0), parent=ruin)
         s.solid((size[0], max(h, 1.6), size[2]), (at[0], max(h, 1.6) / 2, at[2]), parent=ruin)
-    s.mesh("Piso", (12.6, .03, 12.6), "laje", (44, .03, -92.5), parent=ruin, cast_shadow=0)
     put("Banco", "banco_igreja", (41, -90.5, 170), (47.2, -90, 200), (41.2, -93.6, 184))
     put("Estatua", "estatua", (39, -97.3))
     put("Castical", "castical_de_pe", (41.4, -97.6), (46.8, -97.6))

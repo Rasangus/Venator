@@ -6,9 +6,9 @@ extends Boss
 ## objeto o devolve. O voo é só do modelo: o corpo segue pelo chão.
 
 @export_group("Voo")
-@export var height := 1.9
+@export var height := 1.5
 ## Acima disto a arma branca passa por baixo.
-@export var out_of_reach := 0.9
+@export var out_of_reach := 0.8
 ## Arremessos entre dois mergulhos.
 @export var casts_per_slam := Vector2i(2, 3)
 ## Tempo no chão depois do mergulho e depois de derrubado.
@@ -67,6 +67,9 @@ const SLOTS: Array[Vector3] = [Vector3(1.2, 1.9, 0.2), Vector3(-1.2, 1.9, 0.2), 
 const PULL := 11.0
 
 var lift := 0.0
+## A clareira: ele não sai deste círculo. Quem cria a luta preenche.
+var arena_center := Vector3.ZERO
+var arena_radius := 0.0
 
 var _held_things: Array[Hurled] = []
 var _casts := 0
@@ -98,6 +101,9 @@ func _physics_process(delta: float) -> void:
 		lift = move_toward(lift, _wanted_lift(), delta * (7.5 if state != State.CHASE else 3.0))
 	model.lift = lift
 	super(delta)
+	var from_center := flat_to(arena_center)
+	if arena_radius > 0.0 and from_center.length() > arena_radius:
+		global_position += from_center * (1.0 - arena_radius / from_center.length())
 
 
 func _wanted_lift() -> float:
@@ -213,7 +219,7 @@ func _on_swing(index: int) -> void:
 		"burst":
 			Sfx.play(self, "raizes")
 			Fx.sector(get_parent(), global_position, Vector3.FORWARD, _attack.reach, 360.0, Color(HexBolt.GLOW, 0.8), 0.35)
-			Fx.burst(get_parent(), global_position + Vector3.UP * 0.6, HexBolt.GREEN, 40, 9.0, Vector3.UP, 0.12, 0.5, 90.0)
+			Fx.burst(get_parent(), global_position + Vector3.UP * 0.6, HexBolt.DEEP, 40, 9.0, Vector3.UP, 0.12, 0.5, 90.0)
 		_: super(index)
 
 
@@ -234,8 +240,8 @@ func _raise_roots() -> void:
 	var roots := RootStrike.new()
 	roots.caster = self
 	roots.target = target
-	# Um pouco adiante de quem corre em linha reta.
-	var at := target.ground_point + Vector3(target.velocity.x, 0, target.velocity.z) * 0.35
+	# Adiante de quem corre em linha reta.
+	var at := target.ground_point + Vector3(target.velocity.x, 0, target.velocity.z) * 0.5
 	roots.position = get_parent().to_local(at)
 	get_parent().add_child(roots)
 

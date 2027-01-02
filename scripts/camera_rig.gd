@@ -6,6 +6,8 @@ extends Node3D
 const MAX_SHAKE := 4.0
 ## Distância do ponto de escuta até Matteo. Ouvir da câmera, a 60 m, deixava os efeitos 17 dB abaixo do certo e abafados.
 const EAR_DISTANCE := 12.0
+## O quanto a câmera se afasta de Matteo na direção de `companion`, em metros.
+const MAX_LEAN := 4.0
 
 @export var target: Node3D
 @export var follow_speed := 9.0
@@ -21,6 +23,9 @@ var shake_offset := Vector2.ZERO
 
 ## Parada onde está, sem seguir o alvo.
 var hold := false
+
+## Chefe que voa ou luta de longe: a câmera cede para o lado dele, sem perder Matteo.
+var companion: Node3D
 
 var _focus := Vector3.ZERO
 ## Distância do alvo até a câmera, em pixels inteiros da imagem.
@@ -67,10 +72,16 @@ func _process(delta: float) -> void:
 	shake_offset = Vector2(randf_range(-reach, reach), randf_range(-reach, reach)).round()
 	var goal := target.get_global_transform_interpolated().origin
 	if not hold:
-		_focus = _focus.lerp(goal, 1.0 - exp(-follow_speed * delta))
+		_focus = _focus.lerp(goal + _lean(goal), 1.0 - exp(-follow_speed * delta))
 		_place(goal)
 	get_tree().call_group(&"pixel_snapped", &"snap_to_pixels", global_basis, texel)
 	RenderingServer.global_shader_parameter_set("player_position", goal)
+
+
+func _lean(goal: Vector3) -> Vector3:
+	if not is_instance_valid(companion):
+		return Vector3.ZERO
+	return ((companion.global_position - goal) * Vector3(0.5, 0, 0.5)).limit_length(MAX_LEAN)
 
 
 ## Câmera e personagens andam de pixel em pixel, na mesma grade. Se um deles andasse em frações,

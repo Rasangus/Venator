@@ -7,6 +7,8 @@ extends Stage
 ## Passando deste ponto, depois da clareira, a fase acaba.
 const EXIT_Z := -135.5
 const EXIT_WIDTH := 4.0
+const ARENA := Vector3(0, 0, -110)
+const ARENA_RADIUS := 13.0
 const FETISHES := 3
 
 var burned := 0
@@ -71,7 +73,10 @@ func _on_roots() -> void:
 func _on_boss_woken() -> void:
 	_fog.close()
 	Music.play("lobisomem", 1.0)
-	var jonathan: Boss = _boss.ghouls[0]
+	var jonathan: Warlock = _boss.ghouls[0]
+	jonathan.arena_center = ARENA
+	jonathan.arena_radius = ARENA_RADIUS
+	player.camera_rig.companion = jonathan
 	if hud:
 		hud.boss = jonathan
 		hud.boss_name = "Jonathan, traidor da ordem"
@@ -82,6 +87,7 @@ func _on_boss_woken() -> void:
 func _on_boss_defeated() -> void:
 	_fog.open()
 	_exit.open()
+	player.camera_rig.companion = null
 	if hud:
 		hud.boss = null
 	Music.play(music, 5.0)
@@ -91,6 +97,7 @@ func _on_boss_defeated() -> void:
 func _reset_encounters() -> void:
 	super()
 	get_tree().call_group(Hurled.LOOSE, &"cancel")
+	player.camera_rig.companion = null
 	_fog.open()
 	if hud:
 		hud.boss = null

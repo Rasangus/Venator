@@ -1,7 +1,7 @@
 extends SceneTree
 ## Floresta: fetiches, raízes, atalhos, Jonathan nas duas fases e a passagem para a mansão.
 ## godot --headless --path . --fixed-fps 60 -s tests/floresta_test.gd
-## Com -- --part=fetiches, chefe, luta ou fim, roda só uma parte (podem ir em paralelo). O percurso inteiro é do partida_test.
+## Com -- --part=fetiches, chefe, luta, luta_branca ou fim, roda só uma parte (podem ir em paralelo). O percurso inteiro é do partida_test.
 ## Com -- --shots=pasta (e sem --headless), só salva imagens; --only=nome escolhe uma.
 
 const BOSS := Vector3(0, 0.1, -104)
@@ -43,8 +43,8 @@ func _run() -> void:
 		await _take_shots()
 		quit()
 		return
-	for test: Array in [["fetiches", _test_fetishes], ["chefe", _test_boss], ["luta", _test_duel], ["fim", _test_end]]:
-		if part in ["", test[0]]:
+	for test: Array in [["fetiches", _test_fetishes], ["chefe", _test_boss], ["luta", _test_duel], ["luta_branca", _test_duel], ["fim", _test_end]]:
+		if part == test[0] or (part == "" and test[0] != "luta_branca"):
 			await test[1].call()
 	DirAccess.remove_absolute(Progress.save_path)
 	print("RESULTADO: %s" % ("OK" if failures == 0 else "%d FALHA(S)" % failures))
@@ -112,11 +112,18 @@ func _test_boss() -> void:
 		await _fresh(jonathan)
 		jonathan.start_attack(attack)
 		for i in 190:
-			_steer(Vector3.LEFT if i < 75 else Vector3.RIGHT)
+			# Foge da marca que brota primeiro.
+			var run := Vector3.ZERO
+			for root: Node in get_nodes_in_group(RootStrike.GROUP):
+				var gap: Vector3 = root.flat_gap(player)
+				if gap.length() < RootStrike.RADIUS + 0.8:
+					run = gap.normalized() if gap.length() > 0.1 else Vector3.LEFT
+					break
+			_steer(run)
 			await physics_frame
 		_steer(Vector3.ZERO)
 		if attack == "roots":
-			_check(player.health == 100.0, "e quem muda de lado escapa das raízes")
+			_check(player.health == 100.0, "e quem sai da marca escapa das raízes")
 
 	# No ar.
 	await _fresh(jonathan)
@@ -199,6 +206,8 @@ func _test_boss() -> void:
 ## Robô cuidadoso contra Jonathan inteiro: esquiva, atira quando ele voa e bate quando ele cai.
 func _test_duel() -> void:
 	for shooting: bool in [true, false]:
+		if part == ("luta_branca" if shooting else "luta"):
+			continue
 		boss.defeated = false
 		stage._reset_encounters()
 		var jonathan := await _start_boss()

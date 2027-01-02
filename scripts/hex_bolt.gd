@@ -4,8 +4,8 @@ extends BloodBolt
 
 const HEX := {"damage": 16.0, "push": 4.0, "parryable": false}
 const SPEED := 10.5
-const GLOW := Color("c9c78a")
-const GREEN := Color("73834a")
+const GLOW := Color("b57be0")
+const DEEP := Color("75597a")
 ## Por quanto tempo ele ainda persegue, e quantos graus vira por segundo.
 const SEEK_TIME := 0.7
 const SEEK_TURN := 75.0
@@ -16,7 +16,7 @@ func _init() -> void:
 
 
 func _build() -> void:
-	for part: Array in [[0.32, GREEN, 0.0], [0.2, GLOW, 0.0], [0.2, GREEN, 0.32], [0.12, GREEN, 0.56]]:
+	for part: Array in [[0.32, DEEP, 0.0], [0.2, GLOW, 0.0], [0.2, DEEP, 0.32], [0.12, DEEP, 0.56]]:
 		var spark := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3.ONE * part[0]
@@ -51,5 +51,5 @@ func _point() -> void:
 
 
 func _splash() -> void:
-	Fx.burst(get_parent(), global_position, GREEN, 12, 3.0)
+	Fx.burst(get_parent(), global_position, DEEP, 12, 3.0)
 	queue_free()
