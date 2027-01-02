@@ -112,7 +112,7 @@ WARM = "1, 0.85, 0.55"
 # Inimigos por letra, para os grupos.
 FOES = {"g": "ghoul", "c": "ghoul_cacador", "v": "ghoul_gargula", "s": "ghoul_sombrio", "M": "ghoul_mega",
         "d": "ghoul_domestico", "m": "ghoul_mordomo", "k": "ghoul_cozinheiro", "a": "ghoul_criada", "b": "ghoul_besteiro",
-        "lobisomem": "lobisomem", "vampiro": "vampiro"}
+        "lobisomem": "lobisomem", "linden": "linden", "vampiro": "vampiro"}
 
 
 def group(s, name, wake, spots, feeding=True, foe="g", sight=True, **extra):
@@ -601,6 +601,10 @@ def furnish(s):
     s.inst("FogoGrego", "props/fogo_grego", (-44.5, 0, -71))
     s.inst("FogoGregoFardos", "props/fogo_grego", (84, 0, -43.2), 180)
 
+    s.inst("FogueiraHospital", "props/fogueira", (15.6, 0, -110))
+    s.inst("Nevoa", "props/nevoa", (15.5, 0, -112))
+    s.inst("Nevoa2", "props/nevoa", (18.5, 0, -112))
+
     s.node("Encontros", "Node3D")
 
     group(s, "Karlova", 7.5, ((-.6, -27.8, 0), (-1.8, -32.5, -120)))
@@ -613,8 +617,8 @@ def furnish(s):
     group(s, "Viela", 7, ((32, -76, 90),))
     group(s, "Mercado", 9, ((45.5, -69, 90), (50, -71.5, 0), (43, -74.8, 120, "v")))
     group(s, "Emboscada", 8, ((39, -84.5, 200), (56, -84, 180), (38, -71, -90, "c")), ambush="true")
-    group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -104, 180)))
-    group(s, "Hospital", 10, ((17, -124, 180), (13, -122.5, 160), (21.5, -126, 200), (8, -127.5, 180, "M")), feeding=False)
+    group(s, "RuaHospital", 8, ((16, -94.5, 0), (18, -97.5, 180)))
+    group(s, "Linden", 0, ((17, -123.5, 180),), feeding=False, foe="linden", sight=False, boss="true", ambush="true")
 
     # Pátio dos livreiros.
     group(s, "Livreiros", 8, ((-25, -18, 200), (-22, -27.5, 60, "c")))

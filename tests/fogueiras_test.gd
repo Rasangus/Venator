@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Cutscene.enabled = false
 	for phase: String in ["ponte", "cidade", "hospital", "floresta", "mansao"]:
 		var stage: Stage = load("res://scenes/%s_world.tscn" % phase).instantiate()
 		root.add_child(stage)

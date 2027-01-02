@@ -68,6 +68,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="66_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="67_camera_rig"]
 [ext_resource type="PackedScene" path="res://scenes/props/agua_benta.tscn" id="agua_benta"]
+[ext_resource type="PackedScene" path="res://scenes/props/nevoa.tscn" id="nevoa"]
+[ext_resource type="PackedScene" path="res://scenes/linden.tscn" id="linden"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(200, 1, 190)
@@ -4339,6 +4341,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -78.5)
 [node name="FogueiraAlfandega" parent="." instance=ExtResource("53_fogueira")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, -62.5)
 
+[node name="FogueiraHospital" parent="." instance=ExtResource("53_fogueira")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0, -110)
+
+[node name="Nevoa" parent="." instance=ExtResource("nevoa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -112)
+
+[node name="Nevoa2" parent="." instance=ExtResource("nevoa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -112)
+
 [node name="Chave" parent="." instance=ExtResource("56_corpo_chave")]
 transform = Transform3D(0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, 0.6428, 87, 0, -106)
 
@@ -4513,26 +4524,18 @@ needs_sight = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -94.5)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/RuaHospital"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 0, -104)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 0, -97.5)
 
-[node name="Hospital" type="Node3D" parent="Encontros"]
+[node name="Linden" type="Node3D" parent="Encontros"]
 script = ExtResource("61_encounter")
-wake_distance = 10
+creature = ExtResource("linden")
+boss = true
+wake_distance = 0
+ambush = true
 feeding = false
-needs_sight = true
 
-[node name="Ghoul" type="Marker3D" parent="Encontros/Hospital"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -124)
-
-[node name="Ghoul2" type="Marker3D" parent="Encontros/Hospital"]
-transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 13, 0, -122.5)
-
-[node name="Ghoul3" type="Marker3D" parent="Encontros/Hospital"]
-transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 21.5, 0, -126)
-
-[node name="Ghoul4" type="Marker3D" parent="Encontros/Hospital"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -127.5)
-metadata/creature = ExtResource("65_ghoul_mega")
+[node name="Chefe" type="Marker3D" parent="Encontros/Linden"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17, 0, -123.5)
 
 [node name="Livreiros" type="Node3D" parent="Encontros"]
 script = ExtResource("61_encounter")
