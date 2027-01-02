@@ -1,15 +1,16 @@
 extends SceneTree
 ## Cenas da história: começam, param o jogo, acabam, podem ser puladas e não se repetem.
-## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou lobisomem, lobisomem_fim, jonathan, jonathan_furia, vampiro, vampiro_furia, final)
-## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros.
+## godot --headless --path . --fixed-fps 60 -s tests/historia_test.gd -- --cena=abertura (ou matriarca, lobisomem, lobisomem_fim, jonathan, jonathan_furia, jonathan_fim, vampiro, vampiro_furia, final)
+## Com --shots=pasta (e sem --headless), salva duas imagens de cada plano; com --gif, uma a cada 12 quadros; com --pt, em português.
 
-const PLACES := {"abertura": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "jonathan": "floresta", "jonathan_furia": "floresta",
+const PLACES := {"abertura": "ponte", "matriarca": "ponte", "lobisomem": "hospital", "lobisomem_fim": "hospital", "jonathan": "floresta", "jonathan_furia": "floresta", "jonathan_fim": "floresta",
 	"vampiro": "mansao", "vampiro_furia": "mansao", "final": "mansao"}
 
 var failures := 0
 var id := "abertura"
 var shots := ""
 var gif := false
+var locale := ""
 var main: Node
 var stage: Stage
 var player: Player
@@ -21,6 +22,8 @@ func _initialize() -> void:
 			id = arg.trim_prefix("--cena=")
 		elif arg.begins_with("--shots="):
 			shots = arg.trim_prefix("--shots=")
+		elif arg == "--pt":
+			locale = "pt_BR"
 		elif arg == "--gif":
 			gif = true
 	_run()
@@ -29,11 +32,15 @@ func _initialize() -> void:
 func _run() -> void:
 	Progress.save_path = "user://teste_historia.save"
 	Progress.clear()
+	if id == "matriarca":
+		Progress.seen_scenes["abertura"] = true
 	# Só desenha os quadros salvos; exige --fixed-fps.
 	RenderingServer.render_loop_enabled = false
 	main = load("res://scenes/%s.tscn" % PLACES[id]).instantiate()
 	root.add_child(main)
 	await physics_frame
+	if locale:
+		TranslationServer.set_locale(locale)
 	stage = main.get_node("WorldView/World")
 	player = stage.player
 	player.read_mouse = false
@@ -76,6 +83,9 @@ func _run() -> void:
 		_check(stefan.human.visible and not stefan.model.visible and stefan.state == Ghoul.State.DYING, "Stefan fica no chão como homem")
 		await _wait(200)
 		_check(stefan.human.visible and player.armor == 2, "e continua lá, depois do chapéu")
+	elif id == "jonathan_fim":
+		var jonathan: Warlock = stage._jonathan
+		_check(jonathan.visible and jonathan.is_gone() and jonathan.model._clip == JonathanMoves.CLIPS.death, "Jonathan continua caído")
 	else:
 		var boss: Boss = stage._boss.ghouls[0]
 		if boss is Werewolf:
@@ -107,19 +117,19 @@ func _trigger() -> void:
 	var boss: Boss = stage._boss.ghouls[0]
 	if id.ends_with("_furia"):
 		Progress.seen_scenes[id.trim_suffix("_furia")] = true
-	elif id == "lobisomem_fim":
-		Progress.seen_scenes["lobisomem"] = true
+	elif id.ends_with("_fim"):
+		Progress.seen_scenes[id.trim_suffix("_fim")] = true
 	elif boss is Werewolf:
 		_check(boss.human.visible and not boss.model.visible, "antes da luta, Stefan é humano")
 	# Chega andando, no meio de um golpe.
-	await _teleport(boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
+	await _teleport(Vector3(0, 0.1, Bridge.BOSS_Z + 0.5) if id == "matriarca" else boss.global_position + Vector3(0, 0, stage._boss.wake_distance + 0.5))
 	player.strike(Vector3.FORWARD)
 	for i in 60:
 		player.global_position.z -= 0.05
 		await physics_frame
 		if stage._boss.awake:
 			break
-	if id == "lobisomem_fim":
+	if id.ends_with("_fim"):
 		boss.health = 1.0
 		boss.stake()
 		for i in 240:

@@ -22,6 +22,8 @@ var player: Player
 ## Ver Stage.foe_strength.
 var strength := 1.0
 var ghouls: Array[Ghoul] = []
+## Invocados pelo chefe (ver summon).
+var minions: Array[Ghoul] = []
 var awake := false
 var defeated := false
 
@@ -52,11 +54,12 @@ func reset() -> void:
 
 
 func _clear() -> void:
-	for ghoul in ghouls:
+	for ghoul: Ghoul in ghouls + minions:
 		if is_instance_valid(ghoul):
 			ghoul.remove_from_group("ghouls")
 			ghoul.queue_free()
 	ghouls.clear()
+	minions.clear()
 	_homes.clear()
 	_far_time = 0.0
 	awake = false
@@ -127,6 +130,38 @@ func wake() -> void:
 	woken.emit()
 
 
+## Um chefe chama reforço, que nasce já lutando no lugar livre mais perto de `at`. Não conta para vencer
+## a luta: quando o chefe morre, cai com ele.
+func summon(kind: PackedScene, at: Vector3) -> Ghoul:
+	var ghoul: Ghoul = kind.instantiate()
+	ghoul.target = player
+	ghoul.max_health *= strength
+	ghoul.max_posture *= strength
+	ghoul.position = to_local(at)
+	ghoul.destroyed.connect(_on_minion_destroyed.bind(ghoul))
+	add_child(ghoul)
+	ghoul.global_position = _free_spot(ghoul, at)
+	ghoul.reset_physics_interpolation()
+	ghoul.face(ghoul.flat_to(player.global_position).normalized())
+	minions.append(ghoul)
+	return ghoul
+
+
+func _free_spot(ghoul: Ghoul, at: Vector3) -> Vector3:
+	if ghoul is GhoulVariation:
+		for ring in 5:
+			for i in (8 if ring else 1):
+				var tried := at + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0) * ring * 1.2
+				if ghoul.is_free_spot(tried):
+					return ghoul.floor_at(tried)
+	return at
+
+
+func _on_minion_destroyed(ghoul: Ghoul) -> void:
+	minions.erase(ghoul)
+	_remains.append(ghoul)
+
+
 func _on_destroyed(ghoul: Ghoul) -> void:
 	ghouls.erase(ghoul)
 	_homes.erase(ghoul)
@@ -134,4 +169,6 @@ func _on_destroyed(ghoul: Ghoul) -> void:
 	if ghouls.is_empty():
 		awake = false
 		defeated = true
+		for minion: Ghoul in minions:
+			minion.perish()
 		cleared.emit()

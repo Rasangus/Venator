@@ -14,6 +14,9 @@ const FETISHES := 3
 var burned := 0
 var finished := false
 
+## Vencido, ele sai da lista do encontro.
+var _jonathan: Warlock
+
 @onready var _roots: Roots = $FechoRaizes
 @onready var _roots_spot: Barrier = $Passagens/Raizes
 @onready var _boss: Encounter = $Encontros/Jonathan
@@ -73,31 +76,32 @@ func _on_roots() -> void:
 func _on_boss_woken() -> void:
 	_fog.close()
 	Music.play("lobisomem", 1.0)
-	var jonathan: Warlock = _boss.ghouls[0]
-	jonathan.arena_center = ARENA
-	jonathan.arena_radius = ARENA_RADIUS
-	player.camera_rig.companion = jonathan
+	_jonathan = _boss.ghouls[0]
+	_jonathan.arena_center = ARENA
+	_jonathan.arena_radius = ARENA_RADIUS
+	player.camera_rig.lean_to = _jonathan
 	if hud:
-		hud.boss = jonathan
-		hud.boss_name = "Jonathan, traidor da ordem"
-	jonathan.raging.connect(show_scene.bind("jonathan_furia", jonathan))
-	show_scene("jonathan", jonathan)
+		hud.boss = _jonathan
+		hud.boss_name = "Jonathan, traidor da Ordem"
+	_jonathan.raging.connect(show_scene.bind("jonathan_furia", _jonathan))
+	show_scene("jonathan", _jonathan)
 
 
 func _on_boss_defeated() -> void:
 	_fog.open()
 	_exit.open()
-	player.camera_rig.companion = null
+	player.camera_rig.lean_to = null
 	if hud:
 		hud.boss = null
 	Music.play(music, 5.0)
+	await show_scene("jonathan_fim", _jonathan)
 	notice("O portão da mansão se abriu", "", "", 5.0)
 
 
 func _reset_encounters() -> void:
 	super()
 	get_tree().call_group(Hurled.LOOSE, &"cancel")
-	player.camera_rig.companion = null
+	player.camera_rig.lean_to = null
 	_fog.open()
 	if hud:
 		hud.boss = null

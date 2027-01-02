@@ -155,50 +155,43 @@ def merge(m, other, names):
 
 
 def matriarca():
-    """Ghoul gigante sem olhos, de quatro braços, que brota de um monte de mortos da peste."""
+    """Ghoul colossal sem olhos, de quatro braços, que se ergue do rio ao lado da ponte.
+    É modelada em tamanho de gente grande e ampliada no fim: origem na linha do parapeito, na altura do piso."""
     SKIN, SKIN_L, SKIN_D, BLOOD, BLOOD_L = "756f74", base.SKIN, "57505c", "551a20", base.BLOOD
     DARK, TOOTH, HAIR, CLOTH, CLOTH_D = "120c12", "d3c2a0", "1c1a20", "4a4038", "2b2628"
     j = {"hips": (0, .12, .95), "spine": (0, .14, 1.55), "chest": (0, .12, 2.15), "neck": (0, -.06, 3.3), "head": (0, -.3, 3.62), "top": (0, -.35, 4.5),
          "clav": (.2, .02, 3.02), "shoulder": (.74, .06, 3.05), "elbow": (2.1, .12, 3.05), "wrist": (3.5, .02, 3.05), "knuckle": (3.95, .02, 3.05), "tip": (4.5, .02, 3.0),
-         "hip": (.3, .12, .9), "knee": (.33, .06, .5), "ankle": (.35, .14, .12), "ball": (.35, -.1, .05), "toe": (.35, -.3, .05)}
+         "hip": (.3, .12, .9), "knee": (.33, .06, .2), "ankle": (.35, .14, -.5), "ball": (.35, -.1, -.57), "toe": (.35, -.3, -.57)}
     low = {"shoulder": (.56, .06, 2.1), "elbow": (1.6, .12, 2.1), "wrist": (2.75, .04, 2.1), "knuckle": (3.1, .04, 2.1), "tip": (3.55, .04, 2.06)}
     m = Mesh()
-    # monte: carne fundida, com mortos da peste ainda de roupa
-    tone = lambda seed: lambda a: (FLESH, FLESH_D, CLOTH_D, FLESH, "5b4a50", FLESH_D, FLESH_L)[int(a / 17 + seed) * 5 % 7]
+    # da cintura para baixo: carne fundida que some na água, com mortos da peste presos nela
+    tone = lambda seed: lambda a: (FLESH, FLESH_D, CLOTH_D, FLESH, "5b4a50", FLESH_D, FLESH_L)[int(a / 20 + seed) * 5 % 7]
     start = len(m.verts)
-    m.tube([((0, .05, 0), 1.72, 1.72, "Root", tone(0)), ((.03, .05, .2), 1.62, 1.6, "Root", tone(2)), ((-.03, .08, .42), 1.38, 1.4, "Root", tone(5)), ((0, .08, .62), 1.16, 1.16, "Root", tone(3)),
-            ((.02, .1, .84), .92, .92, "Root", tone(1)), ((0, .1, 1.08), .74, .72, mix("Root", "Hips", .5), tone(4))], n=17, turn=.3)
-    # Calombos: cada ponto sai do lugar, sempre do mesmo jeito.
+    m.tube([((0, .14, -.75), .84, .8, "Hips", tone(0)), ((.03, .14, -.35), .82, .78, "Hips", tone(2)), ((-.02, .14, 0), .8, .77, "Hips", tone(5)), ((0, .14, .3), .77, .74, "Hips", tone(3)),
+            ((.02, .12, .62), .73, .7, "Hips", tone(1)), ((0, .1, .95), .68, .64, "Hips", tone(4))], n=18, turn=.3)
     for i in range(start, len(m.verts)):
         v = m.verts[i]
-        k = 1 + .085 * math.sin(i * 12.9898) if v.z > .05 else 1
-        m.verts[i] = type(v)((v.x * k, v.y * k, v.z + (.085 * math.sin(i * 78.233) if .05 < v.z < 1 else 0)))
+        k = 1 + .06 * math.sin(i * 12.9898)
+        m.verts[i] = type(v)((v.x * k, v.y * k, v.z + .05 * math.sin(i * 78.233)))
     shirts = ["2c3444", "33272a", "262a36", "464350", "2a2f3a", "3a2026"]
-    for i in range(11):
-        a = math.tau * i / 11 + .25
-        r, z = ((1.32, .24), (1.0, .66), (1.2, .46))[i % 3]
-        t = (.5, -.46, .42)[i % 3]
-        dip = .16 * math.sin(i * 2.4)  # cada corpo cai para um lado
+    for i in range(16):
+        a = i * 2.4  # ângulo de ouro: nenhum fica em cima do outro
+        z = .98 - i * .085
         c, s_ = math.sin(a), -math.cos(a)
-        out = lambda k, h, q=0.0: (c * k + s_ * q * t, .05 + s_ * k - c * q * t, max(.06, h + dip * q))
-        rod(m, [(out(r, z, -.95), .13), (out(r + .1, z + .06, -.2), .215), (out(r + .06, z + .06, .6), .2), (out(r + .08, z + .04, .85), .09)], "Root", shirts[i % 6], n=6)
-        ball(m, out(r + .17, z + .03, 1.12), .15, "Root", ("7d7480", "93858c", "6f6672")[i % 3])
-        m.box(out(r + .13, z + .12, 1.16), (.25, .25, .1), "Root", "2b2628", rot=(20 * dip, 0, i * 33))
-        if i % 2:
-            rod(m, [(out(r + .1, z + .1, .4), .07), (out(1.5, z * .5 + .1, .1), .055), (out(1.76, .07, -.15), .04)], "Root", [shirts[i % 6], "7d7480"], n=5)
-            m.box(out(1.78, .06, -.2), (.12, .12, .06), "Root", "7d7480", rot=(0, 0, i * 40))
-        else:
-            rod(m, [(out(r, z, -.9), .11), (out(r + .2, z + .16, -1.35), .1), (out(r + .28, z - .1, -1.8), .07)], "Root", ["2e2c34", "2e2c34", "7d7480"], n=5)
-    # mãos que ainda se agarram a ela
-    for a, h in ((.5, 1.35), (2.3, 1.45), (3.9, 1.3), (5.5, 1.5)):
-        c, s_ = math.sin(a), -math.cos(a)
-        rod(m, [((c * .95, .05 + s_ * .95, .75), .075), ((c * .8, .05 + s_ * .8, 1.1), .055), ((c * .62, .08 + s_ * .55, h), .045)],
-            ["Root", mix("Root", "Hips", .4), "Hips"], [SKIN_D, SKIN], n=5)
+        lean = .5 * math.sin(i * 1.7)
+        at = lambda up, out, sx=0.0: (c * (.72 + out) - s_ * (sx + lean * up), .14 + s_ * (.7 + out) + c * (sx + lean * up), z + up)
+        # gente do tamanho de Matteo, agarrada ou pendurada
+        rod(m, [(at(-.13, .0), .07), (at(0, .05), .082), (at(.13, .03), .075), (at(.17, .02), .03)], "Hips", shirts[i % 6], n=6)
+        ball(m, at(.23, .05), .055, "Hips", ("7d7480", "93858c", "6f6672")[i % 3])
+        m.box(at(.265, .045), (.09, .09, .04), "Hips", "2b2628", rot=(0, 0, i * 33))
+        for q in (1, -1):
+            rod(m, [(at(.12, .04, q * .07), .028), (at(.2 if i % 3 else -.02, .09, q * .15), .024), (at(.33 if i % 3 else -.16, .03, q * .13), .018)], "Hips", [shirts[i % 6], "7d7480"], n=5)
+            rod(m, [(at(-.12, .02, q * .035), .038), (at(-.28, .07, q * .06), .032), (at(-.42, .01, q * .05), .022)], "Hips", ["2e2c34", "2e2c34", "7d7480"], n=5)
     # ventre inchado e costelas à mostra
     front = lambda a: min(a, 360 - a)
     belly = lambda a: FLESH_L if front(a) < 28 else SKIN if front(a) < 100 else SKIN_D
     skin = lambda a: SKIN_L if front(a) < 65 else SKIN
-    m.tube([((0, .1, .85), .68, .62, mix("Root", "Hips", .6), FLESH), ((0, .06, 1.15), .58, .56, "Hips", FLESH_L), ((0, 0, 1.45), .6, .64, mix("Hips", "Spine", .5), belly),
+    m.tube([((0, .1, .85), .68, .62, "Hips", FLESH), ((0, .06, 1.15), .58, .56, "Hips", FLESH_L), ((0, 0, 1.45), .6, .64, mix("Hips", "Spine", .5), belly),
             ((0, 0, 1.75), .55, .58, "Spine", belly), ((0, .08, 2.0), .45, .42, mix("Spine", "Chest", .4), SKIN)], n=10)
     rings = [((0, .09, 1.98), .45, .4, mix("Spine", "Chest", .5), FLESH_D)]
     for i in range(6):
@@ -260,7 +253,7 @@ def matriarca():
     # bubões
     for c, r, b in (((.34, -.42, 1.62), .15, "Spine"), ((.2, -.52, 1.42), .1, "Hips"), ((-.42, -.3, 1.5), .13, "Hips"), ((-.3, -.36, 2.0), .09, "Spine"), ((.5, .12, 2.9), .15, "Chest"), ((.42, .3, 2.7), .12, "Chest"),
                     ((-.46, .28, 2.98), .17, "Chest"), ((-.28, .42, 2.6), .11, "Chest"), ((.22, -.14, 3.25), .1, "Chest"), ((-.27, -.2, 4.38), .1, "Head"), ((-.18, -.12, 4.5), .08, "Head"),
-                    ((.9, -.85, .62), .2, "Root"), ((-1.05, -.4, .66), .17, "Root"), ((-.5, -1.25, .42), .15, "Root"), ((.6, 1.1, .6), .2, "Root"), ((-.8, .95, .62), .16, "Root")):
+                    ((.62, -.3, .55), .12, "Hips"), ((-.66, -.2, .7), .1, "Hips"), ((-.3, -.62, .4), .13, "Hips"), ((.3, -.66, .75), .09, "Hips"), ((.75, .3, .2), .12, "Hips"), ((-.7, .5, .35), .1, "Hips")):
         ball(m, c, r, b, PUS)
         ball(m, (c[0], c[1] - r * .25, c[2] + r * .45), r * .62, b, PUS_D if r < .11 else "c9b866", n=5)
     # braços: os de cima, enormes, e os de baixo
@@ -282,20 +275,26 @@ def matriarca():
             ball(part, (s * (sx + .45), sy - .1 * k, sz + .1 * k), .11 * k, UP, PUS)
             base.hand(part, s, (wx - .04, wy, sz), 4.3 * k, BLOOD, claw=TOOTH, claw_len=.3 * k, spread=.1 * k)
         merge(m, part, names)
-    # pés escondidos no monte: o esqueleto humanoide os pede
+    # pés escondidos na água: o esqueleto humanoide os pede
+    feet = len(m.verts)
     for s in (1, -1):
         L = side(s)
-        m.box((s * .35, -.05, .08), (.1, .4, .1), L + "Foot", FLESH_D)
+        m.box((s * .35, -.05, -.55), (.1, .4, .1), L + "Foot", FLESH_D)
     extra = [("Jaw", "Head", (0, -.18, 3.86), (0, -.6, 3.7))]
     for s in (1, -1):
         L = side(s)
         q = {k: (v[0] * s, v[1], v[2]) for k, v in low.items()}
         extra += [(L + "UpperArm2", "Chest", q["shoulder"], q["elbow"]), (L + "LowerArm2", L + "UpperArm2", q["elbow"], q["wrist"]),
                   (L + "Hand2", L + "LowerArm2", q["wrist"], q["knuckle"]), (L + "MiddleProximal2", L + "Hand2", q["knuckle"], q["tip"])]
+    # colossal, atrás do parapeito e com a cintura perto da água
+    place = lambda p: (p[0] * 2.6, p[1] * 2.6 + 3.1, p[2] * 2.6 - 5.1)
+    m.verts = [type(v)(place(v)) for v in m.verts]
+    j = {name: place(at) for name, at in j.items()}
+    extra = [(bone, parent, place(head), place(tail)) for bone, parent, head, tail in extra]
     arm = make_armature("Matriarca", humanoid(j, extra))
     ob = m.build("MatriarcaMalha", arm)
     # Parada: a postura e a respiração vêm do código (matriarca_model.gd).
-    animate(arm, ob, "idle-loop", 30, lambda t: {})
+    animate(arm, ob, "idle-loop", 30, lambda t: {"_air": min(v.z for v in m.verts[feet:feet + 16])})
     return arm, ob
 
 

@@ -39,7 +39,7 @@ func _test_phase(phase: String) -> void:
 	for fighter in get_nodes_in_group("ghouls") + [stage.player]:
 		fighter.collision_layer = 0
 	_flood(stage, phase, "fechados")
-	for gate: Node3D in stage.find_children("*", "Node3D", true, false):
+	for gate: Node3D in stage.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is Gate):
 		if gate is Gate and gate.has_node("Esquerda"):
 			await _test_gate(stage, gate)
 		if gate is Gate:

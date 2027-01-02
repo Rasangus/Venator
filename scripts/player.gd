@@ -416,7 +416,7 @@ func _process_move(delta: float) -> void:
 		_regen_wait = maxf(_regen_wait, 0.15)
 		_winded = stamina <= 0.0
 	if lock_target and not sprinting:
-		turn_to(flat_to(lock_target.global_position), 16.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 16.0, delta)
 	elif moving:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * (sprint_speed if sprinting else run_speed), acceleration, delta)
@@ -453,7 +453,7 @@ func _process_attack(delta: float) -> void:
 	if state_time >= _attack.lunge[0] and state_time < _attack.lunge[1]:
 		speed = _attack.lunge[2]
 		var target := _nearest_enemy(3.0, 60.0)
-		if target and flat_to(target.global_position).length() < 1.15:
+		if target and flat_to(target.touch_point(global_position)).length() - target.girth < 1.15:
 			speed = 0.0
 	var drift := Vector3.ZERO if speed > 0.0 else _wish() * ATTACK_DRIFT
 	_move_body(facing() * speed + drift, 90.0, delta)
@@ -506,7 +506,7 @@ func _process_still(duration: float, delta: float) -> void:
 func _process_heal(delta: float) -> void:
 	_move_body(_wish() * 1.3, acceleration, delta)
 	if lock_target:
-		turn_to(flat_to(lock_target.global_position), 10.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 10.0, delta)
 	if state_time >= HEAL_MOMENT and not _done:
 		_done = true
 		heals -= 1
@@ -623,11 +623,11 @@ func _fire() -> void:
 			Fx.tracer(get_parent(), muzzle, muzzle + ray * _clear_distance(ray, gun.data.range * 0.75))
 		for ghoul: Ghoul in _enemies():
 			if ghoul.is_active() and reaches(ghoul, gun.data.range, gun.data.spread * 2.0):
-				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.global_position).length()), "agilidade"))
+				ghoul.take_hit(self, _empowered(gun.hit_at(flat_to(ghoul.touch_point(global_position)).length() - ghoul.girth), "agilidade"))
 		return
 
 	var target := _in_line(direction, gun.data.range)
-	var distance: float = flat_to(target.global_position).length() if target else _clear_distance(direction, gun.data.range)
+	var distance: float = flat_to(target.touch_point(global_position)).length() - target.girth if target else _clear_distance(direction, gun.data.range)
 	var end := global_position + Vector3.UP * 1.1 + direction * maxf(distance, 1.2)
 	if bolt:
 		Fx.bolt(get_parent(), muzzle, end)
@@ -643,12 +643,12 @@ func _fire() -> void:
 func _in_line(direction: Vector3, reach: float) -> Ghoul:
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
-		var offset := flat_to(ghoul.global_position)
+		var offset := flat_to(ghoul.touch_point(global_position))
 		var along := offset.dot(direction)
-		if ghoul.is_active() and along > 0.0 and along < reach and (offset - direction * along).length() < 0.5 \
-				and not wall_between(ghoul.global_position):
+		if ghoul.is_active() and along > 0.0 and along < reach + ghoul.girth and (offset - direction * along).length() < 0.5 + ghoul.girth \
+				and not wall_between(ghoul.touch_point(global_position)):
 			best = ghoul
-			reach = along
+			reach = along - ghoul.girth
 	return best
 
 
@@ -682,7 +682,7 @@ func _press_reload() -> void:
 func _process_reload(delta: float) -> void:
 	var wish := _wish()
 	if lock_target:
-		turn_to(flat_to(lock_target.global_position), 10.0, delta)
+		turn_to(flat_to(lock_target.touch_point(global_position)), 10.0, delta)
 	elif wish.length_squared() > 0.01:
 		turn_to(wish, turn_speed, delta)
 	_move_body(wish * reload_speed, acceleration, delta)
@@ -735,7 +735,7 @@ func _recharge_cross(delta: float) -> void:
 
 ## Para onde o fogo grego vai: o inimigo travado ou o cursor, até o alcance.
 func _throw_target() -> Vector3:
-	var offset := flat_to(lock_target.global_position if is_instance_valid(lock_target) else cursor)
+	var offset := flat_to(lock_target.touch_point(global_position) if is_instance_valid(lock_target) else cursor)
 	return global_position + offset.limit_length(Relics.FIRE.range)
 
 
@@ -825,6 +825,16 @@ func take_hit(attacker: Fighter, attack: Dictionary) -> HitResult:
 	return HitResult.HIT
 
 
+## Dano que corrói, como o da poça de praga: não interrompe nem empurra.
+func sicken(damage: float) -> void:
+	if state in [State.DEAD, State.STAKE, State.WAKE]:
+		return
+	health = maxf(0.0, health - damage * ARMORS[armor].damage)
+	model.flash(Fx.HEAL, 0.1)
+	if health <= 0.0:
+		die()
+
+
 ## Mata Matteo na hora. `how` é o clipe: "death" cai de joelhos; "fall" se debate na queda,
 ## com a câmera parada na beira.
 func die(how := "death") -> void:
@@ -905,10 +915,10 @@ func _enemies() -> Array[Node]:
 ## Direção do golpe: alvo travado, ou o inimigo perto da linha do cursor, ou o próprio cursor.
 func _aim(distance := 4.0, assist := aim_assist) -> Vector3:
 	if is_instance_valid(lock_target):
-		return flat_to(lock_target.global_position)
+		return flat_to(lock_target.touch_point(global_position))
 	var direction := flat_to(cursor)
 	var target := _nearest_enemy(distance, assist, direction)
-	return flat_to(target.global_position) if target else direction
+	return flat_to(target.touch_point(global_position)) if target else direction
 
 
 func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO) -> Ghoul:
@@ -916,10 +926,10 @@ func _nearest_enemy(distance: float, half_arc: float, direction := Vector3.ZERO)
 		direction = facing()
 	var best: Ghoul = null
 	for ghoul: Ghoul in _enemies():
-		var offset := flat_to(ghoul.global_position)
-		if ghoul.is_active() and ghoul.is_seen() and offset.length() < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
+		var offset := flat_to(ghoul.touch_point(global_position))
+		if ghoul.is_active() and ghoul.is_seen() and offset.length() - ghoul.girth < distance and rad_to_deg(direction.angle_to(offset)) < half_arc:
 			best = ghoul
-			distance = offset.length()
+			distance = offset.length() - ghoul.girth
 	return best
 
 
@@ -940,10 +950,10 @@ func _find_lock(near: Vector3, range_limit := LOCK_RANGE) -> Ghoul:
 	var best: Ghoul = null
 	var best_distance := INF
 	for ghoul: Ghoul in _enemies():
-		if not ghoul.is_active() or not ghoul.is_seen() or flat_to(ghoul.global_position).length() > range_limit \
-				or wall_between(ghoul.global_position):
+		if not ghoul.is_active() or not ghoul.is_seen() or flat_to(ghoul.touch_point(global_position)).length() > range_limit \
+				or wall_between(ghoul.touch_point(global_position)):
 			continue
-		var distance := near.distance_to(ghoul.global_position)
+		var distance := near.distance_to(ghoul.touch_point(near))
 		if distance < best_distance:
 			best = ghoul
 			best_distance = distance
@@ -964,7 +974,7 @@ func _update_lock() -> void:
 	if lock_target == null:
 		return
 	if not is_instance_valid(lock_target) or lock_target.is_gone() or not lock_target.is_seen() \
-			or flat_to(lock_target.global_position).length() > LOCK_RANGE * 1.25:
+			or flat_to(lock_target.touch_point(global_position)).length() > LOCK_RANGE * 1.25:
 		_set_lock(_find_lock(global_position, 10.0))
 	elif not lock_target.is_active():
 		# Caído: passa para outro inimigo em pé, se houver.

@@ -71,6 +71,15 @@ static func flat(color: Color) -> StandardMaterial3D:
 
 ## Setor de círculo luminoso no chão, que some em `time`. Com arc = 360, um disco.
 static func sector(parent: Node3D, at: Vector3, direction: Vector3, reach: float, arc: float, color: Color, time: float) -> void:
+	var shape := _sector_shape(direction, reach, arc, color)
+	shape.position = parent.global_transform.affine_inverse() * (at + Vector3.UP * 0.08)
+	parent.add_child(shape)
+	var fade := shape.create_tween()
+	fade.tween_property(shape.material_override, "albedo_color:a", 0.0, time)
+	fade.tween_callback(shape.queue_free)
+
+
+static func _sector_shape(direction: Vector3, reach: float, arc: float, color: Color) -> MeshInstance3D:
 	var points := PackedVector3Array()
 	var steps := maxi(4, roundi(arc / 12.0))
 	for i in steps:
@@ -91,11 +100,27 @@ static func sector(parent: Node3D, at: Vector3, direction: Vector3, reach: float
 	shape.material_override = material
 	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shape.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	shape.position = parent.global_transform.affine_inverse() * (at + Vector3.UP * 0.08)
+	return shape
+
+
+## Disco no chão que fica até ser retirado, filho de `parent` e na origem dele.
+static func disc(parent: Node3D, radius: float, color: Color) -> MeshInstance3D:
+	var shape := _sector_shape(Vector3.FORWARD, radius, 360.0, color)
+	shape.position.y = 0.08
 	parent.add_child(shape)
-	var fade := shape.create_tween()
-	fade.tween_property(material, "albedo_color:a", 0.0, time)
-	fade.tween_callback(shape.queue_free)
+	return shape
+
+
+## Disco que se abre de um raio a outro enquanto some.
+static func pulse(parent: Node3D, at: Vector3, from: float, to: float, color: Color, time: float) -> void:
+	var shape := _sector_shape(Vector3.FORWARD, 1.0, 360.0, color)
+	shape.position = parent.global_transform.affine_inverse() * (at + Vector3.UP * 0.08)
+	shape.scale = Vector3.ONE * from
+	parent.add_child(shape)
+	var spread := shape.create_tween()
+	spread.tween_property(shape, "scale", Vector3.ONE * to, time)
+	spread.parallel().tween_property(shape.material_override, "albedo_color:a", 0.0, time)
+	spread.tween_callback(shape.queue_free)
 
 
 ## Clarão que ilumina o cenário por um instante.

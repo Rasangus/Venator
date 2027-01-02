@@ -52,8 +52,8 @@ func explode(at: Vector3) -> void:
 	var hit := Relics.FIRE.duplicate()
 	hit.from = at
 	for ghoul: Ghoul in get_tree().get_nodes_in_group("ghouls"):
-		var gap := ghoul.global_position - at
-		if Vector2(gap.x, gap.z).length() > hit.radius or absf(gap.y) > 2.0 or _blocked(at, ghoul):
+		var gap := ghoul.touch_point(at) - at
+		if Vector2(gap.x, gap.z).length() - ghoul.girth > hit.radius or absf(gap.y) > 2.0 or _blocked(at, ghoul):
 			continue
 		if ghoul.take_hit(thrower, hit) == Fighter.HitResult.HIT:
 			ghoul.ignite(hit.burn[0], hit.burn[1])
@@ -65,5 +65,5 @@ func explode(at: Vector3) -> void:
 
 func _blocked(at: Vector3, ghoul: Ghoul) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(
-		at + Vector3.UP * 0.7, ghoul.global_position + Vector3.UP, Fighter.WALLS)
+		at + Vector3.UP * 0.7, ghoul.touch_point(at) + Vector3.UP, Fighter.WALLS)
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
