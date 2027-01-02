@@ -100,14 +100,21 @@ func _test_item(item: String) -> void:
 		_check(player.max_heals == heals + 1, "Frasco: mais uma cura")
 	main.hud.clear_messages()
 
-	# De novo, agora pulando com a esquiva, que não pode escapar para o jogo.
+	# De novo: só segurar E pula, e a tecla não pode escapar para o jogo.
 	stage.show_item(scene.id, null if armored else stage.get_node(item))
 	await _wait(5)
 	_check(paused, "%s: cena de novo" % item)
 	await _wait(25)
-	await _press("dodge")
+	for action: String in ["stake", "dodge", "attack", "ui_accept", "ui_cancel"]:
+		await _press(action)
+	_check(paused, "%s: um toque não pula" % item)
+	Input.action_press("stake")
+	await _wait(40)
+	_check(paused, "%s: E por menos de 1 s não pula" % item)
+	await _wait(30)
+	Input.action_release("stake")
 	await _wait(3)
-	_check(not paused and player.state == Player.State.MOVE and player.stamina == player.max_stamina, "%s: Espaço pula, sem esquivar" % item)
+	_check(not paused and player.state == Player.State.MOVE and player.stamina == player.max_stamina, "%s: segurar E pula" % item)
 	if not armored:
 		_check(not (stage.get_node(item) as Pickup).get_node("Item").visible, "%s: item some do cenário" % item)
 
