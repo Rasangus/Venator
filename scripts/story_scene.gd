@@ -23,7 +23,7 @@ const SCENES := {
 	"lobisomem": [
 		{"who": "matteo", "both": true, "time": 3.4, "line": "Este é o meu hospital. Saia.", "yaw": 105.0, "pitch": -26.0, "texel": 0.04, "height": 1.0,
 			"drift": 0.4, "human": "stand", "turned": 180.0},
-		{"who": "chefe", "time": 3.2, "yaw": 24.0, "pitch": -4.0, "texel": 0.0105, "height": 1.4,
+		{"who": "chefe", "time": 3.2, "yaw": 58.0, "pitch": -4.0, "texel": 0.0118, "height": 1.4,
 			"drift": 0.1, "human": "reach"},
 		{"who": "chefe", "time": 5.0, "yaw": 22.0, "pitch": 4.0, "texel": 0.017, "height": 1.4, "drift": 0.1, "human": "change",
 			"sounds": [[0.3, "lobisomem_rosnado", -4.0], [2.8, "lobisomem_uivo", 3.0]], "shake": [2.6, 1.0], "cue": [2.6, "_turn_beast"]},
