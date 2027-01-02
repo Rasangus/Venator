@@ -308,7 +308,7 @@ def queda(i):
                     (rec("cloth1", 0.02, 0.45, semi=-3), 0.4, 0.03), (rec("ground_slam-3", semi=-2), 0.5)), 0.12, 0.5)
 
 
-@sound(-11.5, 4)
+@sound(-13.5, 4)
 def ghoul_rosnado(i):
     name, start, end, semi = (("zombie-4", 0, 0.78, -2), ("zombie-2", 0, 0.75, -1), ("zombie-4", 0.1, 0.78, -5), ("zombie-2", 0.7, 1.5, -3))[i]
     throat = growl(rec(name, start, end, semi, hi=5000, fade=0.15), 55, 0.5)
@@ -316,7 +316,7 @@ def ghoul_rosnado(i):
     return room(drive(mix((throat, 1.0), (under, 0.7)), 2.0), 0.14, 0.7)
 
 
-@sound(-9.5, 3)
+@sound(-11.5, 3)
 def ghoul_grito(i):
     name, semi = (("zombie-3", 2), ("zombie-5", 3), ("zombie-3", -1))[i]
     shriek = growl(rec(name, semi=semi, fade=0.15), 70, 0.35)
@@ -475,7 +475,7 @@ def item(_):
                     (thump(0.3, 120, 62, 14), 0.7, 0.1), (pad(1.1, (110, 164.8), 600, 0.25, 0.7), 0.3, 0.1)), 0.2, 0.9, 2000)
 
 
-@sound(-24.5, 4)
+@sound(-21.5, 4)
 def amostra(i):
     """Toca a cada ghoul finalizado: gole de sangue no frasco e a rolha. Curto e sem nota."""
     return mix((rec(pick(("squish-3", "squish-5", "squish-4", "squish-1"), i), 0, 0.13, semi=-6, hi=3000), 0.8),

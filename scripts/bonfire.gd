@@ -21,7 +21,7 @@ func ignite() -> void:
 	var crackle := AudioStreamPlayer3D.new()
 	crackle.stream = Sfx.looped("fogueira")
 	crackle.bus = Sfx.BUS
-	crackle.unit_size = 4.0
+	crackle.unit_size = 8.0
 	add_child(crackle)
 	crackle.play()
 
