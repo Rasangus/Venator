@@ -11925,10 +11925,10 @@ needs_sight = true
 creature = ExtResource("94_ghoul_domestico")
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Adega"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -41.5, 0, -54)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.5, 0, -53.6)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Adega"]
-transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -40, 0, -58.5)
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -43.5, 0, -59.5)
 metadata/creature = ExtResource("96_ghoul_criada")
 
 [node name="AdegaFundo" type="Node3D" parent="Encontros"]
@@ -12018,14 +12018,14 @@ feeding = false
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/Laboratorio"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.5, 0, -54.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.4, 0, -52.6)
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/Laboratorio"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47, 0, -53.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 52.3, 0, -54.5)
 metadata/creature = ExtResource("103_ghoul_mega")
 
 [node name="Ghoul3" type="Marker3D" parent="Encontros/Laboratorio"]
-transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 44, 0, -59)
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 46.5, 0, -61)
 
 [node name="LaboratorioFundo" type="Node3D" parent="Encontros"]
 script = ExtResource("93_encounter")
@@ -12034,7 +12034,7 @@ feeding = false
 needs_sight = true
 
 [node name="Ghoul" type="Marker3D" parent="Encontros/LaboratorioFundo"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -53)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54.5, 0, -51.5)
 metadata/creature = ExtResource("100_ghoul_sombrio")
 
 [node name="Ghoul2" type="Marker3D" parent="Encontros/LaboratorioFundo"]

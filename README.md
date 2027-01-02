@@ -131,6 +131,7 @@ godot --headless --path . --fixed-fps 60 -s tests/reliquias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/ponte_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/matriarca_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/limites_test.gd
+godot --headless --path . --fixed-fps 60 -s tests/fogueiras_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/partida_test.gd -- --fase=cidade  # um robô joga a fase inteira e mede a duração
 godot --headless --path . --fixed-fps 60 -s tests/melhorias_test.gd
 godot --headless --path . --fixed-fps 60 -s tests/cenas_test.gd -- --fase=ponte
