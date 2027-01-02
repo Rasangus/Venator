@@ -189,6 +189,9 @@ func _physics_process(delta: float) -> void:
 	gun_denied = maxf(0.0, gun_denied - delta)
 	relic_denied_time = maxf(0.0, relic_denied_time - delta)
 	_recharge_cross(delta)
+	# O aparar não espera nem a pausa de impacto de um golpe de Matteo.
+	if _buffer == "parry" and stamina > 0.0 and (_can_act() or _can_parry_out()):
+		_freeze = 0.0
 	if _update_freeze(delta):
 		return
 	if is_on_floor() and state != State.DEAD:
@@ -198,7 +201,7 @@ func _physics_process(delta: float) -> void:
 	_parry_wait = maxf(0.0, _parry_wait - delta)
 	_update_stamina(delta)
 	_update_lock()
-	if _can_act() or (_buffer == "dodge" and _can_dodge_out()):
+	if _can_act() or (_buffer == "dodge" and _can_dodge_out()) or (_buffer == "parry" and _can_parry_out()):
 		_run_buffer()
 
 	match state:
@@ -306,15 +309,16 @@ func _read_commands(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("attack"):
 		_remember("heavy" if Input.is_action_pressed("sprint") else "light")
+	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "holy_water", "cross"]:
+		if Input.is_action_just_pressed(command):
+			_remember(command)
+	# Por último: apertado junto com outro comando, o aparar vence.
 	if Input.is_action_just_pressed("parry"):
 		if _parry_wait > 0.0:
 			_parry_wait = maxf(_parry_wait, parry_spam_rest)
 			Sfx.play(self, "sem_folego", -10.0)
 		else:
 			_remember("parry")
-	for command: String in ["dodge", "heal", "stake", "shoot", "reload", "next_melee", "previous_melee", "next_gun", "greek_fire", "holy_water", "cross"]:
-		if Input.is_action_just_pressed(command):
-			_remember(command)
 	if Input.is_action_just_pressed("lock_on"):
 		_toggle_lock()
 
@@ -341,6 +345,12 @@ func _can_act() -> bool:
 ## A esquiva interrompe golpe, tiro, aparar, cura, fogo grego e cruz a qualquer momento; a recarga, qualquer comando interrompe.
 func _can_dodge_out() -> bool:
 	return state in [State.ATTACK, State.SHOOT, State.PARRY, State.HEAL, State.THROW, State.CROSS]
+
+
+## O aparar interrompe o mesmo que a esquiva, e a própria esquiva. Só não sai com Matteo
+## ferido, cravando a estaca ou se levantando.
+func _can_parry_out() -> bool:
+	return state != State.PARRY and (state == State.DODGE or _can_dodge_out())
 
 
 func _run_buffer() -> void:
