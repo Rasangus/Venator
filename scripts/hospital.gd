@@ -23,7 +23,7 @@ func _ready() -> void:
 		player.armor = 1
 	$Revolver.used.connect(_on_revolver)
 	$Chave.used.connect(_on_key)
-	$Frasco.used.connect(_on_vial)
+	$Frasco.used.connect(gain_vial.bind($Frasco))
 	_court_gate.used.connect(_on_court_gate)
 	_shortcut.used.connect(_on_shortcut)
 	_boss.woken.connect(_on_boss_woken)
@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 func _on_revolver() -> void:
 	player.guns_found.append("revolver")
 	player.equip_gun("revolver")
-	Sfx.play(player, "item")
+	await show_item("revolver", $Revolver)
 	notice("Revólver", "Seis tiros antes de recarregar", "revolver")
 	hint([["F", "atirar", func() -> bool: return player.state == Player.State.SHOOT]], 15.0)
 	_ambush.wake()
@@ -55,15 +55,8 @@ func _on_revolver() -> void:
 func _on_key() -> void:
 	has_key = true
 	_court_gate.label = "Abrir com a chave"
-	Sfx.play(player, "item")
+	await show_item("chave_patio", $Chave)
 	notice("Chave do pátio", "Abre o portão do corredor", "chave")
-
-
-func _on_vial() -> void:
-	player.max_heals += 1
-	player.heals += 1
-	Sfx.play(player, "cura_efeito")
-	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 func _on_court_gate() -> void:
@@ -98,7 +91,7 @@ func _on_boss_defeated() -> void:
 	Music.play(music, 5.0)
 	if player.armor < 2:
 		player.armor = 2
-		Sfx.play(player, "cura_efeito")
+		await show_item("chapeu")
 		notice("Chapéu e bandana", "Matteo sofre 40% menos dano", "chapeu", 5.0)
 	notice("O portão da mansão se abriu")
 

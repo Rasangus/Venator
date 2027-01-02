@@ -30,10 +30,10 @@ func _ready() -> void:
 	if not Progress.restore(player):
 		player.armor = 2
 	$Claymore.used.connect(_on_claymore)
-	$BrasaoCozinha.used.connect(_on_half)
-	$BrasaoCripta.used.connect(_on_half)
+	$BrasaoCozinha.used.connect(_on_half.bind($BrasaoCozinha))
+	$BrasaoCripta.used.connect(_on_half.bind($BrasaoCripta))
 	$BrasaoCripta.used.connect(_crypt.wake)
-	$Frasco.used.connect(_on_vial)
+	$Frasco.used.connect(gain_vial.bind($Frasco))
 	_reception.cleared.connect(_on_reception_cleared)
 	_ballroom.used.connect(_on_ballroom)
 	for shortcut: Barrier in [$Passagens/AtalhoSaguao, $Passagens/AtalhoCripta]:
@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 func _on_claymore() -> void:
 	player.melee_found.append("claymore")
 	player.equip_melee("claymore")
-	Sfx.play(player, "item")
+	await show_item("claymore", $Claymore)
 	notice("Claymore", "Lenta, com o maior dano e alcance", "claymore")
 	hint([["Roda", "trocar de arma branca", func() -> bool: return player.weapon.id != "claymore"]], 12.0)
 	_reception.wake()
@@ -71,21 +71,15 @@ func _on_reception_cleared() -> void:
 		notice("A porta da mansão se abriu")
 
 
-func _on_half() -> void:
+func _on_half(half: Pickup) -> void:
 	halves += 1
-	Sfx.play(player, "item")
 	if halves < HALVES:
+		await show_item("brasao_metade", half)
 		notice("Metade do brasão", "A outra está na ala oposta", "brasao")
 	else:
 		_ballroom.label = "Encaixar o brasão"
+		await show_item("brasao", half)
 		notice("Brasão completo", "Abre a porta no fundo da galeria", "brasao")
-
-
-func _on_vial() -> void:
-	player.max_heals += 1
-	player.heals += 1
-	Sfx.play(player, "cura_efeito")
-	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 func _on_ballroom() -> void:

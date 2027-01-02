@@ -505,3 +505,60 @@ msgstr "Deaths: %d"
 
 msgid "Aperte qualquer tecla"
 msgstr "Press any key"
+
+msgid "Grosso o bastante para cansar as garras."
+msgstr "Thick enough to tire out the claws."
+
+msgid "Uma bala. O guarda não teve tempo de usá-la."
+msgstr "One bullet. The guard never got to use it."
+
+msgid "Feito para lenha. Vai servir para ossos."
+msgstr "Made for firewood. It will do for bones."
+
+msgid "Carregado até a boca. O dono fugiu antes."
+msgstr "Loaded to the muzzle. Its owner ran first."
+
+msgid "Um médico não deveria precisar de seis tiros."
+msgstr "A doctor should never need six shots."
+
+msgid "A estátua a guardou por séculos. Agora pesa em outras mãos."
+msgstr "The statue kept it for centuries. Now other hands bear the weight."
+
+msgid "A fera caiu. Falta o dono dela."
+msgstr "The beast has fallen. Its master remains."
+
+msgid "Do hospital. Ninguém voltou para trancar a porta."
+msgstr "The hospital key. No one came back to lock the door."
+
+msgid "Do pátio. É de lá que vêm os uivos."
+msgstr "The courtyard key. That is where the howling comes from."
+
+msgid "O barqueiro não vai mais precisar dela."
+msgstr "The ferryman will not need it anymore."
+
+msgid "O diretor se trancou. Não adiantou."
+msgstr "The director locked himself in. It did not help."
+
+msgid "Meio brasão. A casa esconde a outra parte."
+msgstr "Half a crest. The house hides the other part."
+
+msgid "As duas metades se encaixam. O salão espera."
+msgstr "The two halves fit together. The ballroom awaits."
+
+msgid "A água não o apaga. Os mortos também não."
+msgstr "Water cannot put it out. Neither can the dead."
+
+msgid "A fé de Matteo ainda queima."
+msgstr "Matteo's faith still burns."
+
+msgid "Mais um gole entre ele e o túmulo."
+msgstr "One more sip between him and the grave."
+
+msgid "pular"
+msgstr "skip"
+
+msgid "Silenciosa e lenta. Basta um virote."
+msgstr "Silent and slow. One bolt is enough."
+
+msgid "Longo, pesado e certeiro. Coisa de exército."
+msgstr "Long, heavy and true. A weapon of armies."

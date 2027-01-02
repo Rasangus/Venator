@@ -31,6 +31,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	# Nada aqui pode mudar as opções de quem joga.
 	Settings.file_path = "user://teste_opcoes.cfg"
 	Progress.save_path = "user://teste_idioma.save"
@@ -81,6 +82,8 @@ func _find_texts() -> Dictionary:
 	for gun: Dictionary in Gun.TABLE.values():
 		for text: String in gun.stages:
 			found[text] = "Gun.TABLE"
+	for scene: Dictionary in ItemScene.SCENES.values():
+		found[scene.line] = "ItemScene.SCENES"
 	for text: String in Progress.PHASES.values():
 		found[text] = "Progress.PHASES"
 	return found

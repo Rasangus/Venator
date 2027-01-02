@@ -24,6 +24,7 @@ var nearby: Interactable
 ## Amostras deixadas onde Matteo morreu. Só existe um monte por vez.
 var lost_samples: SampleDrop
 
+var _wind: AudioStreamPlayer
 var _sample_taught := false
 var _hint_time := 0.0
 var _hint_done := 0.0
@@ -42,7 +43,8 @@ func _ready() -> void:
 			interactables.append(node)
 			if node is Bonfire:
 				node.used.connect(_on_bonfire_used.bind(node))
-	var wind := AudioStreamPlayer.new()
+	_wind = AudioStreamPlayer.new()
+	var wind := _wind
 	wind.stream = Sfx.looped(ambience)
 	wind.bus = Sfx.BUS
 	wind.volume_db = -12.0
@@ -166,6 +168,46 @@ func _fade(to: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(hud, "fade", to, FADE_TIME)
 	await tween.finished
+
+
+# --- Itens ---
+
+## Para o jogo e mostra Matteo pegando ou vestindo um item (ver ItemScene.SCENES); volta quando a cena
+## acaba ou é pulada. Mude o estado do jogador antes, e chame `notice` depois. Id sem cena só toca o som.
+func show_item(id: String, pickup: Pickup = null) -> void:
+	if not ItemScene.enabled or not ItemScene.SCENES.has(id):
+		Sfx.play(player, "item")
+		return
+	# A armadura vem com a morte do último inimigo: espera a estaca ou o golpe terminar.
+	while busy or player.state != Player.State.MOVE or not player.is_on_floor():
+		if player.state == Player.State.DEAD:
+			return
+		await get_tree().physics_frame
+	busy = true
+	var scene := ItemScene.new()
+	scene.id = id
+	scene.player = player
+	scene.hud = hud
+	if pickup:
+		scene.source = pickup.get_node("Item")
+	add_child(scene)
+	_wind.process_mode = Node.PROCESS_MODE_ALWAYS
+	scene.play()
+	await scene.finished
+	_wind.process_mode = Node.PROCESS_MODE_INHERIT
+	busy = false
+
+
+## Mais uma cura por descanso. Só o primeiro frasco tem cena.
+func gain_vial(pickup: Pickup) -> void:
+	var first := player.max_heals == Player.FIRST_HEALS
+	player.max_heals += 1
+	player.heals += 1
+	if first:
+		await show_item("frasco", pickup)
+	else:
+		Sfx.play(player, "cura_efeito")
+	notice("Frasco", tr("Matteo agora leva %d curas") % player.max_heals, "frasco")
 
 
 # --- Amostras ---

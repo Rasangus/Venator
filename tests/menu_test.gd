@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	ItemScene.enabled = false # tests/cenas_test.gd cuida delas
 	Progress.save_path = "user://teste.save"
 	DirAccess.remove_absolute(Progress.save_path)
 	var volume: int = Settings.volumes.musica

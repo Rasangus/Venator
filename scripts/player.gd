@@ -68,9 +68,11 @@ enum State { MOVE, ATTACK, DODGE, PARRY, HEAL, HURT, STAKE, DEAD, SHOOT, RELOAD,
 @export var parry_spam_rest := 0.4
 
 @export_group("Cura")
-@export var max_heals := 3
+@export var max_heals := FIRST_HEALS
 @export var heal_amount := 45.0
 
+## Curas com que Matteo começa o jogo.
+const FIRST_HEALS := 3
 const DODGE_TIME := 0.44
 const PARRY_TIME := 0.46
 const HEAL_TIME := 1.1
